@@ -1,6 +1,6 @@
 <section class="card chart">
     <div class="head">
-        <div><h2>Site ziyaretleri</h2><p class="sub">@Summary</p></div>
+        <div><h2>@Title</h2><p class="sub">@Summary</p></div>
         <div class="chips">
             @foreach (var days in new[] { 7, 30 })
             {
@@ -13,7 +13,7 @@
         <div class="bs">
             @foreach (var v in Shown)
             {
-                var text = $"{Labels.Day(v.Day)}: {v.Count} ziyaret";
+                var text = $"{Labels.Day(v.Day)}: {v.Count} {Unit}";
                 <i tabindex="0" role="img" aria-label="@text" data-tip="@text"><u style="height:@((v.Count * 100.0 / Max).ToString("0.#", CultureInfo.InvariantCulture))%"></u></i>
             }
         </div>
@@ -23,7 +23,7 @@
         <summary>Tablo olarak göster</summary>
         <div id="btab">
             <table>
-                <thead><tr><th>Gün</th><th>Ziyaret</th></tr></thead>
+                <thead><tr><th>Gün</th><th>@Labels.Capital(Unit)</th></tr></thead>
                 <tbody>@foreach (var v in Shown) {<tr><td>@Labels.Day(v.Day)</td><td>@v.Count</td></tr>}</tbody>
             </table>
         </div>
@@ -33,6 +33,8 @@
 @code {
     private int _days = 30;
 
+    [Parameter] public string Title { get; set; } = "Site ziyaretleri";
+    [Parameter] public string Unit { get; set; } = "ziyaret";
     [Parameter, EditorRequired] public IReadOnlyList<DayCount> Visits { get; set; } = [];
 
     private List<DayCount> Shown => [.. Visits.TakeLast(_days)];
@@ -54,7 +56,7 @@
         {
             var week = Visits.TakeLast(7).Sum(v => v.Count);
             var previous = Visits.SkipLast(7).TakeLast(7).Sum(v => v.Count);
-            var text = $"Son 7 günde {week} ziyaret";
+            var text = $"Son 7 günde {week} {Unit}";
             if (previous == 0) return text + ".";
             var change = (int)Math.Round((week - previous) * 100.0 / previous);
             return change == 0 ? text + ", önceki haftayla aynı." : $"{text}, önceki haftaya göre %{Math.Abs(change)} {(change < 0 ? "az" : "fazla")}.";

@@ -6,6 +6,9 @@
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" />
     <PackageReference Include="MailKit" />
+    <PackageReference Include="Anthropic" />
     <EmbeddedResource Include="Seed\seed.json" />
+    <EmbeddedResource Include="Seed\assistant.json" />
+    <EmbeddedResource Include="Seed\assistant-cv.md" />
   </ItemGroup>
 </Project>

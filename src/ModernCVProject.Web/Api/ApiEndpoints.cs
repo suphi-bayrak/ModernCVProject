@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
 using ModernCVProject.Admin;
+using ModernCVProject.Application.Assistant;
 using ModernCVProject.Application.Common;
 using ModernCVProject.Application.Content;
 using ModernCVProject.Application.Dashboard;
@@ -24,6 +26,9 @@ internal static class ApiEndpoints
             return Results.Accepted();
         }).RequireRateLimiting(RateLimits.Contact);
 
+        api.MapPost("/assistant/ask", (AskRequest request, IAssistantService assistant, CancellationToken ct) => assistant.AskAsync(request, ct))
+            .RequireRateLimiting(RateLimits.Assistant).WithMetadata(new RequestSizeLimitAttribute(100_000));
+
         MapAuth(api.MapGroup("/auth"));
 
         // Giriş gerektiren uçlar. Rol kuralları servislerde uygulanır, böylece panel ve API aynı kurala uyar.
@@ -41,6 +46,14 @@ internal static class ApiEndpoints
             await site.UpdateSettingsAsync(dto, ct);
             return Results.NoContent();
         }).RequireAuthorization(AdminPolicies.AdminOnly);
+        var assistant = secure.MapGroup("/assistant").RequireAuthorization(AdminPolicies.AdminOnly);
+        assistant.MapGet("/settings", (IAssistantAdminService service, CancellationToken ct) => service.GetSettingsAsync(ct));
+        assistant.MapPut("/settings", async (AssistantSettingsDto dto, IAssistantAdminService service, CancellationToken ct) =>
+        {
+            await service.UpdateSettingsAsync(dto, ct);
+            return Results.NoContent();
+        });
+        assistant.MapGet("/usage", (IAssistantAdminService service, CancellationToken ct) => service.GetUsageAsync(ct));
         secure.MapGet("/dashboard", (IDashboardService dashboard, CancellationToken ct) => dashboard.GetAsync(ct));
         secure.MapGet("/search", (string q, IDashboardService dashboard, CancellationToken ct) => dashboard.SearchAsync(q, ct));
     }

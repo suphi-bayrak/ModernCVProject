@@ -7,13 +7,14 @@
     }
     else
     {
-        <textarea id="@Id" dir="@Direction" aria-describedby="@(Id)-e" aria-invalid="@Invalid" disabled="@ReadOnly" rows="4" value="@string.Join('\n', Value ?? [])" @onchange="ChangeAsync"></textarea>
+        <textarea id="@Id" dir="@Direction" aria-describedby="@(Id)-e" aria-invalid="@Invalid" disabled="@ReadOnly" rows="@Rows" value="@string.Join('\n', Value ?? [])" @onchange="ChangeAsync"></textarea>
     }
 </FieldFrame>
 
 @code {
     /// <summary>true: tek satırda virgülle, false: her satıra bir öğe.</summary>
     [Parameter] public bool CommaSeparated { get; set; }
+    [Parameter] public int Rows { get; set; } = 4;
 
     private Task ChangeAsync(ChangeEventArgs e) => SetAsync([.. (e.Value?.ToString() ?? "")
         .Split(CommaSeparated ? ',' : '\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)]);

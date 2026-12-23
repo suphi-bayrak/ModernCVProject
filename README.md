@@ -44,7 +44,7 @@ Site üç dilde açılır: Türkçe `/` (varsayılan), İngilizce `/en/`, Arapç
 
 ## Aydınlatma metni
 
-İletişim formunun KVKK metni `/gizlilik`, `/en/privacy` ve `/ar/privacy` adreslerinde. Metinler `Pages/Shared/_PrivacyTr.cshtml`, `_PrivacyEn.cshtml` ve `_PrivacyAr.cshtml` dosyalarında. Formda, saklamada veya e-posta gönderiminde bir şey değişirse metni ve tarihini de güncelleyin. Gmail ile ilgili satır, bildirimler Gmail ile gönderiliyorsa veya Gmail adresine geliyorsa kendiliğinden görünür. Yurt dışındaki başka bir e-posta hizmetine geçerseniz metne elle yazın.
+İletişim formunun KVKK metni `/gizlilik`, `/en/privacy` ve `/ar/privacy` adreslerinde. Metinler `Pages/Shared/_PrivacyTr.cshtml`, `_PrivacyEn.cshtml` ve `_PrivacyAr.cshtml` dosyalarında. Formda, asistanda, saklamada veya e-posta gönderiminde bir şey değişirse metni ve tarihini de güncelleyin. Gmail ile ilgili satır, bildirimler Gmail ile gönderiliyorsa veya Gmail adresine geliyorsa kendiliğinden görünür. Yurt dışındaki başka bir e-posta hizmetine geçerseniz metne elle yazın.
 
 ## Robot doğrulaması (Google reCAPTCHA)
 
@@ -58,6 +58,26 @@ Site üç dilde açılır: Türkçe `/` (varsayılan), İngilizce `/en/`, Arapç
 `SecretKey` değerini `appsettings.json` dosyasına, GitHub'a veya sohbete yazmayın. Aydınlatma metnindeki Google bölümü anahtarlarla birlikte açılıp kapanır.
 
 Google'a ulaşılamazsa form mesaj kabul etmez ve ziyaretçiye bunu söyler. Nedeni günlükte "reCAPTCHA" geçen satırdadır.
+
+## AI Career Assistant (sohbet asistanı)
+
+Sitenin köşesindeki asistan, CV hakkındaki soruları Claude API ile yanıtlar. API anahtarı yazılı değilse veya asistan panelden kapatılmışsa düğme ve aydınlatma metnindeki asistan bölümü görünmez.
+
+1. https://platform.claude.com adresinde ön ödemeli kredi yükleyin ve bir API anahtarı oluşturun. Otomatik yüklemeyi kapalı bırakırsanız kredi bitince harcama durur.
+2. Bilgisayarınızda Web projesine sağ tıklayıp **Manage User Secrets** dosyasına ekleyin: `"Assistant": { "ApiKey": "..." }`
+3. Sunucuda aynı alanı `appsettings.Production.json` dosyasında doldurun ve uygulamayı yeniden başlatın. Sunucu `api.anthropic.com` adresine (443) çıkabilmelidir.
+
+Anahtarı `appsettings.json` dosyasına, GitHub'a veya sohbete yazmayın.
+
+**Panel, AI asistan sayfası:** açma ve kapama, yanıt dili, günlük soru ve aylık token sınırı, önerilen sorular, ek CV bilgileri, sistem promptu, davranış kuralları ve kullanım sayıları. Sayfayı yalnızca Yönetici rolü görür.
+
+**Bilgi kaynağı:** Sitede yayınlanan içerik her soruda yeniden okunur. Sitede olmayan CV bilgileri paneldeki "Ek CV bilgileri" alanındadır. CV değişince bu alanı da güncelleyin. İlk metin `Infrastructure/Seed/assistant-cv.md` dosyasından gelir ve yalnızca bir kez eklenir.
+
+**Güvenlik:** Değiştirilemeyen kurallar `Application/Assistant/AssistantPrompt.cs` dosyasındadır. Bir adresten 10 dakikada en fazla 15 soru sorulabilir. Soru metinleri veritabanına ve günlüğe yazılmaz. Sohbet geçmişi şifreli olarak ziyaretçinin sekmesinde durur. Yapay zekâ yine de yanılabilir, yeni bir bilgi ekledikten sonra asistana birkaç soru sorup yanıtları okuyun.
+
+**Başka bir modele veya firmaya geçme:** Model `Assistant:Model` ayarındadır. Başka bir firma için `IAiProvider` arayüzünü uygulayan bir sınıf yazıp `Infrastructure/DependencyInjection.cs` içinde `ClaudeProvider` yerine kaydedin. Firma adı aydınlatma metnine kendiliğinden geçer, metnin geri kalanını siz kontrol edin.
+
+Asistan yanıt vermezse neden, günlükte "Yapay zekâ" geçen satırdadır.
 
 ## Veritabanını değiştirme
 
@@ -83,6 +103,7 @@ Yayından önce sunucudaki `httpdocs` klasörünün yedeğini alın.
 6. Gizli panel adresinizin sonuna `/kurulum` ekleyip yönetici hesabınızı oluşturun, sonra `Setup:Key` değerini boşaltıp uygulamayı yeniden başlatın.
 7. `Smtp` bölümünde `iletisim@suphibayrak.com` kutusunun şifresini yazın (ayrıntılar aşağıda). E-posta istemiyorsanız `Host` alanını boşaltın: mesajlar yine panele düşer, yanıtlar yalnızca kaydedilir.
 8. `Recaptcha` bölümüne iki anahtarı yazın (yukarıda anlatıldı).
+9. `Assistant` bölümüne API anahtarını yazın (yukarıda anlatıldı).
 
 ### E-posta
 

@@ -12,3 +12,6 @@ public enum MessageStatus { New, Read, Replied }
 
 /// <summary>Yönetici her şeyi, Editör içeriği yönetir. İzleyici yalnızca görür.</summary>
 public enum UserRole { Admin, Editor, Viewer }
+
+/// <summary>Asistanın yanıt dili: sayfanın dili veya sorunun yazıldığı dil.</summary>
+public enum AnswerLanguage { Page, Question }

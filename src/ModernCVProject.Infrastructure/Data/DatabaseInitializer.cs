@@ -23,9 +23,11 @@ public static class DatabaseInitializer
         foreach (var name in Enum.GetNames<UserRole>())
             if (!await roles.RoleExistsAsync(name)) await roles.CreateAsync(new IdentityRole<int>(name));
 
+        await AddAssistantAsync(db, scope.ServiceProvider.GetRequiredService<TimeProvider>(), ct);
+
         var hasContent = await db.SiteSettings.AnyAsync(ct);
         if (hasContent && !addsArabic) return;
-        await using var stream = typeof(DatabaseInitializer).Assembly.GetManifestResourceStream("ModernCVProject.Infrastructure.Seed.seed.json")!;
+        await using var stream = Seed("seed.json");
         var seed = await JsonSerializer.DeserializeAsync<SeedData>(stream, Json, ct) ?? throw new InvalidOperationException("Seed okunamadı.");
         if (hasContent)
         {
@@ -45,6 +47,25 @@ public static class DatabaseInitializer
         db.Add(seed.Settings);
         await db.SaveChangesAsync(ct); // tek işlem: ya hepsi eklenir ya hiçbiri
     }
+
+    /// <summary>Asistanın ilk ayarları, hazır soruları ve CV bilgisi. Asistandan önce kurulmuş veritabanına da eklenir.</summary>
+    private static async Task AddAssistantAsync(AppDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        if (await db.AssistantSettings.AnyAsync(ct)) return;
+        await using var questions = Seed("assistant.json");
+        using var knowledge = new StreamReader(Seed("assistant-cv.md"));
+        db.AssistantQuestions.AddRange((await JsonSerializer.DeserializeAsync<List<LocalizedText>>(questions, Json, ct))!
+            .Select((text, i) => new AssistantQuestion { Text = text, SortOrder = i }));
+        db.AssistantSettings.Add(new AssistantSettings
+        {
+            IsEnabled = true, DailyQuestionLimit = 200, MonthlyTokenLimit = 10_000_000,
+            Knowledge = (await knowledge.ReadToEndAsync(ct)).ReplaceLineEndings("\n").Trim(), UpdatedAt = clock.GetUtcNow().UtcDateTime,
+        });
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static Stream Seed(string file) =>
+        typeof(DatabaseInitializer).Assembly.GetManifestResourceStream("ModernCVProject.Infrastructure.Seed." + file)!;
 
     /// <summary>
     /// Arapçadan önce kurulmuş veritabanı: Türkçesi ilk içerikle aynı kalmış metinlerin Arapçasını ekler.

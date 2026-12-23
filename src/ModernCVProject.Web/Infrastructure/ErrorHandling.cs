@@ -19,12 +19,14 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problems) : IEx
             NotFoundException => (StatusCodes.Status404NotFound, exception.Message),
             ForbiddenException => (StatusCodes.Status403Forbidden, exception.Message),
             OperationFailedException => (StatusCodes.Status409Conflict, exception.Message),
+            AssistantUnavailableException => (StatusCodes.Status503ServiceUnavailable, exception.Message),
             BadHttpRequestException bad => (bad.StatusCode, "İstek okunamadı."),
             _ => (StatusCodes.Status500InternalServerError, "Beklenmeyen bir hata oluştu."),
         };
         var details = exception is ValidationFailedException validation
             ? new HttpValidationProblemDetails(validation.Errors.ToDictionary(e => e.Key, e => e.Value))
             : new ProblemDetails();
+        if (exception is AssistantUnavailableException unavailable) details.Extensions["limitReached"] = unavailable.LimitReached;
         details.Status = status;
         details.Title = title;
         context.Response.StatusCode = status;

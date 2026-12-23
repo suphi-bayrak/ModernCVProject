@@ -17,6 +17,7 @@
             <SideLink Href="@AdminRoutes.Educations" Icon="cap">Eğitim ve diller</SideLink>
             <SideLink Href="@AdminRoutes.Messages" Icon="mail" Count="_unread.Count">Mesajlar</SideLink>
             <AuthorizeView Policy="@AdminPolicies.AdminOnly">
+                <SideLink Href="@AdminRoutes.Assistant" Icon="chat">AI asistan</SideLink>
                 <SideLink Href="@AdminRoutes.Users" Icon="users">Kullanıcılar</SideLink>
                 <SideLink Href="@AdminRoutes.Settings" Icon="gear">Site ayarları</SideLink>
             </AuthorizeView>

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ModernCVProject.Application.Assistant;
 using ModernCVProject.Application.Common;
 using ModernCVProject.Application.Users;
 using ModernCVProject.Infrastructure.Data;
@@ -57,6 +58,10 @@ public static class DependencyInjection
         services.Configure<RecaptchaOptions>(configuration.GetSection("Recaptcha"));
         services.AddHttpClient(Recaptcha.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
         services.AddSingleton<IHumanCheck, Recaptcha>();
+        services.Configure<AssistantOptions>(configuration.GetSection("Assistant"));
+        services.AddHttpClient(ClaudeProvider.HttpClientName);
+        services.AddSingleton<IAiProvider, ClaudeProvider>();
+        services.AddSingleton<IConversationSeal, ConversationSeal>();
         services.AddSingleton<MessageNotifier>();
         services.AddSingleton<IMessageNotifier>(sp => sp.GetRequiredService<MessageNotifier>());
         services.AddHostedService(sp => sp.GetRequiredService<MessageNotifier>());

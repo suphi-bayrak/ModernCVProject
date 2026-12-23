@@ -7,6 +7,13 @@ public sealed class NotFoundException(string message = "Kayıt bulunamadı. Sili
 
 public sealed class ForbiddenException(string message = "Bu işlem için yetkiniz yok.") : AppException(message);
 
+/// <summary>Asistan şu anda yanıt veremiyor.</summary>
+public sealed class AssistantUnavailableException(string message, bool limitReached = false) : AppException(message)
+{
+    /// <summary>true: günlük veya aylık kullanım sınırı doldu.</summary>
+    public bool LimitReached => limitReached;
+}
+
 public sealed class OperationFailedException(string message) : AppException(message);
 
 public sealed class ValidationFailedException(IReadOnlyDictionary<string, string[]> errors)

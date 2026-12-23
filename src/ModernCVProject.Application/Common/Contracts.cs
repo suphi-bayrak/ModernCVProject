@@ -13,6 +13,9 @@ public interface IAppDbContext
     DbSet<SiteSettings> SiteSettings { get; }
     DbSet<ActivityLog> ActivityLogs { get; }
     DbSet<VisitDay> VisitDays { get; }
+    DbSet<AssistantSettings> AssistantSettings { get; }
+    DbSet<AssistantQuestion> AssistantQuestions { get; }
+    DbSet<AssistantUsageDay> AssistantUsageDays { get; }
     DbSet<TEntity> Set<TEntity>() where TEntity : class;
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

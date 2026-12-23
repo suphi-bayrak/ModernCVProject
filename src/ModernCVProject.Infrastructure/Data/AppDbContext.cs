@@ -23,6 +23,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<SiteSettings> SiteSettings => Set<SiteSettings>();
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
     public DbSet<VisitDay> VisitDays => Set<VisitDay>();
+    public DbSet<AssistantSettings> AssistantSettings => Set<AssistantSettings>();
+    public DbSet<AssistantQuestion> AssistantQuestions => Set<AssistantQuestion>();
+    public DbSet<AssistantUsageDay> AssistantUsageDays => Set<AssistantUsageDay>();
 
     /// <summary>Oturum çerezlerinin şifreleme anahtarları. Veritabanında durduğu için yeniden başlatma oturumları kapatmaz.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();

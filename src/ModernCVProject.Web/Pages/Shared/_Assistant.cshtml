@@ -1,0 +1,18 @@
+@model SiteTexts
+@inject IAssistantService Assistant
+@{
+    // Asistan sayfanın tamamlayıcısıdır: soruları okunamazsa sayfa asistansız açılır
+    IReadOnlyList<string>? questions = null;
+    try
+    {
+        questions = await Assistant.GetSuggestionsAsync(Model.Language, Context.RequestAborted);
+    }
+    catch (Exception ex) when (ex is System.Data.Common.DbException or InvalidOperationException)
+    {
+    }
+}
+@if (questions is not null)
+{
+    <link rel="stylesheet" href="~/css/assistant.css">
+    <script src="~/js/assistant.js" id="assistant" data-home="@Model.Path" data-privacy="@Model.PrivacyPath" data-text="@PageJson.Write(Model.Assistant)" data-asks="@PageJson.Write(questions)"></script>
+}

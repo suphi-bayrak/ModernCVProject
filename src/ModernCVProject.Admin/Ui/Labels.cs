@@ -25,6 +25,8 @@ public static class Labels
         MessageStatus.New => "Yeni",
         MessageStatus.Read => "Okundu",
         MessageStatus.Replied => "Yanıtlandı",
+        AnswerLanguage.Page => "Sayfanın dili",
+        AnswerLanguage.Question => "Sorunun yazıldığı dil",
         UserRole.Admin => "Yönetici",
         UserRole.Editor => "Editör",
         UserRole.Viewer => "İzleyici",
@@ -46,6 +48,10 @@ public static class Labels
     public static string Period(DateOnly? start, DateOnly? end) => $"{Month(start)} – {(end is null ? "devam ediyor" : Month(end))}";
 
     public static string Time(DateTime? utc) => utc is null ? "Henüz yok" : TurkeyTime.FromUtc(utc.Value).ToString("d MMM HH:mm", Turkish);
+
+    public static string Capital(string text) => text[..1].ToUpper(Turkish) + text[1..];
+
+    public static string Number(long value) => value.ToString("N0", Turkish);
 
     public static string Day(DateOnly day) => day.ToString("d MMM", Turkish);
 }

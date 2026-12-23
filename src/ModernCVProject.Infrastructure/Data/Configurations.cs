@@ -187,6 +187,28 @@ internal sealed class VisitDayConfiguration : IEntityTypeConfiguration<VisitDay>
     public void Configure(EntityTypeBuilder<VisitDay> builder) => builder.HasKey(v => v.Day);
 }
 
+internal sealed class AssistantSettingsConfiguration : IEntityTypeConfiguration<AssistantSettings>
+{
+    public void Configure(EntityTypeBuilder<AssistantSettings> builder)
+    {
+        builder.ToTable("AssistantSettings", t => t.HasCheckConstraint("CK_AssistantSettings_Single", "[Id] = 1"));
+        builder.Property(s => s.Id).ValueGeneratedNever();
+        builder.EnumName(s => s.AnswerLanguage);
+        builder.Property(s => s.Prompt).HasMaxLength(4000);
+        builder.Property(s => s.Rules).HasMaxLength(4000);
+    }
+}
+
+internal sealed class AssistantQuestionConfiguration : IEntityTypeConfiguration<AssistantQuestion>
+{
+    public void Configure(EntityTypeBuilder<AssistantQuestion> builder) => builder.Localized(q => q.Text, 200);
+}
+
+internal sealed class AssistantUsageDayConfiguration : IEntityTypeConfiguration<AssistantUsageDay>
+{
+    public void Configure(EntityTypeBuilder<AssistantUsageDay> builder) => builder.HasKey(u => u.Day);
+}
+
 internal sealed class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
 {
     public void Configure(EntityTypeBuilder<AppUser> builder) =>

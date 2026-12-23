@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using ModernCVProject.Application.Assistant;
 using ModernCVProject.Application.Common;
 using ModernCVProject.Application.Site;
 using ModernCVProject.Domain;
@@ -6,10 +7,11 @@ using ModernCVProject.Domain;
 namespace ModernCVProject.Web.Pages;
 
 /// <summary>
-/// KVKK aydınlatma metni. Metin uygulamanın gerçekte yaptığını anlatır: formda, saklamada veya
-/// e-posta gönderiminde bir şey değişirse _PrivacyTr, _PrivacyEn ve _PrivacyAr da değişmelidir.
+/// KVKK aydınlatma metni. Metin uygulamanın gerçekte yaptığını anlatır: formda, asistanda, saklamada
+/// veya e-posta gönderiminde bir şey değişirse _PrivacyTr, _PrivacyEn ve _PrivacyAr da değişmelidir.
 /// </summary>
-public sealed class PrivacyModel(ISiteService site, IEmailSender email, IHumanCheck humanCheck, IConfiguration configuration) : PageModel
+public sealed class PrivacyModel(ISiteService site, IEmailSender email, IHumanCheck humanCheck, IAssistantService assistant,
+    IAiProvider ai, IConfiguration configuration) : PageModel
 {
     public SiteTexts T { get; private set; } = SiteTexts.For("tr");
     public string BaseUrl { get; } = (configuration["Site:BaseUrl"] ?? "").TrimEnd('/');
@@ -25,11 +27,18 @@ public sealed class PrivacyModel(ISiteService site, IEmailSender email, IHumanCh
     /// <summary>İletişim formunda Google reCAPTCHA açık mı?</summary>
     public bool UsesCaptcha => humanCheck.SiteKey is not null;
 
+    /// <summary>Sohbet asistanı açık mı?</summary>
+    public bool UsesAssistant { get; private set; }
+
+    /// <summary>Asistana sorulan soruların gittiği firma.</summary>
+    public string AssistantCompany => ai.Company;
+
     public async Task OnGetAsync(string? lang, CancellationToken ct)
     {
         T = SiteTexts.For(lang);
         var settings = (await site.GetContentAsync(ct)).Settings;
         ContactEmail = settings.Email;
+        UsesAssistant = await assistant.GetSuggestionsAsync(T.Language, ct) is not null;
         Slogan = IndexModel.SplitSlogan(SiteLanguages.Pick(T.Language, settings.SloganTr, settings.SloganEn, settings.SloganAr));
     }
 

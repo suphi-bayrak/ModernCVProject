@@ -29,6 +29,10 @@
     {
         <li>Google (reCAPTCHA): Formu robotlara karşı korumak için aşağıda anlatılan bilgiler Google’a gider. Google bu bilgileri yurt dışındaki sunucularında işleyebilir.</li>
     }
+    @if (Model.UsesAssistant)
+    {
+        <li>@Model.AssistantCompany (sohbet asistanı): Asistana yazdığınız sorular, yanıt hazırlanması için bu firmaya gider. Firmanın sunucuları yurt dışında olduğundan yazdıklarınız yurt dışına aktarılır.</li>
+    }
 </ul>
 <p>Yetkili bir kamu kurumu kanuna dayanarak isterse bilgiler o kurumla da paylaşılabilir.</p>
 
@@ -42,8 +46,16 @@
     <p>Formu toplu mesajlardan korumak için Google reCAPTCHA kullanırım. Formu doldurmaya başladığınızda Google, IP adresinizi, tarayıcı ve cihaz bilgilerinizi ve kutuyu nasıl kullandığınızı otomatik olarak alır ve tarayıcınıza 180 gün saklanan <b>_GRECAPTCHA</b> çerezini yerleştirir. Google bu bilgileri benim adıma işler. Hukuki sebep, formu kötüye kullanıma karşı koruma konusundaki meşru menfaatimdir (KVKK madde 5/2-f). reCAPTCHA kullanmak istemezseniz bana <a href="mailto:@Model.ContactEmail">e-postayla</a> yazabilirsiniz.</p>
 }
 
+@if (Model.UsesAssistant)
+{
+    <h2>Sohbet asistanı (AI Career Assistant)</h2>
+    <p>Asistanın yanıtlarını yapay zekâ hazırlar. Bir soru gönderdiğinizde sorunuz ve aynı sohbetteki son birkaç soru ve yanıt, benim adıma @Model.AssistantCompany firmasına iletilir. IP adresiniz bu firmaya gönderilmez. Sorudaki e-posta adresi, telefon ve kimlik numarası gibi bilgiler gönderilmeden önce otomatik olarak gizlenmeye çalışılır, ancak her kişisel bilgi tanınamaz. Lütfen asistana kişisel bilgi yazmayın.</p>
+    <p>Sorularınız ve yanıtlar bu sitenin veritabanına kaydedilmez. Sohbet yalnızca açık olan tarayıcı sekmenizde durur ve sekmeyi kapatınca silinir. Sitede yalnızca günlük soru sayısı ve kullanım miktarı tutulur. @Model.AssistantCompany, iletilen metni kendi koşullarına göre sınırlı bir süre saklayabilir.</p>
+    <p>Bu işlem otomatik yapılır ve ziyaretçilerin mesleki geçmişim hakkındaki sorularını yanıtlama konusundaki meşru menfaatime dayanır (KVKK madde 5/2-f). Asistanı kullanmak zorunlu değildir, sorunuzu iletişim formundan veya <a href="mailto:@Model.ContactEmail">e-postayla</a> da gönderebilirsiniz.</p>
+}
+
 <h2>Site ziyaretleri</h2>
-<p>@(Model.UsesCaptcha ? "Siteyi yalnızca gezdiğinizde tarayıcınıza çerez yerleştirilmez. Bu site" : "Bu site ziyaretçilere çerez yerleştirmez,") reklam veya izleme aracı kullanmaz. Yalnızca günlük toplam ziyaret sayısı kaydedilir. Aynı kişiyi bir günde iki kez saymamak için IP adresi ve tarayıcı bilgisi, geri çevrilemeyen bir özete dönüştürülür. Bu özet yalnızca sunucunun belleğinde durur ve ertesi gün geçersiz olur. Kötüye kullanımı önlemek için form gönderimleri de IP adresine göre kısa süreliğine sayılır. Bu işlemler otomatik yapılır ve siteyi güvenli tutma ve ne kadar ziyaret edildiğini bilme konusundaki meşru menfaatime dayanır (KVKK madde 5/2-f).</p>
+<p>@(Model.UsesCaptcha ? "Siteyi yalnızca gezdiğinizde tarayıcınıza çerez yerleştirilmez. Bu site" : "Bu site ziyaretçilere çerez yerleştirmez,") reklam veya izleme aracı kullanmaz. Yalnızca günlük toplam ziyaret sayısı kaydedilir. Aynı kişiyi bir günde iki kez saymamak için IP adresi ve tarayıcı bilgisi, geri çevrilemeyen bir özete dönüştürülür. Bu özet yalnızca sunucunun belleğinde durur ve ertesi gün geçersiz olur. Kötüye kullanımı önlemek için form gönderimleri@(Model.UsesAssistant ? " ve asistana sorulan sorular" : "") da IP adresine göre kısa süreliğine sayılır. Bu işlemler otomatik yapılır ve siteyi güvenli tutma ve ne kadar ziyaret edildiğini bilme konusundaki meşru menfaatime dayanır (KVKK madde 5/2-f).</p>
 <p>Barındırma firması, sunucunun güvenliği için IP adresi ve erişim zamanı gibi kayıtları kendisi de tutabilir.</p>
 
 <h2>Haklarınız</h2>

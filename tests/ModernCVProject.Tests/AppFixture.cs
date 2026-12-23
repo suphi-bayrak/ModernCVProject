@@ -70,9 +70,9 @@ public sealed partial class AppFixture : WebApplicationFactory<Program>, IAsyncL
     }
 
     /// <summary>Her istemci ayrı bir IP adresinden gelir, böylece testler birbirinin deneme hakkını tüketmez.</summary>
-    public HttpClient NewClient()
+    public HttpClient NewClient(WebApplicationFactory<Program>? host = null)
     {
-        var client = CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
+        var client = (host ?? this).CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
         client.DefaultRequestHeaders.Add(ClientAddressFilter.Header, new IPAddress(Random.Shared.NextInt64(1, uint.MaxValue)).ToString());
         return client;
     }

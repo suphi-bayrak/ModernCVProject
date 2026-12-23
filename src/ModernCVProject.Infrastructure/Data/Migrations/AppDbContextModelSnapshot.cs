@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223172047_PublishPhpCertificate";
+    public override string LastMigrationId => "20261223182248_AddAssistant";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -207,6 +207,115 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UserId");
 
                 b.ToTable("ActivityLogs");
+            });
+
+        modelBuilder.Entity("ModernCVProject.Domain.AssistantQuestion", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("int");
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Text", "ModernCVProject.Domain.AssistantQuestion.Text#LocalizedText", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(200)
+                            .HasColumnType("nvarchar(200)")
+                            .UseCollation("Turkish_100_CI_AS");
+
+                        b1.Property<string>("En")
+                            .IsRequired()
+                            .HasMaxLength(200)
+                            .HasColumnType("nvarchar(200)")
+                            .UseCollation("Turkish_100_CI_AS");
+
+                        b1.Property<string>("Tr")
+                            .IsRequired()
+                            .HasMaxLength(200)
+                            .HasColumnType("nvarchar(200)")
+                            .UseCollation("Turkish_100_CI_AS");
+                    });
+
+                b.HasKey("Id");
+
+                b.ToTable("AssistantQuestions");
+            });
+
+        modelBuilder.Entity("ModernCVProject.Domain.AssistantSettings", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("int");
+
+                b.Property<string>("AnswerLanguage")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<int>("DailyQuestionLimit")
+                    .HasColumnType("int");
+
+                b.Property<bool>("IsEnabled")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Knowledge")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("MonthlyTokenLimit")
+                    .HasColumnType("int");
+
+                b.Property<string>("Prompt")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("nvarchar(4000)");
+
+                b.Property<string>("Rules")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("nvarchar(4000)");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasPrecision(3)
+                    .HasColumnType("datetime2(3)");
+
+                b.HasKey("Id");
+
+                b.ToTable("AssistantSettings", t =>
+                    {
+                        t.HasCheckConstraint("CK_AssistantSettings_Single", "[Id] = 1");
+                    });
+            });
+
+        modelBuilder.Entity("ModernCVProject.Domain.AssistantUsageDay", b =>
+            {
+                b.Property<DateOnly>("Day")
+                    .HasColumnType("date");
+
+                b.Property<int>("Failed")
+                    .HasColumnType("int");
+
+                b.Property<long>("InputTokens")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("OutputTokens")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Questions")
+                    .HasColumnType("int");
+
+                b.Property<int>("Unanswered")
+                    .HasColumnType("int");
+
+                b.HasKey("Day");
+
+                b.ToTable("AssistantUsageDays");
             });
 
         modelBuilder.Entity("ModernCVProject.Domain.Education", b =>

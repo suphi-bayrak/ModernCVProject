@@ -1,0 +1,42 @@
+[
+  {
+    "tr": "Kaç yıllık yazılım geliştirme deneyimine sahip?",
+    "en": "How many years of software development experience does he have?",
+    "ar": "كم سنة من الخبرة لديه في تطوير البرمجيات؟"
+  },
+  {
+    "tr": ".NET ve ASP.NET Core deneyimi nedir?",
+    "en": "What is his .NET and ASP.NET Core experience?",
+    "ar": "ما خبرته في .NET و ASP.NET Core؟"
+  },
+  {
+    "tr": "Hangi büyük ölçekli projelerde çalıştı?",
+    "en": "Which large-scale projects has he worked on?",
+    "ar": "ما المشاريع الكبيرة التي عمل عليها؟"
+  },
+  {
+    "tr": "Cloud ve AWS deneyimi var mı?",
+    "en": "Does he have cloud and AWS experience?",
+    "ar": "هل لديه خبرة في السحابة و AWS؟"
+  },
+  {
+    "tr": "Hangi teknolojilerde uzman?",
+    "en": "Which technologies is he strongest in?",
+    "ar": "ما التقنيات التي يتقنها؟"
+  },
+  {
+    "tr": "Backend mimarisi konusundaki deneyimleri nelerdir?",
+    "en": "What is his backend architecture experience?",
+    "ar": "ما خبرته في هندسة أنظمة backend؟"
+  },
+  {
+    "tr": "Teknik liderlik ve yazılım mimarisi deneyimi nedir?",
+    "en": "What is his technical leadership and architecture experience?",
+    "ar": "ما خبرته في القيادة التقنية وهندسة البرمجيات؟"
+  },
+  {
+    "tr": "Hangi pozisyonlarda çalışmak istiyor?",
+    "en": "What roles is he looking for?",
+    "ar": "ما الوظائف التي يبحث عنها؟"
+  }
+]

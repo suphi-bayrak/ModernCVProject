@@ -180,3 +180,43 @@ public sealed class VisitDay
     public DateOnly Day { get; set; }
     public int Count { get; set; }
 }
+
+/// <summary>AI Career Assistant ayarları. Tek satırlık tablo, Id her zaman 1'dir.</summary>
+public sealed class AssistantSettings
+{
+    public const int SingleId = 1;
+
+    public int Id { get; set; } = SingleId;
+    public bool IsEnabled { get; set; }
+    public AnswerLanguage AnswerLanguage { get; set; }
+    /// <summary>Boşsa uygulamadaki varsayılan metin kullanılır.</summary>
+    public string Prompt { get; set; } = "";
+    /// <summary>Boşsa uygulamadaki varsayılan kurallar kullanılır.</summary>
+    public string Rules { get; set; } = "";
+    /// <summary>Sitede yayınlanan içeriğe ek, onaylı CV bilgileri.</summary>
+    public string Knowledge { get; set; } = "";
+    public int DailyQuestionLimit { get; set; }
+    public int MonthlyTokenLimit { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>Sohbet penceresinde tıklanabilen hazır soru.</summary>
+public sealed class AssistantQuestion
+{
+    public int Id { get; set; }
+    public LocalizedText Text { get; set; } = new();
+    public int SortOrder { get; set; }
+}
+
+/// <summary>Asistanın günlük kullanımı. Soruların ve yanıtların metni saklanmaz.</summary>
+public sealed class AssistantUsageDay
+{
+    public DateOnly Day { get; set; }
+    public int Questions { get; set; }
+    /// <summary>Onaylı bilgide karşılığı bulunmayan sorular.</summary>
+    public int Unanswered { get; set; }
+    /// <summary>Yapay zekâ hizmetinden yanıt alınamayan sorular.</summary>
+    public int Failed { get; set; }
+    public long InputTokens { get; set; }
+    public long OutputTokens { get; set; }
+}

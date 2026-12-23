@@ -61,6 +61,9 @@ public sealed class SiteTexts
     /// <summary>site.js dosyasının kullandığı metinler.</summary>
     public required IReadOnlyDictionary<string, string> Script { get; init; }
 
+    /// <summary>assistant.js dosyasının kullandığı metinler. Hazır sorular panelden gelir.</summary>
+    public required IReadOnlyDictionary<string, string> Assistant { get; init; }
+
     public static SiteTexts For(string? language) => Every.FirstOrDefault(t => t.Language == language) ?? Tr;
 
     private static readonly SiteTexts Tr = new()
@@ -97,6 +100,37 @@ public sealed class SiteTexts
             ["sentTitle"] = "Mesajınız ulaştı", ["sentText"] = "En kısa sürede yanıtlayacağım.", ["again"] = "Yeni mesaj yaz",
             ["copied"] = "E-posta kopyalandı", ["noCopy"] = "Kopyalanamadı, adresi elle seçin.",
             ["stop"] = "Hareketi durdur", ["play"] = "Hareketi başlat",
+        },
+        Assistant = new Dictionary<string, string>
+        {
+            ["open"] = "Kariyerimi AI'a sorun",
+            ["close"] = "Sohbeti kapat",
+            ["restart"] = "Sohbeti yeniden başlat",
+            ["about"] = "CV’ye dayalı yanıtlar",
+            ["hello"] = "Merhaba! Ben **AI Career Assistant**. Suphi Bayrak’ın profesyonel deneyimi, teknik yetkinlikleri, projeleri ve kariyer geçmişi hakkında merak ettiğiniz soruları yanıtlayabilirim.\n\nBana dilediğiniz soruyu sorabilirsiniz.",
+            ["more"] = "Diğer sorular",
+            ["next"] = "Bunları da sorabilirsiniz",
+            ["think"] = "Yanıt hazırlanıyor",
+            ["field"] = "Sorunuz",
+            ["hint"] = "Sorunuzu yazın",
+            ["send"] = "Gönder",
+            ["small"] = "Yanıtları yapay zekâ verir. Kişisel bilgi yazmayın.",
+            ["cleared"] = "Sohbet temizlendi.",
+            ["undo"] = "Geri al",
+            ["retry"] = "Yeniden dene",
+            ["long"] = "Soru en fazla {0} karakter olabilir.",
+            ["network"] = "Yanıt alınamadı. Biraz sonra yeniden deneyin.",
+            ["limit"] = "Kısa sürede çok fazla soru soruldu. Birkaç dakika sonra yeniden deneyin.",
+            ["deneyim"] = "Deneyim bölümünde gör",
+            ["projeler"] = "Projelerde gör",
+            ["yetkinlikler"] = "Yetkinliklerde gör",
+            ["iletisim"] = "Suphi Bayrak’a yazın",
+            ["write"] = "Mesaj gönder",
+            ["subject"] = "CV asistanındaki sorum",
+            ["draft"] = "Merhaba, CV asistanına şunu sordum: ",
+            ["log"] = "Sohbet",
+            ["full"] = "Asistan şu an için soru sınırına ulaştı. Sorunuzu doğrudan mesajla gönderebilirsiniz.",
+            ["privacy"] = "Gizlilik",
         },
     };
 
@@ -135,6 +169,37 @@ public sealed class SiteTexts
             ["copied"] = "Email copied", ["noCopy"] = "Could not copy, please select the address.",
             ["stop"] = "Pause motion", ["play"] = "Play motion",
         },
+        Assistant = new Dictionary<string, string>
+        {
+            ["open"] = "Ask AI about my career",
+            ["close"] = "Close chat",
+            ["restart"] = "Restart chat",
+            ["about"] = "Answers based on the CV",
+            ["hello"] = "Hello! I’m the **AI Career Assistant**. I can answer your questions about Suphi Bayrak’s professional experience, technical skills, projects and career history.\n\nFeel free to ask me anything.",
+            ["more"] = "More questions",
+            ["next"] = "You can also ask",
+            ["think"] = "Preparing an answer",
+            ["field"] = "Your question",
+            ["hint"] = "Type your question",
+            ["send"] = "Send",
+            ["small"] = "Answers come from AI. Don’t share personal details.",
+            ["cleared"] = "Chat cleared.",
+            ["undo"] = "Undo",
+            ["retry"] = "Try again",
+            ["long"] = "A question can have at most {0} characters.",
+            ["network"] = "No answer came back. Please try again in a moment.",
+            ["limit"] = "Too many questions in a short time. Please try again in a few minutes.",
+            ["deneyim"] = "See in Experience",
+            ["projeler"] = "See in Projects",
+            ["yetkinlikler"] = "See in Skills",
+            ["iletisim"] = "Write to Suphi Bayrak",
+            ["write"] = "Send a message",
+            ["subject"] = "My question from the CV assistant",
+            ["draft"] = "Hello, I asked the CV assistant this: ",
+            ["log"] = "Chat",
+            ["full"] = "The assistant has reached its question limit for now. You can send your question as a message instead.",
+            ["privacy"] = "Privacy",
+        },
     };
 
     private static readonly SiteTexts Ar = new()
@@ -171,6 +236,37 @@ public sealed class SiteTexts
             ["sentTitle"] = "وصلت رسالتك", ["sentText"] = "سأرد عليك في أقرب وقت ممكن.", ["again"] = "كتابة رسالة جديدة",
             ["copied"] = "تم نسخ البريد الإلكتروني", ["noCopy"] = "تعذّر النسخ، حدّد العنوان يدويًا.",
             ["stop"] = "إيقاف الحركة", ["play"] = "تشغيل الحركة",
+        },
+        Assistant = new Dictionary<string, string>
+        {
+            ["open"] = "اسأل الذكاء الاصطناعي عن مسيرتي",
+            ["close"] = "إغلاق المحادثة",
+            ["restart"] = "بدء المحادثة من جديد",
+            ["about"] = "إجابات من السيرة الذاتية",
+            ["hello"] = "مرحبًا! أنا **AI Career Assistant**. يمكنني الإجابة عن أسئلتك حول الخبرة المهنية لـ Suphi Bayrak ومهاراته التقنية ومشاريعه ومسيرته المهنية.\n\nاسألني ما تشاء.",
+            ["more"] = "أسئلة أخرى",
+            ["next"] = "يمكنك أن تسأل أيضًا",
+            ["think"] = "جارٍ إعداد الإجابة",
+            ["field"] = "سؤالك",
+            ["hint"] = "اكتب سؤالك",
+            ["send"] = "إرسال",
+            ["small"] = "الإجابات من الذكاء الاصطناعي. لا تكتب معلومات شخصية.",
+            ["cleared"] = "تم مسح المحادثة.",
+            ["undo"] = "تراجع",
+            ["retry"] = "إعادة المحاولة",
+            ["long"] = "يجب ألا يزيد السؤال على {0} حرف.",
+            ["network"] = "تعذّر الحصول على إجابة. حاول مرة أخرى بعد قليل.",
+            ["limit"] = "طُرحت أسئلة كثيرة خلال وقت قصير. حاول مرة أخرى بعد بضع دقائق.",
+            ["deneyim"] = "عرض في قسم الخبرة",
+            ["projeler"] = "عرض في المشاريع",
+            ["yetkinlikler"] = "عرض في المهارات",
+            ["iletisim"] = "راسل Suphi Bayrak",
+            ["write"] = "إرسال رسالة",
+            ["subject"] = "سؤالي من مساعد السيرة الذاتية",
+            ["draft"] = "مرحبًا، سألتُ مساعد السيرة الذاتية: ",
+            ["log"] = "المحادثة",
+            ["full"] = "بلغ المساعد الحد الأقصى للأسئلة حاليًا. يمكنك إرسال سؤالك في رسالة.",
+            ["privacy"] = "الخصوصية",
         },
     };
 

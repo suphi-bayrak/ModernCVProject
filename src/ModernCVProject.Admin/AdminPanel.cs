@@ -31,6 +31,7 @@ public static class AdminRoutes
     public const string Skills = "yetkinlikler";
     public const string Educations = "egitim";
     public const string Messages = "mesajlar";
+    public const string Assistant = "asistan";
     public const string Users = "kullanicilar";
     public const string Settings = "ayarlar";
 }

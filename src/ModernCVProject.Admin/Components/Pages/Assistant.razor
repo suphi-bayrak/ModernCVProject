@@ -1,0 +1,136 @@
+@page "/asistan"
+@attribute [Authorize(Policy = AdminPolicies.AdminOnly)]
+@inject AdminOperations Operations
+@inject UiService Ui
+@inject BrowserUi Browser
+
+<PageTitle>AI asistan | Yönetim paneli</PageTitle>
+@if (_loadError is not null)
+{
+    <h1 tabindex="-1">AI asistan</h1>
+    <StateBox IsError Title="Asistan ayarları yüklenemedi" Text="@_loadError"><button class="btn main" type="button" @onclick="LoadAsync">Yeniden dene</button></StateBox>
+}
+else if (_context is null || _usage is null)
+{
+    <h1 tabindex="-1">AI asistan</h1>
+    <div class="card sk tall"></div>
+}
+else
+{
+    <EditForm class="form" id="setform" EditContext="_context" OnValidSubmit="SaveAsync" OnInvalidSubmit="Browser.FocusInvalidAsync" novalidate>
+        <DataAnnotationsValidator />
+        <ServerErrors @ref="_errors" />
+        <div class="head"><h1 tabindex="-1">AI asistan</h1><button class="btn main" type="submit" disabled="@_saving">@(_saving ? "Kaydediliyor" : "Kaydet")</button></div>
+        @if (!_usage.IsConfigured)
+        {
+            <div class="card" role="status">
+                <h2>API anahtarı yazılmamış</h2>
+                <p class="sub">Asistan sitede görünmüyor. Anahtarı sunucudaki ayar dosyasında <b>Assistant:ApiKey</b> alanına yazıp uygulamayı yeniden başlatın. Anahtar güvenlik için panelde yazılmaz ve gösterilmez.</p>
+            </div>
+        }
+        <div class="stats">
+            <div class="card stat"><span>Bugünkü soru</span><b>@Labels.Number(_usage.QuestionsToday)</b><small>sınır @Labels.Number(_model.DailyQuestionLimit)</small></div>
+            <div class="card stat"><span>Son 30 günde soru</span><b>@Labels.Number(_usage.Questions)</b><small>@Labels.Number(_usage.Unanswered) bilgi yok, @Labels.Number(_usage.Failed) hata</small></div>
+            <div class="card stat"><span>Son 30 günde token</span><b>@Labels.Number(_usage.InputTokens + _usage.OutputTokens)</b><small>@Labels.Number(_usage.InputTokens) giriş, @Labels.Number(_usage.OutputTokens) çıkış</small></div>
+            <div class="card stat"><span>Bu ay token</span><b>@Labels.Number(_usage.TokensThisMonth)</b><small>sınır @Labels.Number(_model.MonthlyTokenLimit)</small></div>
+        </div>
+        <VisitChart Visits="_usage.Days" Title="Asistana sorulan sorular" Unit="soru" />
+        <section class="card grid">
+            <h2 class="wide">Genel</h2>
+            <CheckField Label="Asistanı sitede göster" @bind-Value="_model.IsEnabled" />
+            <EnumField Label="Yanıt dili" Hint="Site üç dilde açıldığı için sayfanın dili önerilir." @bind-Value="_model.AnswerLanguage" />
+            <div class="f"><label for="x-model">Yapay zekâ modeli</label><input id="x-model" value="@_usage.Company, @_usage.Model" disabled /><p class="hint">Ayar dosyasındaki Assistant:Model alanından değişir.</p></div>
+            <NumberField Label="Günlük soru sınırı" Required Hint="Bütün ziyaretçilerin toplamı. Dolunca ertesi güne kadar yanıt verilmez." @bind-Value="_model.DailyQuestionLimit" />
+            <NumberField Label="Aylık token sınırı" Required Hint="Dolunca ay sonuna kadar yanıt verilmez." @bind-Value="_model.MonthlyTokenLimit" />
+        </section>
+        <section class="card grid">
+            <h2 class="wide">Önerilen sorular</h2>
+            <ListField Label="Sorular (Türkçe)" Rows="8" Hint="Her satıra bir soru, en fazla 12." @bind-Value="_model.QuestionsTr" />
+            <ListField Label="Sorular (İngilizce)" Rows="8" Hint="Satırlar Türkçesiyle aynı sırada olmalı." @bind-Value="_model.QuestionsEn" />
+            <ListField Label="Sorular (Arapça)" Rows="8" Hint="Satırlar Türkçesiyle aynı sırada olmalı." Wide Rtl @bind-Value="_model.QuestionsAr" />
+        </section>
+        <section class="card grid">
+            <h2 class="wide">CV bilgi kaynağı</h2>
+            <p class="sub wide">Asistan, sitede yayınlanan projeleri, deneyimi, yetkinlikleri ve eğitimi kendiliğinden kullanır. Sitede yer almayan CV bilgilerini aşağıya yazın. Türkçe yazmanız yeterli, asistan üç dilde yanıtlar. Buraya yazdığınız her şey ziyaretçilere söylenebilir.</p>
+            <TextField Label="Ek CV bilgileri" Rows="18" Wide @bind-Value="_model.Knowledge" />
+        </section>
+        <section class="card grid">
+            <h2 class="wide">Davranış</h2>
+            <TextField Label="Görev tanımı (sistem promptu)" Rows="6" Wide @bind-Value="_model.Prompt" />
+            <TextField Label="Yanıt davranışı kuralları" Rows="10" Wide @bind-Value="_model.BehaviorRules" />
+            <p class="wide"><button class="btn" type="button" @onclick="Restore">Varsayılan metinlere dön</button></p>
+            <details class="wide">
+                <summary>Değiştirilemeyen güvenlik kuralları</summary>
+                <p class="sub prompt">@AssistantPrompt.FixedRules</p>
+            </details>
+        </section>
+        <p class="formerr" role="alert">@_error</p>
+    </EditForm>
+    <NavigationLock ConfirmExternalNavigation="_context.IsModified()" OnBeforeInternalNavigation="ConfirmLeaveAsync" />
+}
+
+@code {
+    private AssistantSettingsDto _model = new();
+    private EditContext? _context;
+    private AssistantUsageDto? _usage;
+    private ServerErrors _errors = null!;
+    private string? _loadError;
+    private string? _error;
+    private bool _saving;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loadError = null;
+        try
+        {
+            _model = await Operations.RunAsync<IAssistantAdminService, AssistantSettingsDto>(s => s.GetSettingsAsync());
+            _usage = await Operations.RunAsync<IAssistantAdminService, AssistantUsageDto>(s => s.GetUsageAsync());
+            _context = new EditContext(_model);
+        }
+        catch (Exception ex)
+        {
+            _loadError = Operations.Describe(ex);
+        }
+    }
+
+    private void Restore()
+    {
+        _model.Prompt = AssistantPrompt.DefaultPrompt;
+        _model.BehaviorRules = AssistantPrompt.DefaultRules;
+        _context!.NotifyFieldChanged(_context.Field(nameof(_model.Prompt)));
+        _context.NotifyFieldChanged(_context.Field(nameof(_model.BehaviorRules)));
+        Ui.Success("Varsayılan metinler geldi, kaydedince geçerli olur");
+    }
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (_context!.IsModified() && !await Ui.ConfirmAsync("Değişiklikler kaydedilmedi",
+            "Sayfadan ayrılırsanız yaptığınız değişiklikler kaybolur.", "Kaydetmeden ayrıl"))
+            context.PreventNavigation();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving) return;
+        _saving = true;
+        _error = null;
+        try
+        {
+            await Operations.RunAsync<IAssistantAdminService>(s => s.UpdateSettingsAsync(_model));
+            _context!.MarkAsUnmodified();
+            Ui.Success("Asistan ayarları kaydedildi");
+        }
+        catch (ValidationFailedException ex)
+        {
+            _errors.Show(ex);
+            await Browser.FocusInvalidAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = Operations.Describe(ex) + " Değişiklikleriniz duruyor, yeniden deneyin.";
+        }
+        _saving = false;
+    }
+}

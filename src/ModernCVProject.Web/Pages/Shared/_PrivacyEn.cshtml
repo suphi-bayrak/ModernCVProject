@@ -29,6 +29,10 @@
     {
         <li>Google (reCAPTCHA): the details described below are sent to Google to protect the form from robots. Google may process them on its servers outside Türkiye.</li>
     }
+    @if (Model.UsesAssistant)
+    {
+        <li>@Model.AssistantCompany (chat assistant): the questions you type to the assistant are sent to this company so that an answer can be prepared. Its servers are outside Türkiye, so what you type is transferred abroad.</li>
+    }
 </ul>
 <p>If an authorised public body requests the details on the basis of a law, they may be shared with that body.</p>
 
@@ -42,8 +46,16 @@
     <p>I use Google reCAPTCHA to protect the form from bulk messages. When you start filling in the form, Google automatically receives your IP address, your browser and device details, and how you use the box, and places the <b>_GRECAPTCHA</b> cookie in your browser, where it is kept for 180 days. Google processes these details on my behalf. The legal ground is my legitimate interest in protecting the form from abuse (KVKK Article 5/2-f). If you prefer not to use reCAPTCHA, you can write to me <a href="mailto:@Model.ContactEmail">by email</a>.</p>
 }
 
+@if (Model.UsesAssistant)
+{
+    <h2>Chat assistant (AI Career Assistant)</h2>
+    <p>The assistant’s answers are prepared by AI. When you send a question, your question and the last few questions and answers of the same chat are passed to @Model.AssistantCompany, which processes them on my behalf. Your IP address is not sent to this company. The site tries to hide details such as email addresses, phone numbers and identity numbers before sending, but it cannot recognise every personal detail. Please do not type personal details to the assistant.</p>
+    <p>Your questions and the answers are not saved in this site’s database. The chat stays only in your open browser tab and is deleted when you close it. The site keeps only the number of questions per day and the amount of usage. @Model.AssistantCompany may keep the text for a limited time under its own terms.</p>
+    <p>This is done automatically and is based on my legitimate interest in answering visitors’ questions about my professional background (KVKK Article 5/2-f). You do not have to use the assistant. You can also send your question through the contact form or <a href="mailto:@Model.ContactEmail">by email</a>.</p>
+}
+
 <h2>Site visits</h2>
-<p>@(Model.UsesCaptcha ? "No cookies are placed in your browser when you only browse the site. This site" : "This site places no cookies on visitors’ devices and") uses no advertising or tracking tools. Only the total number of visits per day is saved. To avoid counting the same person twice in a day, the IP address and browser information are turned into a digest that cannot be reversed. This digest is kept only in the server’s memory and stops being valid the next day. To prevent abuse, form submissions are also counted by IP address for a short time. This is done automatically and is based on my legitimate interest in keeping the site secure and knowing how much it is visited (KVKK Article 5/2-f).</p>
+<p>@(Model.UsesCaptcha ? "No cookies are placed in your browser when you only browse the site. This site" : "This site places no cookies on visitors’ devices and") uses no advertising or tracking tools. Only the total number of visits per day is saved. To avoid counting the same person twice in a day, the IP address and browser information are turned into a digest that cannot be reversed. This digest is kept only in the server’s memory and stops being valid the next day. To prevent abuse, form submissions@(Model.UsesAssistant ? " and questions to the assistant" : "") are also counted by IP address for a short time. This is done automatically and is based on my legitimate interest in keeping the site secure and knowing how much it is visited (KVKK Article 5/2-f).</p>
 <p>The hosting company may also keep its own records, such as IP address and access time, for the security of the server.</p>
 
 <h2>Your rights</h2>

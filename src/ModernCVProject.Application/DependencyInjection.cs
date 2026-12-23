@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using ModernCVProject.Application.Assistant;
 using ModernCVProject.Application.Common;
 using ModernCVProject.Application.Content;
 using ModernCVProject.Application.Dashboard;
@@ -19,5 +20,8 @@ public static class DependencyInjection
         .AddScoped<ICrudService<EducationDto>, EducationService>()
         .AddScoped<IMessageService, MessageService>()
         .AddScoped<ISiteService, SiteService>()
-        .AddScoped<IDashboardService, DashboardService>();
+        .AddScoped<IDashboardService, DashboardService>()
+        .AddScoped<ICvKnowledge, CvKnowledge>()
+        .AddScoped<IAssistantService, AssistantService>()
+        .AddScoped<IAssistantAdminService, AssistantAdminService>();
 }

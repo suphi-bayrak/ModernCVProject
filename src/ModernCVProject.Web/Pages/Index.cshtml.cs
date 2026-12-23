@@ -1,7 +1,4 @@
 using System.Globalization;
-using System.Text.Encodings.Web;
-using System.Text.Json;
-using System.Text.Unicode;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ModernCVProject.Application.Common;
 using ModernCVProject.Application.Content;
@@ -13,23 +10,20 @@ namespace ModernCVProject.Web.Pages;
 
 public sealed class IndexModel(ISiteService site, IServiceProvider services, IConfiguration configuration, TimeProvider clock, IHumanCheck humanCheck) : PageModel
 {
-    /// <summary>İngilizce harfler Türkçe metinde okunur kalsın diye yalnızca HTML için riskli karakterler kaçırılır.</summary>
-    private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) };
-
     public SiteTexts T { get; private set; } = SiteTexts.For("tr");
     public SiteContent Data { get; private set; } = null!;
     public SettingsDto Settings => Data.Settings;
     public string BaseUrl { get; } = (configuration["Site:BaseUrl"] ?? "").TrimEnd('/');
     /// <summary>reCAPTCHA kapalıysa null, kutu gösterilmez.</summary>
     public string? CaptchaKey => humanCheck.SiteKey;
-    public string ScriptTexts => JsonSerializer.Serialize(T.Script, Json);
+    public string ScriptTexts => PageJson.Write(T.Script);
 
-    public string PersonJson => JsonSerializer.Serialize(new Dictionary<string, object>
+    public string PersonJson => PageJson.Write(new Dictionary<string, object>
     {
         ["@context"] = "https://schema.org", ["@type"] = "Person", ["name"] = "Suphi Bayrak", ["jobTitle"] = "Senior Software Engineer",
         ["url"] = BaseUrl + "/", ["image"] = BaseUrl + "/assets/suphi-bayrak.jpg",
         ["sameAs"] = new[] { Settings.LinkedInUrl, Settings.GitHubUrl }.Where(x => !string.IsNullOrEmpty(x)).ToArray(),
-    }, Json);
+    });
 
     public IEnumerable<ProjectCategory> Categories => Data.Projects.Select(p => p.Category).Distinct().Order();
 
