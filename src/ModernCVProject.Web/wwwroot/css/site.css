@@ -40,3 +40,5 @@
 @media(max-width:700px){.pdf .body{padding:8px;gap:8px}}
 /* aydınlatma metni */
 .top.small{padding-bottom:0}.text{max-width:72ch;margin:auto;display:grid;gap:14px;overflow-wrap:break-word}.text h1{font-size:clamp(30px,3.800vw,44px)}.text h2,.band .text h2{font-size:22px;margin:18px 0 0}.text ul{list-style:disc;padding-left:22px;display:grid;gap:6px}.text .btn{margin-top:14px}
+/* robot doğrulama kutusu: yer önceden ayrılır, açılınca sayfa kaymaz */
+#captcha{min-height:78px}

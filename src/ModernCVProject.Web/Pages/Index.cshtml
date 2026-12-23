@@ -161,6 +161,10 @@
             <div class="f"><label for="c-email">@t.Email</label><input id="c-email" name="email" type="email" maxlength="254" autocomplete="email" aria-describedby="c-email-e"><p class="err" id="c-email-e"></p></div>
             <div class="f wide"><label for="c-subject">@t.Subject</label><input id="c-subject" name="subject" maxlength="150" aria-describedby="c-subject-e"><p class="err" id="c-subject-e"></p></div>
             <div class="f wide"><label for="c-body">@t.Message</label><textarea id="c-body" name="body" rows="5" maxlength="4000" aria-describedby="c-body-e"></textarea><p class="err" id="c-body-e"></p></div>
+            @if (Model.CaptchaKey is { } captchaKey)
+            {
+                <div class="f wide" id="captcha" data-key="@captchaKey"><p class="hint">@t.CaptchaNote</p><div class="box" role="group" aria-label="@t.CaptchaLabel"></div><p class="err" id="c-captcha-e" role="alert"></p></div>
+            }
             <div class="trap" aria-hidden="true"><label for="c-website">Website</label><input id="c-website" name="website" tabindex="-1" autocomplete="off"></div>
             <p class="formerr wide" role="alert"></p>
             <p class="hint wide">@t.PrivacyNote <a href="@t.PrivacyPath">@t.Privacy</a></p>

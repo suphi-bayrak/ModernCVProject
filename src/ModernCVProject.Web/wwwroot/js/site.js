@@ -70,28 +70,62 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('on')) { setMenu(false); burger.focus(); } });
 
   const form = $('#contact');
+
+  // reCAPTCHA ancak ziyaretçi formu kullanmaya başlayınca yüklenir. Yalnızca siteyi gezenin bilgisi Google'a gitmez.
+  const captcha = (() => {
+    const area = $('#captcha');
+    if (!area) return { token: () => '', reset() {}, missing: () => '' };
+    const problem = $('.err', area), box = $('.box', area);
+    let id = null, state = 'none';
+    function load() {
+      if (state !== 'none') return;
+      state = 'loading'; problem.textContent = '';
+      const script = document.createElement('script'), lang = document.documentElement.lang;
+      window.captchaReady = () => {
+        state = 'ready'; $('.hint', area).hidden = true;
+        id = grecaptcha.render(box, {
+          sitekey: area.dataset.key, size: box.clientWidth < 304 ? 'compact' : 'normal',
+          callback: () => { problem.textContent = ''; }, 'error-callback': () => { problem.textContent = text.noCaptcha; },
+        });
+      };
+      script.src = `https://www.recaptcha.net/recaptcha/api.js?onload=captchaReady&render=explicit&hl=${lang}`;
+      script.onerror = () => { script.remove(); state = 'none'; problem.textContent = text.noCaptcha; };
+      document.head.append(script);
+    }
+    for (const type of ['focusin', 'input']) form.addEventListener(type, (e) => { if (e.target.matches('input,textarea,button')) load(); });
+    return {
+      token: () => (id === null ? '' : grecaptcha.getResponse(id)),
+      reset: () => { if (id !== null) grecaptcha.reset(id); }, // her yanıt bir kez kullanılır
+      missing: () => { load(); return id === null && state === 'none' ? text.noCaptcha : text.robot; },
+    };
+  })();
+
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fields = ['name', 'email', 'subject', 'body'], data = Object.fromEntries(new FormData(form)), errors = {};
     for (const k of fields) if (!data[k].trim()) errors[k] = text.required;
     if (!errors.email && !/^\S+@\S+\.\S{2,}$/.test(data.email.trim())) errors.email = text.badMail;
     if (!errors.body && data.body.trim().length < 20) errors.body = text.short;
-    if (showErrors(errors)) return;
+    const captchaProblem = $('#c-captcha-e'), token = captcha.token();
+    if (captchaProblem) captchaProblem.textContent = token ? '' : captcha.missing();
+    if (showErrors(errors) || (captchaProblem && !token)) return;
 
     const button = $('[type=submit]', form), problem = $('.formerr', form);
     button.disabled = true; button.textContent = text.sending; problem.textContent = '';
     try {
       const response = await fetch('/api/contact', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, language: document.documentElement.lang }),
+        body: JSON.stringify({ ...data, captcha: token, language: document.documentElement.lang }),
       });
       if (response.ok) { form.reset(); form.hidden = true; $('#sent').hidden = false; $('#sent button').focus(); }
       else if (response.status === 400) {
         // Sunucunun alan adları büyük harfle başlar: Email -> email
         const { errors: list = {} } = await response.json();
-        if (!showErrors(Object.fromEntries(Object.entries(list).map(([k, v]) => [k.toLowerCase(), v[0]])))) problem.textContent = text.fail;
+        if (list.Captcha) captchaProblem.textContent = text.robot;
+        else if (!showErrors(Object.fromEntries(Object.entries(list).map(([k, v]) => [k.toLowerCase(), v[0]])))) problem.textContent = text.fail;
       } else problem.textContent = response.status === 429 ? text.tooMany : text.fail;
     } catch { problem.textContent = text.fail; }
+    captcha.reset();
     button.disabled = false; button.textContent = text.send;
 
     function showErrors(list) {

@@ -45,6 +45,8 @@ public sealed class SiteTexts
     public required string PrivacyPath { get; init; }
     public required string Privacy { get; init; }
     public required string PrivacyNote { get; init; }
+    public required string CaptchaNote { get; init; }
+    public required string CaptchaLabel { get; init; }
     public required string BackToForm { get; init; }
     public required string Home { get; init; }
     public required string Top { get; init; }
@@ -70,6 +72,8 @@ public sealed class SiteTexts
         ContactTitle = "Birlikte çalışalım", ContactText = "Projeniz veya açık pozisyonunuz hakkında yazın. Mesajınız doğrudan bana ulaşır.",
         Name = "Adınız", Email = "E-posta", Subject = "Konu", Message = "Mesajınız", Send = "Gönder",
         PrivacyPath = "/gizlilik", Privacy = "Kişisel verilerin korunması", BackToForm = "İletişim formuna dön", Home = "Ana sayfa",
+        CaptchaNote = "Formu doldurmaya başladığınızda burada Google reCAPTCHA kutusu açılır.",
+        CaptchaLabel = "Robot doğrulaması",
         PrivacyNote = "Adınızı, e-postanızı ve mesajınızı size yanıt vermek için kaydederim. Ayrıntılar:",
         CopyEmail = "E-postayı kopyala", Top = "Başa dön",
         SceneLabel = "Dağ yolu: fikirden tasarıma, geliştirmeye ve zirvedeki yayına", Steps = ["Fikir", "Tasarım", "Geliştirme", "Yayın"],
@@ -84,6 +88,8 @@ public sealed class SiteTexts
             ["short"] = "Mesaj en az 20 karakter olmalı.", ["send"] = "Gönder", ["sending"] = "Gönderiliyor",
             ["fail"] = "Mesaj gönderilemedi. Yazdıklarınız duruyor, yeniden deneyin.",
             ["tooMany"] = "Kısa sürede çok fazla mesaj gönderildi. Birkaç dakika sonra yeniden deneyin.",
+            ["robot"] = "“Ben robot değilim” kutusunu işaretleyin.",
+            ["noCaptcha"] = "Doğrulama kutusu açılamadı. Bağlantınızı kontrol edip yeniden deneyin veya bana e-posta yazın.",
             ["sentTitle"] = "Mesajınız ulaştı", ["sentText"] = "En kısa sürede yanıtlayacağım.", ["again"] = "Yeni mesaj yaz",
             ["copied"] = "E-posta kopyalandı", ["noCopy"] = "Kopyalanamadı, adresi elle seçin.",
             ["stop"] = "Hareketi durdur", ["play"] = "Hareketi başlat",
@@ -103,6 +109,8 @@ public sealed class SiteTexts
         ContactTitle = "Let’s work together", ContactText = "Write to me about your project or open role. Your message reaches me directly.",
         Name = "Your name", Email = "Email", Subject = "Subject", Message = "Your message", Send = "Send",
         PrivacyPath = "/en/privacy", Privacy = "Privacy notice", BackToForm = "Back to the contact form", Home = "Home page",
+        CaptchaNote = "When you start filling in the form, a Google reCAPTCHA box opens here.",
+        CaptchaLabel = "Robot check",
         PrivacyNote = "I save your name, email and message so that I can reply to you. Details:",
         CopyEmail = "Copy email", Top = "Back to top",
         SceneLabel = "A mountain path from idea to design, build and a launch at the summit", Steps = ["Idea", "Design", "Build", "Launch"],
@@ -117,6 +125,8 @@ public sealed class SiteTexts
             ["short"] = "The message needs at least 20 characters.", ["send"] = "Send", ["sending"] = "Sending",
             ["fail"] = "The message was not sent. Your text is still here, please try again.",
             ["tooMany"] = "Too many messages in a short time. Please try again in a few minutes.",
+            ["robot"] = "Please tick the “I’m not a robot” box.",
+            ["noCaptcha"] = "The robot check could not be opened. Check your connection and try again, or write to me by email.",
             ["sentTitle"] = "Your message has arrived", ["sentText"] = "I will reply as soon as I can.", ["again"] = "Write another message",
             ["copied"] = "Email copied", ["noCopy"] = "Could not copy, please select the address.",
             ["stop"] = "Pause motion", ["play"] = "Play motion",

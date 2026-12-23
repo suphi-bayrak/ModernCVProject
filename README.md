@@ -37,6 +37,19 @@ Telefon kaybolursa:
 
 İletişim formunun KVKK metni `/gizlilik` ve `/en/privacy` adreslerinde. Metinler `Pages/Shared/_PrivacyTr.cshtml` ve `_PrivacyEn.cshtml` dosyalarında. Formda, saklamada veya e-posta gönderiminde bir şey değişirse metni ve tarihini de güncelleyin. Gmail ile ilgili satır, bildirimler Gmail ile gönderiliyorsa veya Gmail adresine geliyorsa kendiliğinden görünür. Yurt dışındaki başka bir e-posta hizmetine geçerseniz metne elle yazın.
 
+## Robot doğrulaması (Google reCAPTCHA)
+
+İletişim formundaki "Ben robot değilim" kutusu, iki anahtar da yazılıysa görünür. Anahtarlar boşsa form kutusuz çalışır. Kutu, ziyaretçi formu doldurmaya başlayınca yüklenir. Siteyi yalnızca gezenler Google'a bağlanmaz.
+
+1. https://www.google.com/recaptcha/admin/create adresinde **v2**, **"Ben robot değilim" onay kutusu** türünü seçin. Alan adı olarak `suphibayrak.com` ve `localhost` yazın.
+2. Bilgisayarınızda Web projesine sağ tıklayıp **Manage User Secrets** dosyasına ekleyin:
+   `"Recaptcha": { "SiteKey": "...", "SecretKey": "..." }`
+3. Sunucuda aynı bölümü `appsettings.Production.json` dosyasında doldurun ve uygulamayı yeniden başlatın.
+
+`SecretKey` değerini `appsettings.json` dosyasına, GitHub'a veya sohbete yazmayın. Aydınlatma metnindeki Google bölümü anahtarlarla birlikte açılıp kapanır.
+
+Google'a ulaşılamazsa form mesaj kabul etmez ve ziyaretçiye bunu söyler. Nedeni günlükte "reCAPTCHA" geçen satırdadır.
+
 ## Veritabanını değiştirme
 
 Varlıklarda değişiklik yapınca yeni bir migration ekleyin. Uygulama açılırken bekleyen migration'ları uygular.
@@ -60,6 +73,7 @@ Yayından önce sunucudaki `httpdocs` klasörünün yedeğini alın.
 5. Siteyi açın. İlk açılış, tabloları oluşturduğu için birkaç saniye sürebilir.
 6. Gizli panel adresinizin sonuna `/kurulum` ekleyip yönetici hesabınızı oluşturun, sonra `Setup:Key` değerini boşaltıp uygulamayı yeniden başlatın.
 7. `Smtp` bölümünde `iletisim@suphibayrak.com` kutusunun şifresini yazın (ayrıntılar aşağıda). E-posta istemiyorsanız `Host` alanını boşaltın: mesajlar yine panele düşer, yanıtlar yalnızca kaydedilir.
+8. `Recaptcha` bölümüne iki anahtarı yazın (yukarıda anlatıldı).
 
 ### E-posta
 

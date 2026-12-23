@@ -35,6 +35,9 @@ public sealed class ContactRequest
 
     /// <summary>İnsanların görmediği alan. Doluysa gönderen bir bottur.</summary>
     public string? Website { get; set; }
+
+    /// <summary>Robot doğrulama kutusunun ürettiği tek kullanımlık yanıt.</summary>
+    public string? Captcha { get; set; }
 }
 
 public sealed class ReplyRequest
@@ -54,7 +57,7 @@ public interface IMessageService : IListService<MessageDto>, IRestorable
 }
 
 public sealed class MessageService(
-    IAppDbContext db, ICurrentUser user, TimeProvider clock, IEmailSender email, IMessageNotifier notifier)
+    IAppDbContext db, ICurrentUser user, TimeProvider clock, IEmailSender email, IMessageNotifier notifier, IHumanCheck humanCheck)
     : ContentListService<Message, MessageDto>(db, user, clock), IMessageService
 {
     protected override IQueryable<Message> Source => Db.Messages.Include(m => m.Replies.OrderBy(r => r.Id));
@@ -94,6 +97,7 @@ public sealed class MessageService(
         var isOpen = await Db.SiteSettings.AnyAsync(s => s.ShowContactForm, ct);
         if (!isOpen) throw new NotFoundException("İletişim formu şu anda kapalı.");
         if (!string.IsNullOrEmpty(request.Website)) return; // bot: başarılı gibi yanıtla, kaydetme
+        await humanCheck.EnsureHumanAsync(request.Captcha, ct);
 
         var message = new Message
         {

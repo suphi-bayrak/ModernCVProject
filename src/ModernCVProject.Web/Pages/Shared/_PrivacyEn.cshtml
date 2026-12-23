@@ -25,6 +25,10 @@
     {
         <li>Email provider: your message and my reply are also sent by email, so that I learn about your message and can answer it.</li>
     }
+    @if (Model.UsesCaptcha)
+    {
+        <li>Google (reCAPTCHA): the details described below are sent to Google to protect the form from robots. Google may process them on its servers outside Türkiye.</li>
+    }
 </ul>
 <p>If an authorised public body requests the details on the basis of a law, they may be shared with that body.</p>
 
@@ -32,8 +36,14 @@
 <p>There is no automatic deletion period for messages. I keep your message for as long as our correspondence and the work it concerns require. If you ask me to delete it, I will.</p>
 <p>A message I delete may stay in the database for some time as protection against accidental deletion. The activity log of the admin area keeps the sender’s name for messages I reply to or delete, and also the subject for messages I delete.</p>
 
+@if (Model.UsesCaptcha)
+{
+    <h2>Robot check (Google reCAPTCHA)</h2>
+    <p>I use Google reCAPTCHA to protect the form from bulk messages. When you start filling in the form, Google automatically receives your IP address, your browser and device details, and how you use the box, and places the <b>_GRECAPTCHA</b> cookie in your browser, where it is kept for 180 days. Google processes these details on my behalf. The legal ground is my legitimate interest in protecting the form from abuse (KVKK Article 5/2-f). If you prefer not to use reCAPTCHA, you can write to me <a href="mailto:@Model.ContactEmail">by email</a>.</p>
+}
+
 <h2>Site visits</h2>
-<p>This site places no cookies on visitors’ devices and uses no advertising or tracking tools. Only the total number of visits per day is saved. To avoid counting the same person twice in a day, the IP address and browser information are turned into a digest that cannot be reversed. This digest is kept only in the server’s memory and stops being valid the next day. To prevent abuse, form submissions are also counted by IP address for a short time. This is done automatically and is based on my legitimate interest in keeping the site secure and knowing how much it is visited (KVKK Article 5/2-f).</p>
+<p>@(Model.UsesCaptcha ? "No cookies are placed in your browser when you only browse the site. This site" : "This site places no cookies on visitors’ devices and") uses no advertising or tracking tools. Only the total number of visits per day is saved. To avoid counting the same person twice in a day, the IP address and browser information are turned into a digest that cannot be reversed. This digest is kept only in the server’s memory and stops being valid the next day. To prevent abuse, form submissions are also counted by IP address for a short time. This is done automatically and is based on my legitimate interest in keeping the site secure and knowing how much it is visited (KVKK Article 5/2-f).</p>
 <p>The hosting company may also keep its own records, such as IP address and access time, for the security of the server.</p>
 
 <h2>Your rights</h2>

@@ -8,7 +8,7 @@ namespace ModernCVProject.Web.Pages;
 /// KVKK aydınlatma metni. Metin uygulamanın gerçekte yaptığını anlatır: formda, saklamada veya
 /// e-posta gönderiminde bir şey değişirse _PrivacyTr ve _PrivacyEn de değişmelidir.
 /// </summary>
-public sealed class PrivacyModel(ISiteService site, IEmailSender email, IConfiguration configuration) : PageModel
+public sealed class PrivacyModel(ISiteService site, IEmailSender email, IHumanCheck humanCheck, IConfiguration configuration) : PageModel
 {
     public SiteTexts T { get; private set; } = SiteTexts.For("tr");
     public string BaseUrl { get; } = (configuration["Site:BaseUrl"] ?? "").TrimEnd('/');
@@ -20,6 +20,9 @@ public sealed class PrivacyModel(ISiteService site, IEmailSender email, IConfigu
 
     /// <summary>Gmail'in sunucuları yurt dışında olduğu için bu durumda yurt dışına aktarım da yazılır.</summary>
     public bool UsesGmail => IsEmailed && (IsGmail(ContactEmail) || IsGmail(configuration["Smtp:Host"]));
+
+    /// <summary>İletişim formunda Google reCAPTCHA açık mı?</summary>
+    public bool UsesCaptcha => humanCheck.SiteKey is not null;
 
     public async Task OnGetAsync(string? lang, CancellationToken ct)
     {

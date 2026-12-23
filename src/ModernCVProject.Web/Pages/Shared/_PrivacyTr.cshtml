@@ -25,6 +25,10 @@
     {
         <li>E-posta hizmeti sağlayıcısı: Mesajınızdan haberdar olmam ve size yanıt yazabilmem için mesajınız ve yanıtım e-postayla da iletilir.</li>
     }
+    @if (Model.UsesCaptcha)
+    {
+        <li>Google (reCAPTCHA): Formu robotlara karşı korumak için aşağıda anlatılan bilgiler Google’a gider. Google bu bilgileri yurt dışındaki sunucularında işleyebilir.</li>
+    }
 </ul>
 <p>Yetkili bir kamu kurumu kanuna dayanarak isterse bilgiler o kurumla da paylaşılabilir.</p>
 
@@ -32,8 +36,14 @@
 <p>Mesajlar için otomatik bir silme süresi yoktur. Mesajınızı, yazışmamız ve konusu olan iş için gerekli olduğu sürece saklarım. Silinmesini istediğinizde silerim.</p>
 <p>Sildiğim bir mesaj, yanlışlıkla silmeye karşı veritabanında bir süre daha kalabilir. Yanıtladığım veya sildiğim mesajlarda gönderenin adı, sildiğim mesajlarda konu da panelin işlem kaydında kalır.</p>
 
+@if (Model.UsesCaptcha)
+{
+    <h2>Robot doğrulaması (Google reCAPTCHA)</h2>
+    <p>Formu toplu mesajlardan korumak için Google reCAPTCHA kullanırım. Formu doldurmaya başladığınızda Google, IP adresinizi, tarayıcı ve cihaz bilgilerinizi ve kutuyu nasıl kullandığınızı otomatik olarak alır ve tarayıcınıza 180 gün saklanan <b>_GRECAPTCHA</b> çerezini yerleştirir. Google bu bilgileri benim adıma işler. Hukuki sebep, formu kötüye kullanıma karşı koruma konusundaki meşru menfaatimdir (KVKK madde 5/2-f). reCAPTCHA kullanmak istemezseniz bana <a href="mailto:@Model.ContactEmail">e-postayla</a> yazabilirsiniz.</p>
+}
+
 <h2>Site ziyaretleri</h2>
-<p>Bu site ziyaretçilere çerez yerleştirmez, reklam veya izleme aracı kullanmaz. Yalnızca günlük toplam ziyaret sayısı kaydedilir. Aynı kişiyi bir günde iki kez saymamak için IP adresi ve tarayıcı bilgisi, geri çevrilemeyen bir özete dönüştürülür. Bu özet yalnızca sunucunun belleğinde durur ve ertesi gün geçersiz olur. Kötüye kullanımı önlemek için form gönderimleri de IP adresine göre kısa süreliğine sayılır. Bu işlemler otomatik yapılır ve siteyi güvenli tutma ve ne kadar ziyaret edildiğini bilme konusundaki meşru menfaatime dayanır (KVKK madde 5/2-f).</p>
+<p>@(Model.UsesCaptcha ? "Siteyi yalnızca gezdiğinizde tarayıcınıza çerez yerleştirilmez. Bu site" : "Bu site ziyaretçilere çerez yerleştirmez,") reklam veya izleme aracı kullanmaz. Yalnızca günlük toplam ziyaret sayısı kaydedilir. Aynı kişiyi bir günde iki kez saymamak için IP adresi ve tarayıcı bilgisi, geri çevrilemeyen bir özete dönüştürülür. Bu özet yalnızca sunucunun belleğinde durur ve ertesi gün geçersiz olur. Kötüye kullanımı önlemek için form gönderimleri de IP adresine göre kısa süreliğine sayılır. Bu işlemler otomatik yapılır ve siteyi güvenli tutma ve ne kadar ziyaret edildiğini bilme konusundaki meşru menfaatime dayanır (KVKK madde 5/2-f).</p>
 <p>Barındırma firması, sunucunun güvenliği için IP adresi ve erişim zamanı gibi kayıtları kendisi de tutabilir.</p>
 
 <h2>Haklarınız</h2>

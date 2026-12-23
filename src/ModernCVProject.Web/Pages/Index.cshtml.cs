@@ -11,7 +11,7 @@ using ModernCVProject.Web.Infrastructure;
 
 namespace ModernCVProject.Web.Pages;
 
-public sealed class IndexModel(ISiteService site, IServiceProvider services, IConfiguration configuration, TimeProvider clock) : PageModel
+public sealed class IndexModel(ISiteService site, IServiceProvider services, IConfiguration configuration, TimeProvider clock, IHumanCheck humanCheck) : PageModel
 {
     /// <summary>İngilizce harfler Türkçe metinde okunur kalsın diye yalnızca HTML için riskli karakterler kaçırılır.</summary>
     private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) };
@@ -20,6 +20,8 @@ public sealed class IndexModel(ISiteService site, IServiceProvider services, ICo
     public SiteContent Data { get; private set; } = null!;
     public SettingsDto Settings => Data.Settings;
     public string BaseUrl { get; } = (configuration["Site:BaseUrl"] ?? "").TrimEnd('/');
+    /// <summary>reCAPTCHA kapalıysa null, kutu gösterilmez.</summary>
+    public string? CaptchaKey => humanCheck.SiteKey;
     public string ScriptTexts => JsonSerializer.Serialize(T.Script, Json);
 
     public string PersonJson => JsonSerializer.Serialize(new Dictionary<string, object>

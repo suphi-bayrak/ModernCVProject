@@ -60,6 +60,16 @@ public interface IEmailSender
     Task SendAsync(string to, string subject, string body, string? replyTo = null, CancellationToken ct = default);
 }
 
+/// <summary>Formu dolduranın robot olmadığını doğrular.</summary>
+public interface IHumanCheck
+{
+    /// <summary>Sayfadaki kutunun anahtarı. Doğrulama kapalıysa null.</summary>
+    string? SiteKey { get; }
+
+    /// <summary>Doğrulama açıksa ve yanıt geçerli değilse hata verir.</summary>
+    Task EnsureHumanAsync(string? token, CancellationToken ct = default);
+}
+
 public sealed record NewMessageNotice(string Name, string Email, string Subject, string Body);
 
 /// <summary>Yeni mesajı açık panellere ve ayarlıysa e-postaya duyurur. Ziyaretçiyi bekletmez.</summary>
