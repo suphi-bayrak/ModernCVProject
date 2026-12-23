@@ -2,17 +2,17 @@
 @{
     var (p, view) = Model;
     var t = view.T;
-    var highlights = view.Pick(p.HighlightsTr, p.HighlightsEn);
-    var metrics = view.Pick(p.MetricsTr, p.MetricsEn);
+    var highlights = view.Pick(p.HighlightsTr, p.HighlightsEn, p.HighlightsAr);
+    var metrics = view.Pick(p.MetricsTr, p.MetricsEn, p.MetricsAr);
 }
 <dialog class="modal" id="proje-@p.Id" aria-labelledby="proje-@p.Id-h">
     <header>
-        <div><p class="kind">@t.Categories[p.Category], @view.Period(p.StartDate, p.EndDate)</p><h2 id="proje-@p.Id-h">@view.Pick(p.NameTr, p.NameEn)</h2></div>
+        <div><p class="kind">@t.Categories[p.Category]@t.Comma@view.Period(p.StartDate, p.EndDate)</p><h2 id="proje-@p.Id-h">@view.Pick(p.NameTr, p.NameEn, p.NameAr)</h2></div>
         <button class="ib" type="button" data-close aria-label="@t.Close">@Html.Raw(Icons.Svg("x"))</button>
     </header>
     <div class="body">
-        <p class="sub">@view.Pick(p.RoleTr, p.RoleEn)</p>
-        <p>@view.Pick(p.SummaryTr, p.SummaryEn)</p>
+        <p class="sub">@view.Pick(p.RoleTr, p.RoleEn, p.RoleAr)</p>
+        <p>@view.Pick(p.SummaryTr, p.SummaryEn, p.SummaryAr)</p>
         <partial name="_Metrics" model="metrics" />
         @if (highlights.Count > 0)
         {

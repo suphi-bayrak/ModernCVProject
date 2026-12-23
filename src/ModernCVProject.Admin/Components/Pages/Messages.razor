@@ -29,7 +29,7 @@
     private static readonly Column<MessageDto>[] Columns =
     [
         new("name", "Gönderen", x => @<b>@x.Name</b>),
-        new("subject", "Konu", x => @<text>@x.Subject</text>),
+        new("subject", "Konu", x => @<bdi>@x.Subject</bdi>),
         new("date", "Tarih", x => @<text>@Labels.Time(x.CreatedAt)</text>),
         new("status", "Durum", x => @<Badge Value="x.Status" />),
     ];

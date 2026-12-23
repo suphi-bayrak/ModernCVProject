@@ -8,6 +8,7 @@
     <Fields Context="x">
         <TextField Label="Grup adı (Türkçe)" Required @bind-Value="x.NameTr" />
         <TextField Label="Grup adı (İngilizce)" @bind-Value="x.NameEn" />
+        <TextField Label="Grup adı (Arapça)" Wide Rtl @bind-Value="x.NameAr" />
         <ListField Label="Yetkinlikler" Required Wide CommaSeparated Hint="Virgülle ayırın." @bind-Value="x.Skills" />
         <EnumField Label="Düzey" @bind-Value="x.Level" />
         <NumberField Label="Sıra" Required @bind-Value="x.SortOrder" />

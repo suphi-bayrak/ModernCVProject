@@ -33,7 +33,7 @@ public sealed partial class AppFixture : WebApplicationFactory<Program>, IAsyncL
     public const string Password = "test-sifresi-123";
 
     private readonly string _database = $"ModernCVProject_Test_{Guid.NewGuid():N}";
-    private readonly string _server = Environment.GetEnvironmentVariable("MODERNCV_TEST_SQL")
+    public string SqlServer { get; } = Environment.GetEnvironmentVariable("MODERNCV_TEST_SQL")
         ?? @"Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True;TrustServerCertificate=True";
 
     public HttpClient Admin { get; private set; } = null!;
@@ -44,7 +44,7 @@ public sealed partial class AppFixture : WebApplicationFactory<Program>, IAsyncL
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:Default", new SqlConnectionStringBuilder(_server) { InitialCatalog = _database }.ConnectionString);
+        builder.UseSetting("ConnectionStrings:Default", new SqlConnectionStringBuilder(SqlServer) { InitialCatalog = _database }.ConnectionString);
         builder.UseSetting("Setup:Key", SetupKey);
         builder.UseSetting("Admin:Path", PanelPath);
         builder.ConfigureServices(services =>
@@ -113,7 +113,7 @@ public sealed partial class AppFixture : WebApplicationFactory<Program>, IAsyncL
 
     private async Task ExecuteOnServerAsync(string sql)
     {
-        await using var connection = new SqlConnection(new SqlConnectionStringBuilder(_server) { InitialCatalog = "master" }.ConnectionString);
+        await using var connection = new SqlConnection(new SqlConnectionStringBuilder(SqlServer) { InitialCatalog = "master" }.ConnectionString);
         await connection.OpenAsync();
         foreach (var statement in sql.StartsWith("IF", StringComparison.Ordinal) ? [sql] : sql.Split(';'))
         {

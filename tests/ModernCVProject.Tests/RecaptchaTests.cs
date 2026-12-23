@@ -55,7 +55,7 @@ public sealed class RecaptchaTests(AppFixture app)
             Assert.False(home.Headers.Contains("Set-Cookie"));
             Assert.Equal(open, Policy(home).Contains("recaptcha"));
             Assert.DoesNotContain("recaptcha", Policy(await client.GetAsync(AppFixture.PanelPath + "/giris", Ct)));
-            foreach (var url in new[] { "/gizlilik", "/en/privacy" })
+            foreach (var url in new[] { "/gizlilik", "/en/privacy", "/ar/privacy" })
                 Assert.Equal(open, (await client.GetStringAsync(url, Ct)).Contains("_GRECAPTCHA"));
         }
     }

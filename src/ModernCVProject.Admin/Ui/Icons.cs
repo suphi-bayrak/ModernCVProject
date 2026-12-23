@@ -32,6 +32,7 @@ public static class Icons
         ["go"] = "M5 12h14M13 6l6 6-6 6",
         ["copy"] = "M9 9h11v11H9zM5 15H4V4h11v1",
         ["lock"] = "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3M12 14.500v2",
+        ["more"] = "M6 9l6 6 6-6",
         ["down"] = "M12 4v11M7 11l5 5 5-5M5 20h14",
     };
 

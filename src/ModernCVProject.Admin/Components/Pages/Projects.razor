@@ -8,10 +8,13 @@
     <Fields Context="x">
         <TextField Label="Proje adı (Türkçe)" Required @bind-Value="x.NameTr" />
         <TextField Label="Proje adı (İngilizce)" @bind-Value="x.NameEn" />
+        <TextField Label="Proje adı (Arapça)" Wide Rtl @bind-Value="x.NameAr" />
         <TextField Label="Rol (Türkçe)" @bind-Value="x.RoleTr" />
         <TextField Label="Rol (İngilizce)" @bind-Value="x.RoleEn" />
+        <TextField Label="Rol (Arapça)" Wide Rtl @bind-Value="x.RoleAr" />
         <TextField Label="Kısa açıklama (Türkçe)" Required Rows="3" @bind-Value="x.SummaryTr" />
         <TextField Label="Kısa açıklama (İngilizce)" Rows="3" @bind-Value="x.SummaryEn" />
+        <TextField Label="Kısa açıklama (Arapça)" Rows="3" Wide Rtl @bind-Value="x.SummaryAr" />
         <EnumField Label="Grup" @bind-Value="x.Category" />
         <EnumField Label="Durum" @bind-Value="x.Status" />
         <MonthField Label="Başlangıç" Required @bind-Value="x.StartDate" />
@@ -21,8 +24,10 @@
         <ListField Label="Teknolojiler" Wide CommaSeparated Hint="Virgülle ayırın." @bind-Value="x.Technologies" />
         <ListField Label="Yapılan işler (Türkçe)" Hint="Her satıra bir madde." @bind-Value="x.HighlightsTr" />
         <ListField Label="Yapılan işler (İngilizce)" Hint="Türkçesiyle aynı sırada." @bind-Value="x.HighlightsEn" />
+        <ListField Label="Yapılan işler (Arapça)" Hint="Türkçesiyle aynı sırada." Wide Rtl @bind-Value="x.HighlightsAr" />
         <ListField Label="Rakamlar (Türkçe)" Hint="En fazla 3 satır. Örneğin: 20.000+ | kayıtlı kullanıcı" @bind-Value="x.MetricsTr" />
         <ListField Label="Rakamlar (İngilizce)" Hint="Örneğin: 20,000+ | registered users" @bind-Value="x.MetricsEn" />
+        <ListField Label="Rakamlar (Arapça)" Hint="Örneğin: 20,000+ | مستخدم مسجّل" Wide Rtl @bind-Value="x.MetricsAr" />
         <CheckField Label="Ana sayfada öne çıkar" @bind-Value="x.IsFeatured" />
     </Fields>
 </CrudPage>

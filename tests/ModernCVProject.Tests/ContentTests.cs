@@ -100,8 +100,9 @@ public sealed class ContentTests(AppFixture app)
             foreach (var sort in sorts)
                 foreach (var desc in new[] { "true", "false" })
                     await app.Admin.GetJsonAsync($"{url}?sort={sort}&desc={desc}&page=2&pageSize=2&search=a");
-            var all = (await app.Admin.GetJsonAsync(url)).GetProperty("total").GetInt32();
-            Assert.InRange((await app.Admin.GetJsonAsync($"{url}?{filter}")).GetProperty("total").GetInt32(), 0, all);
+            // Önce süzülen sayılır: aynı anda çalışan testler araya kayıt ekleyebilir
+            var filtered = (await app.Admin.GetJsonAsync($"{url}?{filter}")).GetProperty("total").GetInt32();
+            Assert.InRange(filtered, 0, (await app.Admin.GetJsonAsync(url)).GetProperty("total").GetInt32());
         }
         var last = await app.Admin.GetJsonAsync("/api/projects?page=999&pageSize=100000");
         Assert.Equal(1, last.GetProperty("page").GetInt32());
@@ -109,14 +110,48 @@ public sealed class ContentTests(AppFixture app)
     }
 
     [Fact]
-    public async Task Ilk_icerik_yuklenmis_ve_sayfalar_iki_dilde_acilir()
+    public async Task Ilk_icerik_yuklenmis_ve_sayfalar_uc_dilde_acilir()
     {
         var site = await app.Visitor.GetJsonAsync("/api/site");
         Assert.NotEqual(0, site.GetProperty("projects").GetArrayLength());
         Assert.NotEqual(0, site.GetProperty("experiences").GetArrayLength());
-        foreach (var url in new[] { "/", "/en", "/index.html", "/en/index.html", "/gizlilik", "/en/privacy", "/robots.txt", "/sitemap.xml" })
+        foreach (var url in new[] { "/", "/en", "/ar", "/index.html", "/en/index.html", "/ar/index.html", "/gizlilik", "/en/privacy", "/ar/privacy", "/robots.txt", "/sitemap.xml" })
             Assert.Equal(HttpStatusCode.OK, (await app.Visitor.GetAsync(url, Ct)).StatusCode);
         Assert.Contains("<html lang=\"en\"", await app.Visitor.GetStringAsync("/en", Ct));
+        Assert.Equal(HttpStatusCode.NotFound, (await app.Visitor.GetAsync("/de", Ct)).StatusCode);
+        foreach (var (url, language) in new[] { ("/", "tr"), ("/en", "en"), ("/ar", "ar") })
+        {
+            var pdf = $"/cv/Suphi_Bayrak_CV_{language.ToUpperInvariant()}.pdf";
+            Assert.Contains($"href=\"{pdf}\"", await app.Visitor.GetStringAsync(url, Ct));
+            foreach (var file in new[] { pdf, $"/cv/cv-{language}-1.png", $"/cv/cv-{language}-2.png", $"/cv/cv-{language}-3.png" })
+                Assert.Equal(HttpStatusCode.OK, (await app.Visitor.GetAsync(file, Ct)).StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task Arapca_sayfa_sagdan_sola_ve_eksik_ceviride_ingilizcedir()
+    {
+        var html = WebUtility.HtmlDecode(await app.Visitor.GetStringAsync("/ar", Ct));
+        Assert.Contains("<html lang=\"ar\" dir=\"rtl\"", html);
+        Assert.Contains("أطوّر أنظمة", html);
+        Assert.Contains("\u2066C#\u2069 و \u2066.NET\u2069", html); // işaretler yer değiştirmesin
+        Assert.Contains("href=\"/en/\"", html);
+        Assert.Contains("href=\"/\"", html);
+        Assert.Contains("href=\"/ar/\"", await app.Visitor.GetStringAsync("/", Ct));
+        Assert.Contains("dir=\"rtl\"", await app.Visitor.GetStringAsync("/ar/privacy", Ct));
+        Assert.Contains("https://suphibayrak.com/ar/", await app.Visitor.GetStringAsync("/sitemap.xml", Ct));
+
+        var id = await app.Editor.CreateAsync("/api/projects", new
+        {
+            nameTr = "Çeviri denemesi", nameEn = "Translation trial", summaryTr = "Türkçe özet", summaryAr = "ملخص عربي",
+            category = "Personal", status = "Published", startDate = "2024-01-01", sortOrder = 99, highlightsTr = new[] { "Madde" }, highlightsAr = new[] { "بند" },
+        });
+        Assert.Equal("بند", (await app.Editor.GetJsonAsync($"/api/projects/{id}")).GetProperty("highlightsAr")[0].GetString());
+        html = WebUtility.HtmlDecode(await app.Visitor.GetStringAsync("/ar", Ct));
+        Assert.Contains("Translation trial", html);
+        Assert.Contains("ملخص عربي", html);
+        Assert.DoesNotContain("ملخص عربي", WebUtility.HtmlDecode(await app.Visitor.GetStringAsync("/", Ct)));
+        await app.Editor.DeleteAsync($"/api/projects/{id}", Ct);
     }
 
     [Fact]

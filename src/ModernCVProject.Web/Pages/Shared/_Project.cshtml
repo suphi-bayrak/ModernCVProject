@@ -2,14 +2,14 @@
 @{
     var (p, view) = Model;
     var t = view.T;
-    var name = view.Pick(p.NameTr, p.NameEn);
-    var metrics = view.Pick(p.MetricsTr, p.MetricsEn);
+    var name = view.Pick(p.NameTr, p.NameEn, p.NameAr);
+    var metrics = view.Pick(p.MetricsTr, p.MetricsEn, p.MetricsAr);
 }
 <article class="card proj @(p.IsFeatured ? "big" : null)" data-kind="@p.Category">
     <p class="kind">@t.Categories[p.Category]</p>
     <h3>@name</h3>
-    <p class="sub">@view.Pick(p.RoleTr, p.RoleEn)</p>
-    <p>@view.Pick(p.SummaryTr, p.SummaryEn)</p>
+    <p class="sub">@view.Pick(p.RoleTr, p.RoleEn, p.RoleAr)</p>
+    <p>@view.Pick(p.SummaryTr, p.SummaryEn, p.SummaryAr)</p>
     @if (p.IsFeatured)
     {
         <partial name="_Metrics" model="metrics" />

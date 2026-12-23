@@ -3,23 +3,28 @@
     "id": 1,
     "role": {
       "tr": "Senior Software Engineer, Bursa",
-      "en": "Senior Software Engineer, Bursa, Türkiye"
+      "en": "Senior Software Engineer, Bursa, Türkiye",
+      "ar": "Senior Software Engineer، بورصة، تركيا"
     },
     "headline": {
       "tr": "C# ve .NET ile kurumsal backend sistemleri geliştiriyorum",
-      "en": "I build enterprise backend systems with C# and .NET"
+      "en": "I build enterprise backend systems with C# and .NET",
+      "ar": "أطوّر أنظمة backend للمؤسسات باستخدام C# و .NET"
     },
     "lead": {
       "tr": "12 yılı aşkın süredir ihale, ödeme, ERP entegrasyonu ve pazaryeri sistemleri üzerinde çalışıyorum. Sağlık sektöründe hastane ve laboratuvar bilgi sistemleri geliştirdim, tıbbi cihazların bu sistemlerle haberleşmesini sağladım.",
-      "en": "For more than 12 years I have worked on auctions, payments, ERP integrations and marketplaces. In healthcare, I built hospital and laboratory information systems and connected medical devices to them."
+      "en": "For more than 12 years I have worked on auctions, payments, ERP integrations and marketplaces. In healthcare, I built hospital and laboratory information systems and connected medical devices to them.",
+      "ar": "أعمل منذ أكثر من 12 عامًا على أنظمة المزادات والمدفوعات وتكامل ERP والمتاجر الإلكترونية متعددة البائعين. وفي القطاع الصحي طوّرتُ أنظمة معلومات للمستشفيات والمختبرات، وربطتُ الأجهزة الطبية بها."
     },
     "slogan": {
       "tr": "Fikirden Zirveye",
-      "en": "Idea to Summit"
+      "en": "Idea to Summit",
+      "ar": "من الفكرة إلى القمة"
     },
     "motto": {
       "tr": "Her büyük sistem tek bir adımla başlar.",
-      "en": "Every great system starts with a single step."
+      "en": "Every great system starts with a single step.",
+      "ar": "كل نظام عظيم يبدأ بخطوة واحدة."
     },
     "email": "iletisim@suphibayrak.com",
     "phone": null,
@@ -34,15 +39,18 @@
     {
       "name": {
         "tr": "Otokoç İhale Sistemi",
-        "en": "Otokoç Tender System"
+        "en": "Otokoç Tender System",
+        "ar": "نظام مزادات Otokoç"
       },
       "role": {
         "tr": "Nuevo Softwarehouse, Senior Backend Developer",
-        "en": "Nuevo Softwarehouse, Senior Backend Developer"
+        "en": "Nuevo Softwarehouse, Senior Backend Developer",
+        "ar": "Nuevo Softwarehouse، Senior Backend Developer"
       },
       "summary": {
         "tr": "Bireysel, kurumsal ve komisyonlu araç satışları için canlı online açık artırma platformu. İki ayrı dönemde üzerinde çalıştım.",
-        "en": "A live online auction platform for individual, corporate and commission-based vehicle sales. I worked on it in two separate periods."
+        "en": "A live online auction platform for individual, corporate and commission-based vehicle sales. I worked on it in two separate periods.",
+        "ar": "منصة مزادات مباشرة عبر الإنترنت لبيع المركبات للأفراد والشركات وبنظام العمولة. عملتُ عليها في فترتين منفصلتين."
       },
       "category": "Enterprise",
       "status": "Published",
@@ -85,42 +93,48 @@
         {
           "text": {
             "tr": "Tekliften satışın tamamlanmasına kadar açık artırma iş mantığı",
-            "en": "Auction business logic from bidding to sale completion"
+            "en": "Auction business logic from bidding to sale completion",
+            "ar": "منطق عمل المزاد من تقديم العرض حتى إتمام البيع"
           },
           "sortOrder": 0
         },
         {
           "text": {
             "tr": "SignalR ve Redis Pub/Sub ile gerçek zamanlı ihale güncellemeleri",
-            "en": "Real-time auction updates with SignalR and Redis Pub/Sub"
+            "en": "Real-time auction updates with SignalR and Redis Pub/Sub",
+            "ar": "تحديثات المزاد في الوقت الحقيقي باستخدام SignalR و Redis Pub/Sub"
           },
           "sortOrder": 1
         },
         {
           "text": {
             "tr": "Paratika, PrimePay ve Asseco ödeme entegrasyonları",
-            "en": "Payment integrations with Paratika, PrimePay and Asseco"
+            "en": "Payment integrations with Paratika, PrimePay and Asseco",
+            "ar": "تكامل أنظمة الدفع Paratika و PrimePay و Asseco"
           },
           "sortOrder": 2
         },
         {
           "text": {
             "tr": "ERP senkronizasyonu, raporlama ve ödeme doğrulama için Hangfire işleri",
-            "en": "Hangfire jobs for ERP synchronization, reporting and payment verification"
+            "en": "Hangfire jobs for ERP synchronization, reporting and payment verification",
+            "ar": "مهام Hangfire لمزامنة ERP وإعداد التقارير والتحقق من المدفوعات"
           },
           "sortOrder": 3
         },
         {
           "text": {
             "tr": "Rate limiting, audit logging ve SIEM entegrasyonu",
-            "en": "Rate limiting, audit logging and SIEM integration"
+            "en": "Rate limiting, audit logging and SIEM integration",
+            "ar": "Rate limiting وتسجيل عمليات التدقيق والتكامل مع SIEM"
           },
           "sortOrder": 4
         },
         {
           "text": {
             "tr": "Redis, SignalR, ERP ve SQL Server kaynaklı performans sorunlarının çözümü",
-            "en": "Resolving performance issues across Redis, SignalR, ERP and SQL Server"
+            "en": "Resolving performance issues across Redis, SignalR, ERP and SQL Server",
+            "ar": "حل مشكلات الأداء المرتبطة بـ Redis و SignalR و ERP و SQL Server"
           },
           "sortOrder": 5
         }
@@ -129,33 +143,39 @@
         {
           "value": {
             "tr": "300",
-            "en": "300"
+            "en": "300",
+            "ar": "300"
           },
           "label": {
             "tr": "ihale, ayda yaklaşık",
-            "en": "auctions a month, approx."
+            "en": "auctions a month, approx.",
+            "ar": "مزاد شهريًا تقريبًا"
           },
           "sortOrder": 0
         },
         {
           "value": {
             "tr": "10.000+",
-            "en": "10,000+"
+            "en": "10,000+",
+            "ar": "10,000+"
           },
           "label": {
             "tr": "araç, ayda",
-            "en": "vehicles a month"
+            "en": "vehicles a month",
+            "ar": "مركبة شهريًا"
           },
           "sortOrder": 1
         },
         {
           "value": {
             "tr": "20.000+",
-            "en": "20,000+"
+            "en": "20,000+",
+            "ar": "20,000+"
           },
           "label": {
             "tr": "kayıtlı kullanıcı",
-            "en": "registered users"
+            "en": "registered users",
+            "ar": "مستخدم مسجّل"
           },
           "sortOrder": 2
         }
@@ -164,15 +184,18 @@
     {
       "name": {
         "tr": "Radarımda",
-        "en": "Radarımda"
+        "en": "Radarımda",
+        "ar": "Radarımda"
       },
       "role": {
         "tr": "CTO & Senior Backend Developer",
-        "en": "CTO & Senior Backend Developer"
+        "en": "CTO & Senior Backend Developer",
+        "ar": "CTO & Senior Backend Developer"
       },
       "summary": {
         "tr": "Yeni ve ikinci el ürünler için sıfırdan geliştirilen, dinamik teklif sistemine sahip mobil pazaryeri.",
-        "en": "A mobile marketplace for new and second-hand products with a dynamic bidding system, built from the ground up."
+        "en": "A mobile marketplace for new and second-hand products with a dynamic bidding system, built from the ground up.",
+        "ar": "تطبيق جوّال لسوق إلكتروني تُباع فيه المنتجات الجديدة والمستعملة بنظام عروض أسعار ديناميكي، طُوّر من الصفر."
       },
       "category": "ECommerce",
       "status": "Published",
@@ -215,42 +238,48 @@
         {
           "text": {
             "tr": "Teknoloji yığını seçimi ve mimari kararlar",
-            "en": "Technology stack choice and architecture decisions"
+            "en": "Technology stack choice and architecture decisions",
+            "ar": "اختيار التقنيات واتخاذ القرارات المعمارية"
           },
           "sortOrder": 0
         },
         {
           "text": {
             "tr": "ASP.NET Core ve ABP Framework ile modüler backend",
-            "en": "Modular backend with ASP.NET Core and ABP Framework"
+            "en": "Modular backend with ASP.NET Core and ABP Framework",
+            "ar": "نظام backend معياري باستخدام ASP.NET Core و ABP Framework"
           },
           "sortOrder": 1
         },
         {
           "text": {
             "tr": "OpenIddict tabanlı kimlik doğrulama",
-            "en": "Authentication based on OpenIddict"
+            "en": "Authentication based on OpenIddict",
+            "ar": "التحقق من الهوية بالاعتماد على OpenIddict"
           },
           "sortOrder": 2
         },
         {
           "text": {
             "tr": "Elasticsearch ile ilan arama, Redis ile önbellekleme",
-            "en": "Listing search with Elasticsearch, caching with Redis"
+            "en": "Listing search with Elasticsearch, caching with Redis",
+            "ar": "البحث في الإعلانات باستخدام Elasticsearch والتخزين المؤقت باستخدام Redis"
           },
           "sortOrder": 3
         },
         {
           "text": {
             "tr": "AWS ortamının işletilmesi: EKS/Kubernetes, RDS/Aurora PostgreSQL",
-            "en": "Operating the AWS environment: EKS/Kubernetes, RDS/Aurora PostgreSQL"
+            "en": "Operating the AWS environment: EKS/Kubernetes, RDS/Aurora PostgreSQL",
+            "ar": "تشغيل بيئة AWS: EKS/Kubernetes و RDS/Aurora PostgreSQL"
           },
           "sortOrder": 4
         },
         {
           "text": {
             "tr": "Radzen Blazor yönetim paneli ve React Native uygulaması için API’ler",
-            "en": "Radzen Blazor admin panel and APIs for the React Native app"
+            "en": "Radzen Blazor admin panel and APIs for the React Native app",
+            "ar": "لوحة إدارة باستخدام Radzen Blazor وواجهات API لتطبيق React Native"
           },
           "sortOrder": 5
         }
@@ -259,33 +288,39 @@
         {
           "value": {
             "tr": "11.000+",
-            "en": "11,000+"
+            "en": "11,000+",
+            "ar": "11,000+"
           },
           "label": {
             "tr": "kullanıcı",
-            "en": "users"
+            "en": "users",
+            "ar": "مستخدم"
           },
           "sortOrder": 0
         },
         {
           "value": {
             "tr": "18.000+",
-            "en": "18,000+"
+            "en": "18,000+",
+            "ar": "18,000+"
           },
           "label": {
             "tr": "ilan",
-            "en": "listings"
+            "en": "listings",
+            "ar": "إعلان"
           },
           "sortOrder": 1
         },
         {
           "value": {
             "tr": "100+",
-            "en": "100+"
+            "en": "100+",
+            "ar": "100+"
           },
           "label": {
             "tr": "sipariş",
-            "en": "orders"
+            "en": "orders",
+            "ar": "طلب شراء"
           },
           "sortOrder": 2
         }
@@ -294,15 +329,18 @@
     {
       "name": {
         "tr": "Ayen Entegratör",
-        "en": "Ayen Entegratör"
+        "en": "Ayen Entegratör",
+        "ar": "Ayen Entegratör"
       },
       "role": {
         "tr": "Ayen Yazılım, Senior Software Developer",
-        "en": "Ayen Software, Senior Software Developer"
+        "en": "Ayen Software, Senior Software Developer",
+        "ar": "Ayen Yazılım، Senior Software Developer"
       },
       "summary": {
         "tr": "İşletmeleri Hepsiburada, N11, Trendyol ve Sahibinden ile Nebim ve Netsis ERP sistemlerine bağlayan e-ticaret entegrasyon platformu.",
-        "en": "An e-commerce integration platform connecting merchants to Hepsiburada, N11, Trendyol and Sahibinden, and to Nebim and Netsis ERP."
+        "en": "An e-commerce integration platform connecting merchants to Hepsiburada, N11, Trendyol and Sahibinden, and to Nebim and Netsis ERP.",
+        "ar": "منصة تكامل للتجارة الإلكترونية تربط الشركات بمتاجر Hepsiburada و N11 و Trendyol و Sahibinden وبنظامي ERP: Nebim و Netsis."
       },
       "category": "ECommerce",
       "status": "Published",
@@ -335,15 +373,18 @@
     {
       "name": {
         "tr": "HBYS / LBYS",
-        "en": "HIS / LIS"
+        "en": "HIS / LIS",
+        "ar": "نظام معلومات المستشفيات والمختبرات"
       },
       "role": {
         "tr": "Prestij Bilgi Sistemleri, Senior Software Engineer",
-        "en": "Prestige Software, Senior Software Engineer"
+        "en": "Prestige Software, Senior Software Engineer",
+        "ar": "Prestij Bilgi Sistemleri، Senior Software Engineer"
       },
       "summary": {
         "tr": "Büyük ölçekli hastane ve laboratuvar bilgi sistemi. Tıbbi cihazlarla RS-232 ve TCP/IP üzerinden haberleşme dahil web ve Windows modülleri.",
-        "en": "A large hospital and laboratory information system. Web and Windows modules, including medical device communication over RS-232 and TCP/IP."
+        "en": "A large hospital and laboratory information system. Web and Windows modules, including medical device communication over RS-232 and TCP/IP.",
+        "ar": "نظام معلومات كبير للمستشفيات والمختبرات. وحدات ويب و Windows تشمل الاتصال بالأجهزة الطبية عبر RS-232 و TCP/IP."
       },
       "category": "Healthcare",
       "status": "Published",
@@ -380,15 +421,18 @@
     {
       "name": {
         "tr": "ContactReport",
-        "en": "ContactReport"
+        "en": "ContactReport",
+        "ar": "ContactReport"
       },
       "role": {
         "tr": "",
-        "en": ""
+        "en": "",
+        "ar": ""
       },
       "summary": {
         "tr": "Apache Kafka üzerinden haberleşen iki .NET Core mikroservisten oluşan kişisel rehber projesi.",
-        "en": "A personal phone book project with two .NET Core microservices communicating through Apache Kafka."
+        "en": "A personal phone book project with two .NET Core microservices communicating through Apache Kafka.",
+        "ar": "مشروع شخصي لدليل جهات اتصال، يتكون من خدمتين مصغّرتين بتقنية .NET Core تتواصلان عبر Apache Kafka."
       },
       "category": "Personal",
       "status": "Published",
@@ -417,18 +461,21 @@
     {
       "name": {
         "tr": "Bursalı Perde & Moon House",
-        "en": "Bursalı Perde & Moon House"
+        "en": "Bursalı Perde & Moon House",
+        "ar": "Bursalı Perde & Moon House"
       },
       "role": {
         "tr": "",
-        "en": ""
+        "en": "",
+        "ar": ""
       },
       "summary": {
-        "tr": "WordPress ve WooCommerce ile e-ticaret siteleri.",
-        "en": "E-commerce websites with WordPress and WooCommerce."
+        "tr": "WordPress, WooCommerce, PHP ve MySQL ile e-ticaret siteleri.",
+        "en": "E-commerce websites with WordPress, WooCommerce, PHP and MySQL.",
+        "ar": "مواقع تجارة إلكترونية باستخدام WordPress و WooCommerce و PHP و MySQL."
       },
       "category": "ECommerce",
-      "status": "Draft",
+      "status": "Published",
       "isFeatured": false,
       "startDate": "2019-02-01",
       "endDate": "2019-11-01",
@@ -458,18 +505,21 @@
     {
       "name": {
         "tr": "Khair Organizasyonu Projesi",
-        "en": "Khair Organization Project"
+        "en": "Khair Organization Project",
+        "ar": "مشروع منظمة Khair"
       },
       "role": {
-        "tr": "",
-        "en": ""
+        "tr": "NBS Venture",
+        "en": "NBS Venture",
+        "ar": "NBS Venture"
       },
       "summary": {
         "tr": "Yetim kuruluşu için web uygulaması.",
-        "en": "A web application for an orphan-care organization."
+        "en": "A web application for an orphan-care organization.",
+        "ar": "تطبيق ويب لمؤسسة تُعنى بالأيتام."
       },
       "category": "Enterprise",
-      "status": "Draft",
+      "status": "Published",
       "isFeatured": false,
       "startDate": "2015-09-01",
       "endDate": "2016-02-01",
@@ -491,18 +541,21 @@
     {
       "name": {
         "tr": "Yetim Bakımı Projesi",
-        "en": "Orphan Care Project"
+        "en": "Orphan Care Project",
+        "ar": "مشروع رعاية الأيتام"
       },
       "role": {
-        "tr": "",
-        "en": ""
+        "tr": "NBS Venture",
+        "en": "NBS Venture",
+        "ar": "NBS Venture"
       },
       "summary": {
         "tr": "Bir yıl süren yetim bakımı web uygulaması.",
-        "en": "A one-year orphan-care web application."
+        "en": "A one-year orphan-care web application.",
+        "ar": "تطبيق ويب لرعاية الأيتام استمر العمل عليه عامًا واحدًا."
       },
       "category": "Enterprise",
-      "status": "Draft",
+      "status": "Published",
       "isFeatured": false,
       "startDate": "2015-02-01",
       "endDate": "2016-02-01",
@@ -528,18 +581,21 @@
     {
       "name": {
         "tr": "Wasset Al-ghad",
-        "en": "Wasset Al-ghad"
+        "en": "Wasset Al-ghad",
+        "ar": "Wasset Al-ghad"
       },
       "role": {
         "tr": "",
-        "en": ""
+        "en": "",
+        "ar": ""
       },
       "summary": {
         "tr": "Gayrimenkul projeleri için web uygulaması.",
-        "en": "A web application for real-estate projects."
+        "en": "A web application for real-estate projects.",
+        "ar": "تطبيق ويب للمشاريع العقارية."
       },
       "category": "Enterprise",
-      "status": "Draft",
+      "status": "Published",
       "isFeatured": false,
       "startDate": "2015-01-01",
       "endDate": "2016-05-01",
@@ -565,18 +621,21 @@
     {
       "name": {
         "tr": "İris Tanıma",
-        "en": "Iris Recognition"
+        "en": "Iris Recognition",
+        "ar": "التعرّف على قزحية العين"
       },
       "role": {
-        "tr": "",
-        "en": ""
+        "tr": "Halep Üniversitesi",
+        "en": "Aleppo University",
+        "ar": "جامعة حلب"
       },
       "summary": {
-        "tr": "Göz görüntüsünden kimlik doğrulayan bitirme projesi.",
-        "en": "Graduation project that verifies identity from eye images."
+        "tr": "Göz görüntüsünden iris desenlerini çıkarıp veritabanıyla karşılaştırarak kimlik doğrulayan bitirme projesi. Dokuz ayda geliştirildi, notu %88.",
+        "en": "Graduation project that verifies identity by extracting iris patterns from eye images and matching them against a database. Built in nine months, grade 88%.",
+        "ar": "مشروع تخرّج يتحقق من الهوية باستخراج أنماط القزحية من صور العين ومطابقتها مع قاعدة بيانات. استغرق تطويره تسعة أشهر، والدرجة 88%."
       },
       "category": "Personal",
-      "status": "Draft",
+      "status": "Published",
       "isFeatured": false,
       "startDate": "2011-09-01",
       "endDate": "2012-09-01",
@@ -606,18 +665,21 @@
     {
       "name": {
         "tr": "Öğrenci Not Otomasyonu",
-        "en": "Student Grades Automation"
+        "en": "Student Grades Automation",
+        "ar": "نظام علامات الطلاب"
       },
       "role": {
-        "tr": "",
-        "en": ""
+        "tr": "Halep Üniversitesi",
+        "en": "Aleppo University",
+        "ar": "جامعة حلب"
       },
       "summary": {
         "tr": "Halep Üniversitesi öğrencileri için not sorgulama sitesi.",
-        "en": "A grade enquiry site for Aleppo University students."
+        "en": "A grade enquiry site for Aleppo University students.",
+        "ar": "موقع لطلاب جامعة حلب للاستعلام عن العلامات."
       },
       "category": "Personal",
-      "status": "Draft",
+      "status": "Published",
       "isFeatured": false,
       "startDate": "2011-01-01",
       "endDate": "2012-06-01",
@@ -643,18 +705,21 @@
     {
       "name": {
         "tr": "AUC Derleyici",
-        "en": "AUC Compiler"
+        "en": "AUC Compiler",
+        "ar": "مترجم AUC"
       },
       "role": {
-        "tr": "",
-        "en": ""
+        "tr": "Halep Üniversitesi",
+        "en": "Aleppo University",
+        "ar": "جامعة حلب"
       },
       "summary": {
         "tr": "C# ile geliştirilen üniversite derleyici projesi.",
-        "en": "A university compiler project built with C#."
+        "en": "A university compiler project built with C#.",
+        "ar": "مشروع جامعي لبناء مترجم برمجي (compiler) باستخدام C#."
       },
       "category": "Personal",
-      "status": "Draft",
+      "status": "Published",
       "isFeatured": false,
       "startDate": "2010-01-01",
       "endDate": "2011-01-01",
@@ -674,19 +739,23 @@
     {
       "title": {
         "tr": "Senior Backend Developer",
-        "en": "Senior Backend Developer"
+        "en": "Senior Backend Developer",
+        "ar": "Senior Backend Developer"
       },
       "company": {
         "tr": "Nuevo Softwarehouse",
-        "en": ""
+        "en": "",
+        "ar": "Nuevo Softwarehouse"
       },
       "place": {
         "tr": "İstanbul, uzaktan",
-        "en": "Istanbul, remote"
+        "en": "Istanbul, remote",
+        "ar": "إسطنبول، عن بُعد"
       },
       "description": {
         "tr": "Otokoç İhale Sistemi’ne geri döndüm: .NET 10 ile yeni özellikler, ödeme, güvenlik, performans ve modernizasyon.",
-        "en": "Returned to the Otokoç Tender System: new features with .NET 10, payments, security, performance and modernization."
+        "en": "Returned to the Otokoç Tender System: new features with .NET 10, payments, security, performance and modernization.",
+        "ar": "عدتُ إلى نظام مزادات Otokoç: ميزات جديدة باستخدام .NET 10، ومدفوعات وأمان وأداء وتحديث للنظام."
       },
       "startDate": "2025-08-01",
       "endDate": "2027-01-01",
@@ -695,19 +764,23 @@
     {
       "title": {
         "tr": "CTO & Senior Backend Developer",
-        "en": "CTO & Senior Backend Developer"
+        "en": "CTO & Senior Backend Developer",
+        "ar": "CTO & Senior Backend Developer"
       },
       "company": {
         "tr": "Radarımda",
-        "en": ""
+        "en": "",
+        "ar": "Radarımda"
       },
       "place": {
         "tr": "Ankara, uzaktan",
-        "en": "Ankara, remote"
+        "en": "Ankara, remote",
+        "ar": "أنقرة، عن بُعد"
       },
       "description": {
         "tr": "Ticari fikri ürüne dönüştürdüm, ürünün teknik tarafını yönettim ve backend’i geliştirdim.",
-        "en": "Turned the business idea into a product, led its technical side and built the backend."
+        "en": "Turned the business idea into a product, led its technical side and built the backend.",
+        "ar": "حوّلتُ الفكرة التجارية إلى منتج، وأدرتُ جانبه التقني وطوّرتُ الـ backend."
       },
       "startDate": "2025-03-01",
       "endDate": "2025-07-01",
@@ -716,19 +789,23 @@
     {
       "title": {
         "tr": "Senior Backend Developer",
-        "en": "Senior Backend Developer"
+        "en": "Senior Backend Developer",
+        "ar": "Senior Backend Developer"
       },
       "company": {
         "tr": "Nuevo Softwarehouse",
-        "en": ""
+        "en": "",
+        "ar": "Nuevo Softwarehouse"
       },
       "place": {
         "tr": "İstanbul, uzaktan",
-        "en": "Istanbul, remote"
+        "en": "Istanbul, remote",
+        "ar": "إسطنبول، عن بُعد"
       },
       "description": {
         "tr": "Otokoç İhale Sistemi’nin açık artırma mantığını, gerçek zamanlı güncellemelerini ve ERP entegrasyonlarını geliştirdim.",
-        "en": "Built the auction logic, real-time updates and ERP integrations of the Otokoç Tender System."
+        "en": "Built the auction logic, real-time updates and ERP integrations of the Otokoç Tender System.",
+        "ar": "طوّرتُ منطق المزادات في نظام Otokoç وتحديثاته في الوقت الحقيقي وتكاملاته مع ERP."
       },
       "startDate": "2022-02-01",
       "endDate": "2025-02-01",
@@ -737,19 +814,23 @@
     {
       "title": {
         "tr": "Senior Software Developer",
-        "en": "Senior Software Developer"
+        "en": "Senior Software Developer",
+        "ar": "Senior Software Developer"
       },
       "company": {
         "tr": "Ayen Yazılım",
-        "en": "Ayen Software"
+        "en": "Ayen Software",
+        "ar": "Ayen Yazılım"
       },
       "place": {
         "tr": "Bursa",
-        "en": ""
+        "en": "",
+        "ar": "بورصة"
       },
       "description": {
         "tr": "Pazaryeri ve ERP entegrasyonları geliştirdim.",
-        "en": "Built marketplace and ERP integrations."
+        "en": "Built marketplace and ERP integrations.",
+        "ar": "طوّرتُ تكاملات مع المتاجر الإلكترونية وأنظمة ERP."
       },
       "startDate": "2020-05-01",
       "endDate": "2022-02-01",
@@ -758,19 +839,23 @@
     {
       "title": {
         "tr": "Senior Software Engineer, Web Developer",
-        "en": "Senior Software Engineer, Web Developer"
+        "en": "Senior Software Engineer, Web Developer",
+        "ar": "Senior Software Engineer, Web Developer"
       },
       "company": {
         "tr": "Prestij Bilgi Sistemleri",
-        "en": "Prestige Software"
+        "en": "Prestige Software",
+        "ar": "Prestij Bilgi Sistemleri"
       },
       "place": {
         "tr": "Bursa",
-        "en": ""
+        "en": "",
+        "ar": "بورصة"
       },
       "description": {
         "tr": "Hastane ve laboratuvar bilgi sistemlerinin web ve Windows modüllerini geliştirdim.",
-        "en": "Built web and Windows modules for hospital and laboratory information systems."
+        "en": "Built web and Windows modules for hospital and laboratory information systems.",
+        "ar": "طوّرتُ وحدات الويب و Windows لأنظمة معلومات المستشفيات والمختبرات."
       },
       "startDate": "2016-05-01",
       "endDate": "2020-04-01",
@@ -779,19 +864,23 @@
     {
       "title": {
         "tr": "Software Engineer, .NET Developer",
-        "en": "Software Engineer, .NET Developer"
+        "en": "Software Engineer, .NET Developer",
+        "ar": "Software Engineer, .NET Developer"
       },
       "company": {
         "tr": "NBS Venture",
-        "en": ""
+        "en": "",
+        "ar": "NBS Venture"
       },
       "place": {
         "tr": "Bursa",
-        "en": ""
+        "en": "",
+        "ar": "بورصة"
       },
       "description": {
         "tr": "Yurt dışındaki kamu ve özel sektör müşterileri için web uygulamaları geliştirdim.",
-        "en": "Built web applications for public and private sector clients abroad."
+        "en": "Built web applications for public and private sector clients abroad.",
+        "ar": "طوّرتُ تطبيقات ويب لعملاء من القطاعين العام والخاص خارج تركيا."
       },
       "startDate": "2015-03-01",
       "endDate": "2016-05-01",
@@ -800,72 +889,85 @@
     {
       "title": {
         "tr": "İdari İşler Memuru",
-        "en": "Administrative Affairs Officer"
+        "en": "Administrative Affairs Officer",
+        "ar": "موظف شؤون إدارية"
       },
       "company": {
         "tr": "Halep Üniversitesi",
-        "en": "Aleppo University"
+        "en": "Aleppo University",
+        "ar": "جامعة حلب"
       },
       "place": {
-        "tr": "Halep",
-        "en": "Aleppo"
+        "tr": "Halep, Suriye",
+        "en": "Aleppo, Syria",
+        "ar": "حلب، سوريا"
       },
       "description": {
         "tr": "Sınav dairesinde görev yaptım.",
-        "en": "Worked in the examinations department."
+        "en": "Worked in the examinations department.",
+        "ar": "عملتُ في دائرة الامتحانات."
       },
       "startDate": "2013-10-01",
       "endDate": "2014-11-01",
-      "status": "Draft"
+      "status": "Published"
     },
     {
       "title": {
         "tr": "Junior .NET Developer",
-        "en": "Junior .NET Developer"
+        "en": "Junior .NET Developer",
+        "ar": "Junior .NET Developer"
       },
       "company": {
-        "tr": "New Town",
-        "en": ""
+        "tr": "New Town Alışveriş Merkezi",
+        "en": "New Town Shopping Mall",
+        "ar": "New Town Shopping Mall"
       },
       "place": {
-        "tr": "Halep",
-        "en": "Aleppo"
+        "tr": "Halep, Suriye",
+        "en": "Aleppo, Syria",
+        "ar": "حلب، سوريا"
       },
       "description": {
         "tr": ".NET Compact Framework ile akıllı cihaz uygulamaları geliştirdim.",
-        "en": "Built smart device applications with .NET Compact Framework."
+        "en": "Built smart device applications with .NET Compact Framework.",
+        "ar": "طوّرتُ تطبيقات للأجهزة الذكية باستخدام .NET Compact Framework."
       },
       "startDate": "2013-01-01",
       "endDate": "2013-10-01",
-      "status": "Draft"
+      "status": "Published"
     },
     {
       "title": {
-        "tr": "PHP Developer",
-        "en": "PHP Developer"
+        "tr": "PHP Developer (yarı zamanlı)",
+        "en": "PHP Developer (part-time)",
+        "ar": "PHP Developer (دوام جزئي)"
       },
       "company": {
         "tr": "Alyaan Yazılım",
-        "en": "Alyaan Software"
+        "en": "Alyaan Software",
+        "ar": "Alyaan Software"
       },
       "place": {
-        "tr": "Halep",
-        "en": "Aleppo"
+        "tr": "Halep, Suriye",
+        "en": "Aleppo, Syria",
+        "ar": "حلب، سوريا"
       },
       "description": {
         "tr": "PHP ile web siteleri geliştirdim.",
-        "en": "Built websites with PHP."
+        "en": "Built websites with PHP.",
+        "ar": "طوّرتُ مواقع ويب باستخدام PHP."
       },
       "startDate": "2011-01-01",
       "endDate": "2012-10-01",
-      "status": "Draft"
+      "status": "Published"
     }
   ],
   "skillGroups": [
     {
       "name": {
         "tr": "Backend",
-        "en": "Backend"
+        "en": "Backend",
+        "ar": "Backend"
       },
       "level": "Experienced",
       "sortOrder": 1,
@@ -907,7 +1009,8 @@
     {
       "name": {
         "tr": "Mimari",
-        "en": "Architecture"
+        "en": "Architecture",
+        "ar": "الهندسة المعمارية"
       },
       "level": "Experienced",
       "sortOrder": 2,
@@ -937,7 +1040,8 @@
     {
       "name": {
         "tr": "Veri",
-        "en": "Data"
+        "en": "Data",
+        "ar": "البيانات"
       },
       "level": "Experienced",
       "sortOrder": 3,
@@ -983,7 +1087,8 @@
     {
       "name": {
         "tr": "Entegrasyon",
-        "en": "Integration"
+        "en": "Integration",
+        "ar": "التكامل"
       },
       "level": "Experienced",
       "sortOrder": 4,
@@ -1021,7 +1126,8 @@
     {
       "name": {
         "tr": "Güvenlik",
-        "en": "Security"
+        "en": "Security",
+        "ar": "الأمان"
       },
       "level": "Experienced",
       "sortOrder": 5,
@@ -1051,7 +1157,8 @@
     {
       "name": {
         "tr": "Bulut ve DevOps",
-        "en": "Cloud and DevOps"
+        "en": "Cloud and DevOps",
+        "ar": "السحابة و DevOps"
       },
       "level": "Experienced",
       "sortOrder": 6,
@@ -1093,7 +1200,8 @@
     {
       "name": {
         "tr": "Test",
-        "en": "Testing"
+        "en": "Testing",
+        "ar": "الاختبار"
       },
       "level": "Experienced",
       "sortOrder": 7,
@@ -1107,7 +1215,8 @@
     {
       "name": {
         "tr": "Arayüz",
-        "en": "Front end"
+        "en": "Front end",
+        "ar": "واجهة المستخدم"
       },
       "level": "Experienced",
       "sortOrder": 8,
@@ -1141,7 +1250,8 @@
     {
       "name": {
         "tr": "Yapay zekâ araçları",
-        "en": "AI tools"
+        "en": "AI tools",
+        "ar": "أدوات الذكاء الاصطناعي"
       },
       "level": "Experienced",
       "sortOrder": 9,
@@ -1167,7 +1277,8 @@
     {
       "name": {
         "tr": "Bilgi düzeyinde",
-        "en": "Familiar with"
+        "en": "Familiar with",
+        "ar": "معرفة عامة"
       },
       "level": "Familiar",
       "sortOrder": 10,
@@ -1191,11 +1302,13 @@
     {
       "name": {
         "tr": "Yazılım Mühendisliği, Lisans",
-        "en": "Bachelor’s Degree in Software Engineering"
+        "en": "Bachelor’s Degree in Software Engineering",
+        "ar": "هندسة البرمجيات، بكالوريوس"
       },
       "organization": {
         "tr": "Halep Üniversitesi",
-        "en": "Aleppo University"
+        "en": "Aleppo University",
+        "ar": "جامعة حلب"
       },
       "type": "Degree",
       "year": 2012,
@@ -1205,11 +1318,13 @@
     {
       "name": {
         "tr": "React for Beginners",
-        "en": "React for Beginners"
+        "en": "React for Beginners",
+        "ar": "React for Beginners"
       },
       "organization": {
         "tr": "Udemy",
-        "en": ""
+        "en": "",
+        "ar": "Udemy"
       },
       "type": "Certificate",
       "year": 2020,
@@ -1219,11 +1334,13 @@
     {
       "name": {
         "tr": "ASP.NET Core using MVC 6 and EF Core",
-        "en": "ASP.NET Core using MVC 6 and EF Core"
+        "en": "ASP.NET Core using MVC 6 and EF Core",
+        "ar": "ASP.NET Core using MVC 6 and EF Core"
       },
       "organization": {
         "tr": "Udemy",
-        "en": ""
+        "en": "",
+        "ar": "Udemy"
       },
       "type": "Certificate",
       "year": 2016,
@@ -1233,11 +1350,13 @@
     {
       "name": {
         "tr": "ITIL",
-        "en": "ITIL"
+        "en": "ITIL",
+        "ar": "ITIL"
       },
       "organization": {
         "tr": "Manar Al-Fikr Center",
-        "en": ""
+        "en": "",
+        "ar": "Manar Al-Fikr Center"
       },
       "type": "Certificate",
       "year": 2015,
@@ -1247,11 +1366,13 @@
     {
       "name": {
         "tr": "Arapça (anadil)",
-        "en": "Arabic (native)"
+        "en": "Arabic (native)",
+        "ar": "العربية (اللغة الأم)"
       },
       "organization": {
         "tr": "",
-        "en": ""
+        "en": "",
+        "ar": ""
       },
       "type": "Language",
       "year": null,
@@ -1261,11 +1382,13 @@
     {
       "name": {
         "tr": "Türkçe (çok iyi)",
-        "en": "Turkish (very good)"
+        "en": "Turkish (very good)",
+        "ar": "التركية (جيد جدًا)"
       },
       "organization": {
         "tr": "",
-        "en": ""
+        "en": "",
+        "ar": ""
       },
       "type": "Language",
       "year": null,
@@ -1275,11 +1398,13 @@
     {
       "name": {
         "tr": "İngilizce (iyi)",
-        "en": "English (good)"
+        "en": "English (good)",
+        "ar": "الإنجليزية (جيد)"
       },
       "organization": {
         "tr": "",
-        "en": ""
+        "en": "",
+        "ar": ""
       },
       "type": "Language",
       "year": null,
@@ -1289,16 +1414,18 @@
     {
       "name": {
         "tr": "PHP Programlama",
-        "en": "PHP Programming"
+        "en": "PHP Programming",
+        "ar": "برمجة PHP"
       },
       "organization": {
         "tr": "Frankofon Kampüsü, Halep Üniversitesi",
-        "en": "Francophone Campus, Aleppo University"
+        "en": "Francophone Campus, Aleppo University",
+        "ar": "الحرم الجامعي الفرنكوفوني، جامعة حلب"
       },
       "type": "Certificate",
       "year": 2011,
       "url": null,
-      "status": "Draft"
+      "status": "Published"
     }
   ]
 }

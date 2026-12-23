@@ -47,7 +47,7 @@
                         </p>
                         @foreach (var m in _unread)
                         {
-                            <button type="button" @key="m.Id" @onclick="() => OpenMessage(m.Id)"><Icon Name="mail" /><span><b>@m.Name</b>@m.Subject</span></button>
+                            <button type="button" @key="m.Id" @onclick="() => OpenMessage(m.Id)"><Icon Name="mail" /><span><b>@m.Name</b><bdi>@m.Subject</bdi></span></button>
                         }
                         @if (_unread.Count == 0)
                         {

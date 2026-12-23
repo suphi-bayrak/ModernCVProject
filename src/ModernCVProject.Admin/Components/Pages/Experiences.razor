@@ -8,14 +8,18 @@
     <Fields Context="x">
         <TextField Label="Unvan (Türkçe)" Required @bind-Value="x.TitleTr" />
         <TextField Label="Unvan (İngilizce)" @bind-Value="x.TitleEn" />
+        <TextField Label="Unvan (Arapça)" Wide Rtl @bind-Value="x.TitleAr" />
         <TextField Label="Şirket (Türkçe)" Required @bind-Value="x.CompanyTr" />
         <TextField Label="Şirket (İngilizce)" Hint="Aynıysa boş bırakın." @bind-Value="x.CompanyEn" />
+        <TextField Label="Şirket (Arapça)" Hint="Aynıysa boş bırakın." Wide Rtl @bind-Value="x.CompanyAr" />
         <TextField Label="Yer (Türkçe)" @bind-Value="x.PlaceTr" />
         <TextField Label="Yer (İngilizce)" @bind-Value="x.PlaceEn" />
+        <TextField Label="Yer (Arapça)" Wide Rtl @bind-Value="x.PlaceAr" />
         <MonthField Label="Başlangıç" Required @bind-Value="x.StartDate" />
         <MonthField Label="Bitiş" Hint="Sürüyorsa boş bırakın." @bind-Value="x.EndDate" />
         <TextField Label="Açıklama (Türkçe)" Required Rows="3" @bind-Value="x.DescriptionTr" />
         <TextField Label="Açıklama (İngilizce)" Rows="3" @bind-Value="x.DescriptionEn" />
+        <TextField Label="Açıklama (Arapça)" Rows="3" Wide Rtl @bind-Value="x.DescriptionAr" />
         <EnumField Label="Durum" @bind-Value="x.Status" />
     </Fields>
 </CrudPage>

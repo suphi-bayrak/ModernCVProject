@@ -10,7 +10,7 @@ namespace ModernCVProject.Web.Infrastructure;
 internal static partial class PanelAddress
 {
     private const int MinLength = 12;
-    private static readonly string[] Reserved = ["api", "en", "cv", "css", "js", "assets", "hata", "durum", "gizlilik", "openapi", "_blazor", "_framework"];
+    private static readonly string[] Reserved = ["api", "en", "ar", "cv", "css", "js", "assets", "hata", "durum", "gizlilik", "openapi", "_blazor", "_framework"];
 
     [GeneratedRegex("^[A-Za-z0-9_-]+$")]
     private static partial Regex Segment();

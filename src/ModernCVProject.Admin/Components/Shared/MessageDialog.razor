@@ -8,19 +8,19 @@
         <DataAnnotationsValidator />
         <header>
             <div>
-                <h2>@Message.Subject</h2>
+                <h2 dir="auto">@Message.Subject</h2>
                 <p class="sub">@Message.Name, <a href="mailto:@Message.Email">@Message.Email</a>, @Labels.Time(Message.CreatedAt)</p>
             </div>
             <button class="ib" type="button" aria-label="Kapat" @onclick="CloseAsync"><Icon Name="x" /></button>
         </header>
         <div class="body">
-            <p class="quote">@Message.Body</p>
+            <p class="quote" dir="auto">@Message.Body</p>
             @if (Message.Replies.Count > 0)
             {
                 <h3>Yanıtlarınız</h3>
                 @foreach (var reply in Message.Replies)
                 {
-                    <p class="quote mine">@reply.Body</p>
+                    <p class="quote mine" dir="auto">@reply.Body</p>
                     <p class="hint">@Labels.Time(reply.SentAt), @(reply.IsEmailed ? "e-postayla gönderildi" : "yalnızca kaydedildi")</p>
                 }
             }

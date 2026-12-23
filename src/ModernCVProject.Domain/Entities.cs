@@ -1,12 +1,34 @@
 namespace ModernCVProject.Domain;
 
-/// <summary>Türkçe ve İngilizce metin. Türkçe esas alınır, İngilizce boşsa Türkçe gösterilir.</summary>
+/// <summary>Sitenin dilleri. Türkçe varsayılandır.</summary>
+public static class SiteLanguages
+{
+    public const string Turkish = "tr";
+    public const string English = "en";
+    public const string Arabic = "ar";
+
+    public static readonly IReadOnlyList<string> All = [Turkish, English, Arabic];
+
+    public static string OrDefault(string? language) => All.FirstOrDefault(x => x == language) ?? Turkish;
+
+    /// <summary>Çeviri eksikse gösterilecek metin. Arapçası yoksa İngilizcesi, o da yoksa Türkçesi.</summary>
+    public static string Pick(string language, string? tr, string? en, string? ar) => language switch
+    {
+        Arabic when !string.IsNullOrEmpty(ar) => ar,
+        Arabic or English when !string.IsNullOrEmpty(en) => en,
+        _ => tr ?? "",
+    };
+}
+
+/// <summary>Türkçe, İngilizce ve Arapça metin. Türkçe esas alınır, çeviriler boş kalabilir.</summary>
 public sealed class LocalizedText
 {
     public string Tr { get; set; } = "";
     public string En { get; set; } = "";
+    public string Ar { get; set; } = "";
 
-    public string In(string language) => language == "en" && En.Length > 0 ? En : Tr;
+    public static LocalizedText Of(string? tr, string? en, string? ar) =>
+        new() { Tr = tr?.Trim() ?? "", En = en?.Trim() ?? "", Ar = ar?.Trim() ?? "" };
 }
 
 /// <summary>

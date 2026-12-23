@@ -8,10 +8,12 @@
     <Fields Context="x">
         <TextField Label="Ad (Türkçe)" Required @bind-Value="x.NameTr" />
         <TextField Label="Ad (İngilizce)" @bind-Value="x.NameEn" />
+        <TextField Label="Ad (Arapça)" Wide Rtl @bind-Value="x.NameAr" />
         <EnumField Label="Tür" @bind-Value="x.Type" />
         <EnumField Label="Durum" @bind-Value="x.Status" />
         <TextField Label="Kurum (Türkçe)" @bind-Value="x.OrganizationTr" />
         <TextField Label="Kurum (İngilizce)" Hint="Aynıysa boş bırakın." @bind-Value="x.OrganizationEn" />
+        <TextField Label="Kurum (Arapça)" Hint="Aynıysa boş bırakın." Wide Rtl @bind-Value="x.OrganizationAr" />
         <NumberField Label="Yıl" @bind-Value="x.Year" />
         <TextField Label="Belge bağlantısı" Type="url" @bind-Value="x.Url" />
     </Fields>

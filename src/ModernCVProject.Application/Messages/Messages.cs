@@ -102,7 +102,7 @@ public sealed class MessageService(
         var message = new Message
         {
             Name = OneLine(request.Name), Email = request.Email.Trim(), Subject = OneLine(request.Subject),
-            Body = request.Body.Trim(), Language = request.Language == "en" ? "en" : "tr",
+            Body = request.Body.Trim(), Language = SiteLanguages.OrDefault(request.Language),
             CreatedAt = Now, UpdatedAt = Now, Status = MessageStatus.New,
         };
         Db.Messages.Add(message);

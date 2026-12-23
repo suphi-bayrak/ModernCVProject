@@ -15,6 +15,7 @@ internal static class ConfigurationExtensions
             text.IsRequired();
             text.Property(x => x.Tr).HasMaxLength(maxLength).UseCollation(AppDbContext.TurkishCollation);
             text.Property(x => x.En).HasMaxLength(maxLength).UseCollation(AppDbContext.TurkishCollation);
+            text.Property(x => x.Ar).HasMaxLength(maxLength).UseCollation(AppDbContext.TurkishCollation);
         });
 
     public static PropertyBuilder<string> Text<T>(this EntityTypeBuilder<T> builder, Expression<Func<T, string>> property, int maxLength)

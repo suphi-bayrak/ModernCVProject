@@ -40,7 +40,7 @@ else
             <ul class="rowsx">
                 @foreach (var m in _data.RecentMessages)
                 {
-                    <li><a href="@(AdminRoutes.Messages)?id=@m.Id"><b>@m.Name</b><Badge Value="m.Status" /><span>@m.Subject</span></a></li>
+                    <li><a href="@(AdminRoutes.Messages)?id=@m.Id"><b>@m.Name</b><Badge Value="m.Status" /><span><bdi>@m.Subject</bdi></span></a></li>
                 }
             </ul>
         </section>

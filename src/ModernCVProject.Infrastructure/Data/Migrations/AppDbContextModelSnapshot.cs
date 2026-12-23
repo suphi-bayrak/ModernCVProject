@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223052436_Initial";
+    public override string LastMigrationId => "20261223172047_PublishPhpCertificate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -250,6 +250,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         b1.IsRequired();
 
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(200)
+                            .HasColumnType("nvarchar(200)")
+                            .UseCollation("Turkish_100_CI_AS");
+
                         b1.Property<string>("En")
                             .IsRequired()
                             .HasMaxLength(200)
@@ -266,6 +272,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Organization", "ModernCVProject.Domain.Education.Organization#LocalizedText", b1 =>
                     {
                         b1.IsRequired();
+
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(200)
+                            .HasColumnType("nvarchar(200)")
+                            .UseCollation("Turkish_100_CI_AS");
 
                         b1.Property<string>("En")
                             .IsRequired()
@@ -324,6 +336,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         b1.IsRequired();
 
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(150)
+                            .HasColumnType("nvarchar(150)")
+                            .UseCollation("Turkish_100_CI_AS");
+
                         b1.Property<string>("En")
                             .IsRequired()
                             .HasMaxLength(150)
@@ -340,6 +358,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Description", "ModernCVProject.Domain.Experience.Description#LocalizedText", b1 =>
                     {
                         b1.IsRequired();
+
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(1000)
+                            .HasColumnType("nvarchar(1000)")
+                            .UseCollation("Turkish_100_CI_AS");
 
                         b1.Property<string>("En")
                             .IsRequired()
@@ -358,6 +382,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         b1.IsRequired();
 
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(150)
+                            .HasColumnType("nvarchar(150)")
+                            .UseCollation("Turkish_100_CI_AS");
+
                         b1.Property<string>("En")
                             .IsRequired()
                             .HasMaxLength(150)
@@ -374,6 +404,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Title", "ModernCVProject.Domain.Experience.Title#LocalizedText", b1 =>
                     {
                         b1.IsRequired();
+
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(150)
+                            .HasColumnType("nvarchar(150)")
+                            .UseCollation("Turkish_100_CI_AS");
 
                         b1.Property<string>("En")
                             .IsRequired()
@@ -545,6 +581,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         b1.IsRequired();
 
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(150)
+                            .HasColumnType("nvarchar(150)")
+                            .UseCollation("Turkish_100_CI_AS");
+
                         b1.Property<string>("En")
                             .IsRequired()
                             .HasMaxLength(150)
@@ -562,6 +604,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         b1.IsRequired();
 
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(200)
+                            .HasColumnType("nvarchar(200)")
+                            .UseCollation("Turkish_100_CI_AS");
+
                         b1.Property<string>("En")
                             .IsRequired()
                             .HasMaxLength(200)
@@ -578,6 +626,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Summary", "ModernCVProject.Domain.Project.Summary#LocalizedText", b1 =>
                     {
                         b1.IsRequired();
+
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(1000)
+                            .HasColumnType("nvarchar(1000)")
+                            .UseCollation("Turkish_100_CI_AS");
 
                         b1.Property<string>("En")
                             .IsRequired()
@@ -619,6 +673,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         b1.IsRequired();
 
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(300)
+                            .HasColumnType("nvarchar(300)")
+                            .UseCollation("Turkish_100_CI_AS");
+
                         b1.Property<string>("En")
                             .IsRequired()
                             .HasMaxLength(300)
@@ -657,6 +717,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         b1.IsRequired();
 
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(100)
+                            .HasColumnType("nvarchar(100)")
+                            .UseCollation("Turkish_100_CI_AS");
+
                         b1.Property<string>("En")
                             .IsRequired()
                             .HasMaxLength(100)
@@ -673,6 +739,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Value", "ModernCVProject.Domain.ProjectMetric.Value#LocalizedText", b1 =>
                     {
                         b1.IsRequired();
+
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(100)
+                            .HasColumnType("nvarchar(100)")
+                            .UseCollation("Turkish_100_CI_AS");
 
                         b1.Property<string>("En")
                             .IsRequired()
@@ -763,6 +835,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         b1.IsRequired();
 
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(200)
+                            .HasColumnType("nvarchar(200)")
+                            .UseCollation("Turkish_100_CI_AS");
+
                         b1.Property<string>("En")
                             .IsRequired()
                             .HasMaxLength(200)
@@ -779,6 +857,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Lead", "ModernCVProject.Domain.SiteSettings.Lead#LocalizedText", b1 =>
                     {
                         b1.IsRequired();
+
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(500)
+                            .HasColumnType("nvarchar(500)")
+                            .UseCollation("Turkish_100_CI_AS");
 
                         b1.Property<string>("En")
                             .IsRequired()
@@ -797,6 +881,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         b1.IsRequired();
 
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(120)
+                            .HasColumnType("nvarchar(120)")
+                            .UseCollation("Turkish_100_CI_AS");
+
                         b1.Property<string>("En")
                             .IsRequired()
                             .HasMaxLength(120)
@@ -814,6 +904,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         b1.IsRequired();
 
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(200)
+                            .HasColumnType("nvarchar(200)")
+                            .UseCollation("Turkish_100_CI_AS");
+
                         b1.Property<string>("En")
                             .IsRequired()
                             .HasMaxLength(200)
@@ -830,6 +926,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Slogan", "ModernCVProject.Domain.SiteSettings.Slogan#LocalizedText", b1 =>
                     {
                         b1.IsRequired();
+
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(40)
+                            .HasColumnType("nvarchar(40)")
+                            .UseCollation("Turkish_100_CI_AS");
 
                         b1.Property<string>("En")
                             .IsRequired()
@@ -910,6 +1012,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Name", "ModernCVProject.Domain.SkillGroup.Name#LocalizedText", b1 =>
                     {
                         b1.IsRequired();
+
+                        b1.Property<string>("Ar")
+                            .IsRequired()
+                            .HasMaxLength(100)
+                            .HasColumnType("nvarchar(100)")
+                            .UseCollation("Turkish_100_CI_AS");
 
                         b1.Property<string>("En")
                             .IsRequired()

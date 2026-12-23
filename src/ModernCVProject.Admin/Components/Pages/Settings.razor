@@ -24,14 +24,19 @@ else
         <div class="card grid">
             <TextField Label="Unvan ve şehir (Türkçe)" Required @bind-Value="_model.RoleTr" />
             <TextField Label="Unvan ve şehir (İngilizce)" @bind-Value="_model.RoleEn" />
+            <TextField Label="Unvan ve şehir (Arapça)" Wide Rtl @bind-Value="_model.RoleAr" />
             <TextField Label="Ana başlık (Türkçe)" Required Rows="3" @bind-Value="_model.HeadlineTr" />
             <TextField Label="Ana başlık (İngilizce)" Rows="3" @bind-Value="_model.HeadlineEn" />
+            <TextField Label="Ana başlık (Arapça)" Rows="3" Wide Rtl @bind-Value="_model.HeadlineAr" />
             <TextField Label="Giriş metni (Türkçe)" Required Rows="3" @bind-Value="_model.LeadTr" />
             <TextField Label="Giriş metni (İngilizce)" Rows="3" @bind-Value="_model.LeadEn" />
+            <TextField Label="Giriş metni (Arapça)" Rows="3" Wide Rtl @bind-Value="_model.LeadAr" />
             <TextField Label="Logo yazısı (Türkçe)" Required Hint="İki veya üç kelime en iyi görünür." @bind-Value="_model.SloganTr" />
             <TextField Label="Logo yazısı (İngilizce)" Hint="İki veya üç kelime en iyi görünür." @bind-Value="_model.SloganEn" />
+            <TextField Label="Logo yazısı (Arapça)" Hint="İki veya üç kelime en iyi görünür." Wide Rtl @bind-Value="_model.SloganAr" />
             <TextField Label="Banner sözü (Türkçe)" @bind-Value="_model.MottoTr" />
             <TextField Label="Banner sözü (İngilizce)" @bind-Value="_model.MottoEn" />
+            <TextField Label="Banner sözü (Arapça)" Wide Rtl @bind-Value="_model.MottoAr" />
             <TextField Label="E-posta" Type="email" Required @bind-Value="_model.Email" />
             <TextField Label="Telefon" Type="tel" @bind-Value="_model.Phone" />
             <TextField Label="LinkedIn" Type="url" @bind-Value="_model.LinkedInUrl" />

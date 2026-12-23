@@ -14,7 +14,7 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser user, TimeProv
         .AsSplitQuery();
 
     protected override IQueryable<Project> Search(IQueryable<Project> source, string text) =>
-        source.Where(p => p.Name.Tr.Contains(text) || p.Name.En.Contains(text) || p.Summary.Tr.Contains(text)
+        source.Where(p => p.Name.Tr.Contains(text) || p.Name.En.Contains(text) || p.Name.Ar.Contains(text) || p.Summary.Tr.Contains(text)
             || p.Technologies.Any(t => t.Name.Contains(text)));
 
     protected override IQueryable<Project> Filter(IQueryable<Project> source, ListQuery query)
@@ -39,9 +39,9 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser user, TimeProv
 
     protected override void Apply(ProjectDto dto, Project entity)
     {
-        entity.Name = Text(dto.NameTr, dto.NameEn);
-        entity.Role = Text(dto.RoleTr, dto.RoleEn);
-        entity.Summary = Text(dto.SummaryTr, dto.SummaryEn);
+        entity.Name = LocalizedText.Of(dto.NameTr, dto.NameEn, dto.NameAr);
+        entity.Role = LocalizedText.Of(dto.RoleTr, dto.RoleEn, dto.RoleAr);
+        entity.Summary = LocalizedText.Of(dto.SummaryTr, dto.SummaryEn, dto.SummaryAr);
         entity.Category = dto.Category;
         entity.Status = dto.Status;
         entity.IsFeatured = dto.IsFeatured;
@@ -54,17 +54,18 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser user, TimeProv
         entity.Technologies.AddRange(Validation.Clean(dto.Technologies)
             .Select((name, i) => new ProjectTechnology { Name = name, SortOrder = i }));
 
-        var highlightsEn = Validation.Clean(dto.HighlightsEn);
+        var (highlightsEn, highlightsAr) = (Validation.Clean(dto.HighlightsEn), Validation.Clean(dto.HighlightsAr));
         entity.Highlights.Clear();
         entity.Highlights.AddRange(Validation.Clean(dto.HighlightsTr)
-            .Select((tr, i) => new ProjectHighlight { Text = Text(tr, highlightsEn.ElementAtOrDefault(i)), SortOrder = i }));
+            .Select((tr, i) => new ProjectHighlight { Text = LocalizedText.Of(tr, highlightsEn.ElementAtOrDefault(i), highlightsAr.ElementAtOrDefault(i)), SortOrder = i }));
 
         var metricsEn = Validation.Clean(dto.MetricsEn).Select(SplitMetric).ToList();
+        var metricsAr = Validation.Clean(dto.MetricsAr).Select(SplitMetric).ToList();
         entity.Metrics.Clear();
         entity.Metrics.AddRange(Validation.Clean(dto.MetricsTr).Select(SplitMetric).Select((tr, i) => new ProjectMetric
         {
-            Value = Text(tr.Value, metricsEn.ElementAtOrDefault(i).Value),
-            Label = Text(tr.Label, metricsEn.ElementAtOrDefault(i).Label),
+            Value = LocalizedText.Of(tr.Value, metricsEn.ElementAtOrDefault(i).Value, metricsAr.ElementAtOrDefault(i).Value),
+            Label = LocalizedText.Of(tr.Label, metricsEn.ElementAtOrDefault(i).Label, metricsAr.ElementAtOrDefault(i).Label),
             SortOrder = i,
         }));
     }
@@ -80,7 +81,7 @@ public sealed class ExperienceService(IAppDbContext db, ICurrentUser user, TimeP
     : ContentService<Experience, ExperienceDto>(db, user, clock)
 {
     protected override IQueryable<Experience> Search(IQueryable<Experience> source, string text) =>
-        source.Where(x => x.Title.Tr.Contains(text) || x.Title.En.Contains(text)
+        source.Where(x => x.Title.Tr.Contains(text) || x.Title.En.Contains(text) || x.Title.Ar.Contains(text)
             || x.Company.Tr.Contains(text) || x.Description.Tr.Contains(text));
 
     protected override IQueryable<Experience> Filter(IQueryable<Experience> source, ListQuery query) =>
@@ -102,10 +103,10 @@ public sealed class ExperienceService(IAppDbContext db, ICurrentUser user, TimeP
 
     protected override void Apply(ExperienceDto dto, Experience entity)
     {
-        entity.Title = Text(dto.TitleTr, dto.TitleEn);
-        entity.Company = Text(dto.CompanyTr, dto.CompanyEn);
-        entity.Place = Text(dto.PlaceTr, dto.PlaceEn);
-        entity.Description = Text(dto.DescriptionTr, dto.DescriptionEn);
+        entity.Title = LocalizedText.Of(dto.TitleTr, dto.TitleEn, dto.TitleAr);
+        entity.Company = LocalizedText.Of(dto.CompanyTr, dto.CompanyEn, dto.CompanyAr);
+        entity.Place = LocalizedText.Of(dto.PlaceTr, dto.PlaceEn, dto.PlaceAr);
+        entity.Description = LocalizedText.Of(dto.DescriptionTr, dto.DescriptionEn, dto.DescriptionAr);
         entity.StartDate = dto.StartDate!.Value.FirstOfMonth();
         entity.EndDate = dto.EndDate?.FirstOfMonth();
         entity.Status = dto.Status;
@@ -118,7 +119,7 @@ public sealed class SkillGroupService(IAppDbContext db, ICurrentUser user, TimeP
     protected override IQueryable<SkillGroup> Source => Db.SkillGroups.Include(g => g.Skills.OrderBy(s => s.SortOrder));
 
     protected override IQueryable<SkillGroup> Search(IQueryable<SkillGroup> source, string text) =>
-        source.Where(g => g.Name.Tr.Contains(text) || g.Name.En.Contains(text) || g.Skills.Any(s => s.Name.Contains(text)));
+        source.Where(g => g.Name.Tr.Contains(text) || g.Name.En.Contains(text) || g.Name.Ar.Contains(text) || g.Skills.Any(s => s.Name.Contains(text)));
 
     protected override IQueryable<SkillGroup> Filter(IQueryable<SkillGroup> source, ListQuery query) =>
         Parse<SkillLevel>(query.Group) is { } level ? source.Where(g => g.Level == level) : source;
@@ -137,7 +138,7 @@ public sealed class SkillGroupService(IAppDbContext db, ICurrentUser user, TimeP
 
     protected override void Apply(SkillGroupDto dto, SkillGroup entity)
     {
-        entity.Name = Text(dto.NameTr, dto.NameEn);
+        entity.Name = LocalizedText.Of(dto.NameTr, dto.NameEn, dto.NameAr);
         entity.Level = dto.Level;
         entity.SortOrder = dto.SortOrder;
         entity.Skills.Clear();
@@ -149,7 +150,7 @@ public sealed class EducationService(IAppDbContext db, ICurrentUser user, TimePr
     : ContentService<Education, EducationDto>(db, user, clock)
 {
     protected override IQueryable<Education> Search(IQueryable<Education> source, string text) =>
-        source.Where(x => x.Name.Tr.Contains(text) || x.Name.En.Contains(text) || x.Organization.Tr.Contains(text));
+        source.Where(x => x.Name.Tr.Contains(text) || x.Name.En.Contains(text) || x.Name.Ar.Contains(text) || x.Organization.Tr.Contains(text));
 
     protected override IQueryable<Education> Filter(IQueryable<Education> source, ListQuery query)
     {
@@ -173,8 +174,8 @@ public sealed class EducationService(IAppDbContext db, ICurrentUser user, TimePr
 
     protected override void Apply(EducationDto dto, Education entity)
     {
-        entity.Name = Text(dto.NameTr, dto.NameEn);
-        entity.Organization = Text(dto.OrganizationTr, dto.OrganizationEn);
+        entity.Name = LocalizedText.Of(dto.NameTr, dto.NameEn, dto.NameAr);
+        entity.Organization = LocalizedText.Of(dto.OrganizationTr, dto.OrganizationEn, dto.OrganizationAr);
         entity.Type = dto.Type;
         entity.Year = dto.Year;
         entity.Url = Validation.CleanOrNull(dto.Url);

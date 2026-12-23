@@ -1,0 +1,11 @@
+@model (SiteTexts Current, bool Privacy)
+<details class="langs">
+    <summary>@Html.Raw(Icons.Svg("site"))<span class="sr">@Model.Current.ChooseLanguage: </span>@Model.Current.OwnName@Html.Raw(Icons.Svg("more"))</summary>
+    <ul>
+        @foreach (var x in SiteTexts.Every)
+        {
+            <li><a class="langb" href="@(Model.Privacy ? x.PrivacyPath : x.Path)" lang="@x.Language" hreflang="@x.Language" aria-current="@(x == Model.Current ? "true" : null)">@x.OwnName@if (x == Model.Current) {@Html.Raw(Icons.Svg("ok"))}</a></li>
+        }
+    </ul>
+</details>
+<script src="~/js/languages.js" defer></script>

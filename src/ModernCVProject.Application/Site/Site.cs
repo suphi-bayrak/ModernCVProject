@@ -10,14 +10,19 @@ public sealed class SettingsDto
 {
     [Required(ErrorMessage = "Unvan ve şehir gerekli."), StringLength(200, ErrorMessage = Rules.TooLong)] public string RoleTr { get; set; } = "";
     [StringLength(200, ErrorMessage = Rules.TooLong)] public string? RoleEn { get; set; }
+    [StringLength(200, ErrorMessage = Rules.TooLong)] public string? RoleAr { get; set; }
     [Required(ErrorMessage = "Ana başlık gerekli."), StringLength(200, ErrorMessage = Rules.TooLong)] public string HeadlineTr { get; set; } = "";
     [StringLength(200, ErrorMessage = Rules.TooLong)] public string? HeadlineEn { get; set; }
+    [StringLength(200, ErrorMessage = Rules.TooLong)] public string? HeadlineAr { get; set; }
     [Required(ErrorMessage = "Giriş metni gerekli."), StringLength(500, ErrorMessage = Rules.TooLong)] public string LeadTr { get; set; } = "";
     [StringLength(500, ErrorMessage = Rules.TooLong)] public string? LeadEn { get; set; }
+    [StringLength(500, ErrorMessage = Rules.TooLong)] public string? LeadAr { get; set; }
     [Required(ErrorMessage = "Logo yazısı gerekli."), StringLength(40, ErrorMessage = Rules.TooLong)] public string SloganTr { get; set; } = "";
     [StringLength(40, ErrorMessage = Rules.TooLong)] public string? SloganEn { get; set; }
+    [StringLength(40, ErrorMessage = Rules.TooLong)] public string? SloganAr { get; set; }
     [StringLength(120, ErrorMessage = Rules.TooLong)] public string? MottoTr { get; set; }
     [StringLength(120, ErrorMessage = Rules.TooLong)] public string? MottoEn { get; set; }
+    [StringLength(120, ErrorMessage = Rules.TooLong)] public string? MottoAr { get; set; }
     [Required(ErrorMessage = "E-posta gerekli."), MailAddress, StringLength(254, ErrorMessage = Rules.TooLong)] public string Email { get; set; } = "";
     [StringLength(30, ErrorMessage = Rules.TooLong)] public string? Phone { get; set; }
     [WebUrl, StringLength(500, ErrorMessage = Rules.TooLong)] public string? LinkedInUrl { get; set; }
@@ -85,11 +90,11 @@ public sealed class SiteService(IAppDbContext db, ICurrentUser user, TimeProvide
         user.EnsureAdmin();
         Validation.Ensure(dto);
         var s = await LoadAsync(track: true, ct);
-        s.Role = Text(dto.RoleTr, dto.RoleEn);
-        s.Headline = Text(dto.HeadlineTr, dto.HeadlineEn);
-        s.Lead = Text(dto.LeadTr, dto.LeadEn);
-        s.Slogan = Text(dto.SloganTr, dto.SloganEn);
-        s.Motto = Text(dto.MottoTr, dto.MottoEn);
+        s.Role = LocalizedText.Of(dto.RoleTr, dto.RoleEn, dto.RoleAr);
+        s.Headline = LocalizedText.Of(dto.HeadlineTr, dto.HeadlineEn, dto.HeadlineAr);
+        s.Lead = LocalizedText.Of(dto.LeadTr, dto.LeadEn, dto.LeadAr);
+        s.Slogan = LocalizedText.Of(dto.SloganTr, dto.SloganEn, dto.SloganAr);
+        s.Motto = LocalizedText.Of(dto.MottoTr, dto.MottoEn, dto.MottoAr);
         s.Email = dto.Email.Trim();
         s.Phone = Validation.CleanOrNull(dto.Phone);
         s.LinkedInUrl = Validation.CleanOrNull(dto.LinkedInUrl);
@@ -126,13 +131,11 @@ public sealed class SiteService(IAppDbContext db, ICurrentUser user, TimeProvide
         return await source.SingleOrDefaultAsync(ct) ?? throw new InvalidOperationException("Site ayarları bulunamadı.");
     }
 
-    private static LocalizedText Text(string? tr, string? en) => new() { Tr = Validation.Clean(tr), En = Validation.Clean(en) };
-
     private static SettingsDto ToDto(SiteSettings s) => new()
     {
-        RoleTr = s.Role.Tr, RoleEn = s.Role.En, HeadlineTr = s.Headline.Tr, HeadlineEn = s.Headline.En,
-        LeadTr = s.Lead.Tr, LeadEn = s.Lead.En, SloganTr = s.Slogan.Tr, SloganEn = s.Slogan.En,
-        MottoTr = s.Motto.Tr, MottoEn = s.Motto.En, Email = s.Email, Phone = s.Phone,
+        RoleTr = s.Role.Tr, RoleEn = s.Role.En, RoleAr = s.Role.Ar, HeadlineTr = s.Headline.Tr, HeadlineEn = s.Headline.En, HeadlineAr = s.Headline.Ar,
+        LeadTr = s.Lead.Tr, LeadEn = s.Lead.En, LeadAr = s.Lead.Ar, SloganTr = s.Slogan.Tr, SloganEn = s.Slogan.En, SloganAr = s.Slogan.Ar,
+        MottoTr = s.Motto.Tr, MottoEn = s.Motto.En, MottoAr = s.Motto.Ar, Email = s.Email, Phone = s.Phone,
         LinkedInUrl = s.LinkedInUrl, GitHubUrl = s.GitHubUrl, ShowPhone = s.ShowPhone,
         ShowOpenToWork = s.ShowOpenToWork, ShowScene = s.ShowScene, ShowContactForm = s.ShowContactForm,
     };

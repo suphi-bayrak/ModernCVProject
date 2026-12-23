@@ -35,19 +35,25 @@ public sealed class IndexModel(ISiteService site, IServiceProvider services, ICo
 
     public async Task OnGetAsync(string? lang, CancellationToken ct)
     {
-        T = SiteTexts.For(lang ?? "tr");
+        T = SiteTexts.For(lang);
         Data = await site.GetContentAsync(ct);
         await services.GetRequiredService<VisitTracker>().TrackAsync(HttpContext, site);
     }
 
-    /// <summary>İngilizcesi yoksa Türkçesi.</summary>
-    public string Pick(string? tr, string? en) => (T.Language == "en" && !string.IsNullOrEmpty(en) ? en : tr) ?? "";
+    /// <summary>Sayfanın dilindeki metin. Çevirisi yoksa <see cref="SiteLanguages.Pick"/> sırasıyla diğer diller.</summary>
+    public string Pick(string? tr, string? en, string? ar) => Bidi.For(T.Language, SiteLanguages.Pick(T.Language, tr, en, ar));
 
-    public IReadOnlyList<string> Pick(List<string> tr, List<string> en) => T.Language == "en" && en.Count > 0 ? en : tr;
+    public IReadOnlyList<string> Pick(List<string> tr, List<string> en, List<string> ar) =>
+        [.. (T.Language switch
+        {
+            SiteLanguages.Arabic when ar.Count > 0 => ar,
+            SiteLanguages.Arabic or SiteLanguages.English when en.Count > 0 => en,
+            _ => tr,
+        }).Select(line => Bidi.For(T.Language, line))];
 
     public string Period(DateOnly? start, DateOnly? end) => $"{Month(start)} – {(end is null ? T.Present : Month(end))}";
 
-    public (string First, string Last) Slogan => SplitSlogan(Pick(Settings.SloganTr, Settings.SloganEn));
+    public (string First, string Last) Slogan => SplitSlogan(SiteLanguages.Pick(T.Language, Settings.SloganTr, Settings.SloganEn, Settings.SloganAr));
 
     /// <summary>Logoda son kelime kalın yazılır.</summary>
     public static (string First, string Last) SplitSlogan(string slogan)
@@ -64,7 +70,7 @@ public sealed class IndexModel(ISiteService site, IServiceProvider services, ICo
         var to = Data.Experiences.Select(e => End(e.EndDate)).Append(Start(today)).Max() + 0.02;
         var left = (Start(x.StartDate!.Value) - from) / (to - from);
         var width = (End(x.EndDate) - Start(x.StartDate.Value)) / (to - from);
-        return string.Create(CultureInfo.InvariantCulture, $"left:{left:P1};width:{Math.Max(width, 0.01):P1}").Replace(" ", "");
+        return string.Create(CultureInfo.InvariantCulture, $"inset-inline-start:{left:P1};width:{Math.Max(width, 0.01):P1}").Replace(" ", "");
 
         static double Start(DateOnly d) => d.Year + (d.Month - 1) / 12.0;
         double End(DateOnly? d) => Start(d ?? today) + 1 / 12.0;

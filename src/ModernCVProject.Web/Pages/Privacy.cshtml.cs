@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ModernCVProject.Application.Common;
 using ModernCVProject.Application.Site;
+using ModernCVProject.Domain;
 
 namespace ModernCVProject.Web.Pages;
 
 /// <summary>
 /// KVKK aydınlatma metni. Metin uygulamanın gerçekte yaptığını anlatır: formda, saklamada veya
-/// e-posta gönderiminde bir şey değişirse _PrivacyTr ve _PrivacyEn de değişmelidir.
+/// e-posta gönderiminde bir şey değişirse _PrivacyTr, _PrivacyEn ve _PrivacyAr da değişmelidir.
 /// </summary>
 public sealed class PrivacyModel(ISiteService site, IEmailSender email, IHumanCheck humanCheck, IConfiguration configuration) : PageModel
 {
@@ -26,10 +27,10 @@ public sealed class PrivacyModel(ISiteService site, IEmailSender email, IHumanCh
 
     public async Task OnGetAsync(string? lang, CancellationToken ct)
     {
-        T = SiteTexts.For(lang ?? "tr");
+        T = SiteTexts.For(lang);
         var settings = (await site.GetContentAsync(ct)).Settings;
         ContactEmail = settings.Email;
-        Slogan = IndexModel.SplitSlogan(T.Language == "en" && settings.SloganEn is { Length: > 0 } en ? en : settings.SloganTr);
+        Slogan = IndexModel.SplitSlogan(SiteLanguages.Pick(T.Language, settings.SloganTr, settings.SloganEn, settings.SloganAr));
     }
 
     private static bool IsGmail(string? value) =>

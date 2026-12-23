@@ -4,11 +4,11 @@
     Response.Headers.CacheControl = "no-store";
     var code = int.TryParse(RouteData.Values["code"]?.ToString(), out var value) ? value : 404;
     Response.StatusCode = code is >= 400 and < 600 ? code : 404;
-    var (title, english) = Response.StatusCode switch
+    var (title, english, arabic) = Response.StatusCode switch
     {
-        404 => ("Sayfa bulunamadı", "Page not found"),
-        429 => ("Çok fazla deneme yapıldı, bir dakika bekleyin", "Too many attempts, please wait a minute"),
-        _ => ("Bir sorun oluştu", "Something went wrong"),
+        404 => ("Sayfa bulunamadı", "Page not found", "الصفحة غير موجودة"),
+        429 => ("Çok fazla deneme yapıldı, bir dakika bekleyin", "Too many attempts, please wait a minute", "محاولات كثيرة جدًا، انتظر دقيقة"),
+        _ => ("Bir sorun oluştu", "Something went wrong", "حدث خطأ ما"),
     };
 }
 <!DOCTYPE html>
@@ -27,6 +27,7 @@
     @Html.Raw(Icons.LogoMark)
     <h1>@title</h1>
     <p lang="en">@english</p>
+    <p lang="ar" dir="rtl">@arabic</p>
     <a class="btn lime" href="/">Ana sayfaya dön</a>
 </main>
 </body>

@@ -33,9 +33,18 @@ Telefon kaybolursa:
 2. Kurtarma kodu da yoksa ayar dosyasına geçici bir `Setup:Key` yazıp uygulamayı yeniden başlatın. Panel adresinizin sonuna `/kurulum` ekleyin, aynı e-postayla formu doldurun. Şifreniz yenilenir ve telefon yeniden tanıtılır. Sonra `Setup:Key` değerini boşaltın.
 3. Başka kullanıcıların telefonunu yönetici, **Kullanıcılar** sayfasından sıfırlar.
 
+## Diller
+
+Site üç dilde açılır: Türkçe `/` (varsayılan), İngilizce `/en/`, Arapça `/ar/` (sağdan sola). Panel Türkçedir.
+
+- İçerik metinleri panelden düzenlenir, her alanın Türkçesi, İngilizcesi ve Arapçası vardır. Arapçası boşsa İngilizcesi, o da boşsa Türkçesi görünür.
+- Düğme, menü ve form metinleri `Pages/SiteTexts.cs` dosyasındadır.
+- CV düğmesi her dilde o dilin dosyasını açar: `wwwroot/cv` klasöründeki `Suphi_Bayrak_CV_TR.pdf` ve sayfa resimleri `cv-tr-1.png`, `cv-tr-2.png`, `cv-tr-3.png` gibi. CV değişince PDF ile birlikte resimleri de yenileyin.
+- Arapçadan önce kurulmuş bir veritabanı ilk açılışta kendiliğinden yükselir. Değiştirmediğiniz metinlerin Arapçası eklenir, panelden değiştirdiklerinize dokunulmaz. Onların Arapçasını panelden yazın.
+
 ## Aydınlatma metni
 
-İletişim formunun KVKK metni `/gizlilik` ve `/en/privacy` adreslerinde. Metinler `Pages/Shared/_PrivacyTr.cshtml` ve `_PrivacyEn.cshtml` dosyalarında. Formda, saklamada veya e-posta gönderiminde bir şey değişirse metni ve tarihini de güncelleyin. Gmail ile ilgili satır, bildirimler Gmail ile gönderiliyorsa veya Gmail adresine geliyorsa kendiliğinden görünür. Yurt dışındaki başka bir e-posta hizmetine geçerseniz metne elle yazın.
+İletişim formunun KVKK metni `/gizlilik`, `/en/privacy` ve `/ar/privacy` adreslerinde. Metinler `Pages/Shared/_PrivacyTr.cshtml`, `_PrivacyEn.cshtml` ve `_PrivacyAr.cshtml` dosyalarında. Formda, saklamada veya e-posta gönderiminde bir şey değişirse metni ve tarihini de güncelleyin. Gmail ile ilgili satır, bildirimler Gmail ile gönderiliyorsa veya Gmail adresine geliyorsa kendiliğinden görünür. Yurt dışındaki başka bir e-posta hizmetine geçerseniz metne elle yazın.
 
 ## Robot doğrulaması (Google reCAPTCHA)
 

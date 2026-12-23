@@ -1,18 +1,18 @@
-@page "/{lang:regex(^en$)?}"
+@page "/{lang:regex(^(en|ar)$)?}"
 @model IndexModel
 @{
     var t = Model.T;
     var s = Model.Settings;
     var slogan = Model.Slogan;
     var url = Model.BaseUrl + t.Path;
-    var description = Model.Pick(s.LeadTr, s.LeadEn);
+    var description = SiteLanguages.Pick(t.Language, s.LeadTr, s.LeadEn, s.LeadAr);
     var cvFile = $"Suphi_Bayrak_CV_{t.Language.ToUpperInvariant()}.pdf";
     var sections = new (string Id, string Name)[] { ("projeler", t.Projects), ("deneyim", t.Experience), ("yetkinlikler", t.Skills), ("iletisim", t.Contact) };
     IEnumerable<EducationDto> Educations(EducationType type) => Model.Data.Educations.Where(e => e.Type == type);
-    string Details(EducationDto e) => string.Join(", ", new[] { Model.Pick(e.OrganizationTr, e.OrganizationEn), e.Year?.ToString() }.Where(x => !string.IsNullOrEmpty(x)));
+    string Details(EducationDto e) => string.Join(t.Comma, new[] { Model.Pick(e.OrganizationTr, e.OrganizationEn, e.OrganizationAr), e.Year?.ToString() }.Where(x => !string.IsNullOrEmpty(x)));
 }
 <!DOCTYPE html>
-<html lang="@t.Language">
+<html lang="@t.Language" dir="@t.Direction">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,8 +20,10 @@
     <meta name="description" content="@description">
     <meta name="theme-color" content="#36684f">
     <link rel="canonical" href="@url">
-    <link rel="alternate" hreflang="tr" href="@Model.BaseUrl/">
-    <link rel="alternate" hreflang="en" href="@Model.BaseUrl/en/">
+    @foreach (var x in SiteTexts.Every)
+    {
+        <link rel="alternate" hreflang="@x.Language" href="@Model.BaseUrl@x.Path">
+    }
     <link rel="alternate" hreflang="x-default" href="@Model.BaseUrl/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="@t.Title">
@@ -46,14 +48,14 @@
             {
                 <a href="#@id">@name</a>
             }
-            <a class="langb" href="@t.OtherPath" lang="@t.OtherLanguage" hreflang="@t.OtherLanguage">@t.OtherName</a>
+            <partial name="_Languages" model="(t, false)" />
         </div>
     </nav>
     <div class="hero in">
         <div>
-            <div class="who"><img src="~/assets/suphi-bayrak.jpg" width="72" height="72" alt="Suphi Bayrak"><p><b>@t.Greeting</b>@Model.Pick(s.RoleTr, s.RoleEn)</p></div>
-            <h1>@Model.Pick(s.HeadlineTr, s.HeadlineEn)</h1>
-            <p class="lead">@Model.Pick(s.LeadTr, s.LeadEn)</p>
+            <div class="who"><img src="~/assets/suphi-bayrak.jpg" width="72" height="72" alt="Suphi Bayrak"><p><b>@t.Greeting</b>@Model.Pick(s.RoleTr, s.RoleEn, s.RoleAr)</p></div>
+            <h1>@Model.Pick(s.HeadlineTr, s.HeadlineEn, s.HeadlineAr)</h1>
+            <p class="lead">@Model.Pick(s.LeadTr, s.LeadEn, s.LeadAr)</p>
             @if (s.ShowOpenToWork)
             {
                 <p class="open">@Html.Raw(Icons.Svg("ok"))@t.OpenToWork</p>
@@ -64,7 +66,7 @@
         {
             <div class="view">
                 <partial name="_Scene" model="t" />
-                <div class="motto"><p>@Model.Pick(s.MottoTr, s.MottoEn)</p><button class="ib" type="button" data-still aria-label="@t.Script["stop"]" title="@t.Script["stop"]"><span class="i-stop">@Html.Raw(Icons.Svg("pause"))</span><span class="i-play" hidden>@Html.Raw(Icons.Svg("play"))</span></button></div>
+                <div class="motto"><p>@Model.Pick(s.MottoTr, s.MottoEn, s.MottoAr)</p><button class="ib" type="button" data-still aria-label="@t.Script["stop"]" title="@t.Script["stop"]"><span class="i-stop">@Html.Raw(Icons.Svg("pause"))</span><span class="i-play" hidden>@Html.Raw(Icons.Svg("play"))</span></button></div>
             </div>
         }
     </div>
@@ -99,10 +101,10 @@
     <ol class="time">
         @foreach (var x in Model.Data.Experiences)
         {
-            var place = Model.Pick(x.PlaceTr, x.PlaceEn);
+            var place = Model.Pick(x.PlaceTr, x.PlaceEn, x.PlaceAr);
             <li>
-                <div><h3>@Model.Pick(x.TitleTr, x.TitleEn)</h3><p class="sub">@Model.Pick(x.CompanyTr, x.CompanyEn)@(place == "" ? "" : ", " + place)</p></div>
-                <div><p class="d">@Model.Period(x.StartDate, x.EndDate)</p><div class="bar"><i style="@Model.BarStyle(x)"></i></div><p>@Model.Pick(x.DescriptionTr, x.DescriptionEn)</p></div>
+                <div><h3>@Model.Pick(x.TitleTr, x.TitleEn, x.TitleAr)</h3><p class="sub">@Model.Pick(x.CompanyTr, x.CompanyEn, x.CompanyAr)@(place == "" ? "" : t.Comma + place)</p></div>
+                <div><p class="d">@Model.Period(x.StartDate, x.EndDate)</p><div class="bar"><i style="@Model.BarStyle(x)"></i></div><p>@Model.Pick(x.DescriptionTr, x.DescriptionEn, x.DescriptionAr)</p></div>
             </li>
         }
     </ol>
@@ -113,27 +115,27 @@
     <div class="skills">
         @foreach (var group in Model.Data.SkillGroups)
         {
-            <div class="@(group.Level == SkillLevel.Familiar ? "bilgi" : "is")"><h3>@Model.Pick(group.NameTr, group.NameEn)</h3><partial name="_Tags" model="group.Skills" /></div>
+            <div class="@(group.Level == SkillLevel.Familiar ? "bilgi" : "is")"><h3>@Model.Pick(group.NameTr, group.NameEn, group.NameAr)</h3><partial name="_Tags" model="group.Skills" /></div>
         }
     </div>
     <div class="edu">
         <section><h3>@t.Education</h3><ul>
             @foreach (var e in Educations(EducationType.Degree))
             {
-                <li><b>@Model.Pick(e.NameTr, e.NameEn)</b><br>@Details(e)</li>
+                <li><b>@Model.Pick(e.NameTr, e.NameEn, e.NameAr)</b><br>@Details(e)</li>
             }
         </ul></section>
         <section><h3>@t.Certificates</h3><ul>
             @foreach (var e in Educations(EducationType.Certificate))
             {
                 var details = Details(e);
-                <li>@if (string.IsNullOrEmpty(e.Url)) {@Model.Pick(e.NameTr, e.NameEn)} else {<a href="@e.Url" target="_blank" rel="noopener">@Model.Pick(e.NameTr, e.NameEn)</a>}@(details == "" ? "" : ", " + details)</li>
+                <li>@if (string.IsNullOrEmpty(e.Url)) {@Model.Pick(e.NameTr, e.NameEn, e.NameAr)} else {<a href="@e.Url" target="_blank" rel="noopener">@Model.Pick(e.NameTr, e.NameEn, e.NameAr)</a>}@(details == "" ? "" : t.Comma + details)</li>
             }
         </ul></section>
         <section><h3>@t.Languages</h3><ul>
             @foreach (var e in Educations(EducationType.Language))
             {
-                <li>@Model.Pick(e.NameTr, e.NameEn)</li>
+                <li>@Model.Pick(e.NameTr, e.NameEn, e.NameAr)</li>
             }
         </ul></section>
     </div>
@@ -143,10 +145,10 @@
     <div>
         <h2>@t.ContactTitle</h2>
         <p>@t.ContactText</p>
-        <p class="mailto">@s.Email</p>
+        <p class="mailto"><bdi dir="ltr">@s.Email</bdi></p>
         @if (!string.IsNullOrEmpty(s.Phone))
         {
-            <p class="mailto">@s.Phone</p>
+            <p class="mailto"><bdi dir="ltr">@s.Phone</bdi></p>
         }
         <div class="row">
             <button class="btn ghost" type="button" data-copy="@s.Email">@Html.Raw(Icons.Svg("copy"))@t.CopyEmail</button>
@@ -175,7 +177,7 @@
 </div></section>
 </main>
 
-<footer class="foot"><div class="in"><span class="flogo"><partial name="_Logo" model="slogan" /></span><span class="fname">Suphi Bayrak, Bursa, Türkiye</span><a href="@t.PrivacyPath">@t.Privacy</a><a href="#top">@t.Top</a></div></footer>
+<footer class="foot"><div class="in"><span class="flogo"><partial name="_Logo" model="slogan" /></span><span class="fname">@t.Owner</span><a href="@t.PrivacyPath">@t.Privacy</a><a href="#top">@t.Top</a></div></footer>
 
 @foreach (var project in Model.Data.Projects)
 {

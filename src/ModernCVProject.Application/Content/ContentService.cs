@@ -112,9 +112,6 @@ public abstract class ContentService<TEntity, TDto>(IAppDbContext db, ICurrentUs
         await Db.SaveChangesAsync(ct);
         return ToDto(entity);
     }
-
-    protected static LocalizedText Text(string? tr, string? en) =>
-        new() { Tr = Validation.Clean(tr), En = Validation.Clean(en) };
 }
 
 internal static class SortExtensions
