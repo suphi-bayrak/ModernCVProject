@@ -1,4 +1,4 @@
-@page "/admin/kurulum"
+@page "/kurulum"
 @layout EntryLayout
 @attribute [ExcludeFromInteractiveRouting]
 @attribute [EnableRateLimiting(AdminPolicies.LoginRateLimit)]
@@ -18,7 +18,7 @@ else if (!SetupService.IsOpen)
 {
     <div id="login">
         <h2>Kurulum kapalı</h2>
-        <p>Yönetici hesabı oluşturmak veya şifresini yenilemek için sunucudaki ayar dosyasına en az 16 karakterlik bir <b>Setup:Key</b> yazın ve uygulamayı yeniden başlatın.</p>
+        <p>Yönetici hesabı oluşturmak veya kaybolan erişimi geri almak için sunucudaki ayar dosyasına en az 16 karakterlik bir <b>Setup:Key</b> yazın ve uygulamayı yeniden başlatın.</p>
         <a class="btn" href="@AdminRoutes.Login">Girişe dön</a>
     </div>
 }
@@ -28,7 +28,7 @@ else
         <DataAnnotationsValidator />
         <ServerErrors @ref="_errors" />
         <h2>Yönetici hesabı</h2>
-        <p class="sub">E-posta kayıtlıysa o hesabın şifresi yenilenir.</p>
+        <p class="sub">E-posta kayıtlıysa o hesabın şifresi yenilenir ve iki adımlı girişi sıfırlanır.</p>
         <div class="f"><label for="s-key">Kurulum anahtarı</label><InputText id="s-key" type="password" autocomplete="off" @bind-Value="Input.Key" /><ValidationMessage class="err" For="() => Input.Key" /></div>
         <div class="f"><label for="s-name">Ad soyad</label><InputText id="s-name" autocomplete="name" @bind-Value="Input.Name" /><ValidationMessage class="err" For="() => Input.Name" /></div>
         <div class="f"><label for="s-mail">E-posta</label><InputText id="s-mail" type="email" autocomplete="username" @bind-Value="Input.Email" /><ValidationMessage class="err" For="() => Input.Email" /></div>

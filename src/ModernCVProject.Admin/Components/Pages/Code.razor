@@ -1,0 +1,70 @@
+@page "/dogrulama"
+@layout EntryLayout
+@attribute [ExcludeFromInteractiveRouting]
+@attribute [EnableRateLimiting(AdminPolicies.LoginRateLimit)]
+@inject ILoginService LoginService
+@inject NavigationManager Navigation
+@inject ILogger<Code> Logger
+
+<PageTitle>Doğrulama | Yönetim paneli</PageTitle>
+<EditForm id="login" class="form one" Model="Input" FormName="code" OnValidSubmit="SubmitAsync" novalidate>
+    <DataAnnotationsValidator />
+    @if (Recovery)
+    {
+        <h2>Kurtarma kodu</h2>
+        <p class="sub">Kaydettiğiniz kurtarma kodlarından birini yazın.</p>
+        <div class="f"><label for="k-code">Kurtarma kodu</label><InputText id="k-code" autocomplete="off" autofocus @bind-Value="Input.Code" /><ValidationMessage class="err" For="() => Input.Code" /></div>
+    }
+    else
+    {
+        <h2>Doğrulama kodu</h2>
+        <p class="sub">Telefonunuzdaki doğrulama uygulamasının gösterdiği 6 haneli kodu yazın.</p>
+        <div class="f"><label for="k-code">Kod</label><InputText id="k-code" inputmode="numeric" autocomplete="one-time-code" autofocus @bind-Value="Input.Code" /><ValidationMessage class="err" For="() => Input.Code" /></div>
+    }
+    <p class="formerr" role="alert">@_error</p>
+    <button class="btn main" type="submit">Giriş yap</button>
+    <p class="demo">
+        <a href="@Link(!Recovery)">@(Recovery ? "Telefondaki kodla gir" : "Telefonum yanımda değil")</a>
+        <a href="@AdminRoutes.Login">Başa dön</a>
+    </p>
+</EditForm>
+
+@code {
+    private string? _error;
+
+    [CascadingParameter] private HttpContext Context { get; set; } = null!;
+    [SupplyParameterFromForm] private CodeInput Input { get; set; } = null!;
+    [SupplyParameterFromQuery(Name = "returnUrl")] private string? ReturnUrl { get; set; }
+    [SupplyParameterFromQuery(Name = "kurtarma")] private bool Recovery { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new CodeInput();
+        if (!await LoginService.IsWaitingForCodeAsync()) Navigation.NavigateTo(AdminRoutes.Login);
+    }
+
+    private string Link(bool recovery) =>
+        Navigation.GetUriWithQueryParameter("kurtarma", recovery ? true : (bool?)null);
+
+    private async Task SubmitAsync()
+    {
+        try
+        {
+            if (Recovery) await LoginService.UseRecoveryCodeAsync(Input.Code);
+            else await LoginService.VerifyCodeAsync(Input.Code);
+        }
+        catch (AppException ex)
+        {
+            _error = ex.Message;
+            Input.Code = "";
+            return;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Kod doğrulanırken hata");
+            _error = "Beklenmeyen bir hata oluştu. Biraz sonra yeniden deneyin.";
+            return;
+        }
+        Navigation.NavigateTo(PanelReturn.Safe(Context, ReturnUrl));
+    }
+}

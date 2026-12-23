@@ -8,7 +8,7 @@ internal static class SeoEndpoints
     {
         var baseUrl = (app.ServiceProvider.GetRequiredService<IConfiguration>()["Site:BaseUrl"] ?? "").TrimEnd('/');
         app.MapGet("/robots.txt", () => Results.Text(
-            $"User-agent: *\nDisallow: /admin\nDisallow: /api\n\nSitemap: {baseUrl}/sitemap.xml\n", "text/plain", Encoding.UTF8));
+            $"User-agent: *\nDisallow: /api\n\nSitemap: {baseUrl}/sitemap.xml\n", "text/plain", Encoding.UTF8));
 
         var alternates = $"""<xhtml:link rel="alternate" hreflang="tr" href="{baseUrl}/"/><xhtml:link rel="alternate" hreflang="en" href="{baseUrl}/en/"/>""";
         app.MapGet("/sitemap.xml", () => Results.Text(

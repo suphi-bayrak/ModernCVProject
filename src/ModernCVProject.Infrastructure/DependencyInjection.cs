@@ -50,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<ISetupService, SetupService>();
         services.AddScoped<ILoginService, LoginService>();
+        services.AddScoped<ISecurityService, SecurityService>();
 
         services.Configure<SmtpOptions>(configuration.GetSection("Smtp"));
         services.AddSingleton<IEmailSender, SmtpEmailSender>();

@@ -26,6 +26,9 @@ public sealed class UserDto : IDto, IValidatableObject
     [StringLength(PasswordRules.MaxLength, MinimumLength = PasswordRules.MinLength, ErrorMessage = PasswordRules.Message)]
     public string? Password { get; set; }
 
+    /// <summary>Yalnızca yazılır. Kullanıcı sonraki girişte telefonunu yeniden tanıtır.</summary>
+    public bool ResetTwoFactor { get; set; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
         if (Id == 0 && string.IsNullOrEmpty(Password)) yield return new ValidationResult("Şifre gerekli.", [nameof(Password)]);
@@ -77,9 +80,55 @@ public interface ISetupService
     Task CompleteAsync(SetupRequest request, CancellationToken ct = default);
 }
 
+/// <summary>İki adımlı girişi tamamlamış hesapların oturumunda bulunur. Panel ve API bu olmadan açılmaz.</summary>
+public static class TwoFactorClaim
+{
+    public const string Type = "two_factor";
+    public const string Value = "enabled";
+}
+
+public enum LoginStep { EnterCode, SetUpCode }
+
+/// <summary>Telefondaki doğrulama uygulamasına tanıtılacak anahtar.</summary>
+public sealed record TwoFactorKey(string Key, string Uri);
+
+/// <summary>
+/// Giriş iki adımdır. Şifre doğruysa kısa süreli bir ara çerez yazılır, oturum ancak
+/// telefondaki kod da doğrulanınca açılır. Hatalar açıklamalı istisna olarak döner.
+/// </summary>
 public interface ILoginService
 {
-    /// <summary>Başarılıysa oturum çerezini yazar, değilse açıklamalı bir hata fırlatır.</summary>
-    Task LoginAsync(string email, string password);
+    Task<LoginStep> StartAsync(string email, string password);
+
+    /// <summary>Kodu daha önce kurmamış kullanıcının anahtarı. Şifre adımı geçilmediyse null.</summary>
+    Task<TwoFactorKey?> GetSetupKeyAsync();
+
+    /// <summary>İlk kodu doğrular, oturumu açar ve kurtarma kodlarını döndürür.</summary>
+    Task<IReadOnlyList<string>> CompleteSetupAsync(string code);
+
+    /// <summary>Şifre adımını geçmiş, kod bekleyen bir giriş var mı?</summary>
+    Task<bool> IsWaitingForCodeAsync();
+    Task VerifyCodeAsync(string code);
+
+    /// <summary>Telefon yanında değilken. Her kurtarma kodu bir kez kullanılır.</summary>
+    Task UseRecoveryCodeAsync(string code);
+
+    /// <summary>API için şifre ve kod tek istekte.</summary>
+    Task LoginAsync(string email, string password, string? code);
     Task LogoutAsync();
+}
+
+public sealed class PasswordConfirmation
+{
+    [Required(ErrorMessage = "Şifrenizi yazın.")] public string Password { get; set; } = "";
+}
+
+/// <summary>Giriş yapmış kullanıcının kendi iki adımlı giriş ayarları. Değişiklikler şifre ister.</summary>
+public interface ISecurityService
+{
+    Task<int> CountRecoveryCodesAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<string>> RenewRecoveryCodesAsync(PasswordConfirmation confirmation, CancellationToken ct = default);
+
+    /// <summary>Telefon değişince. Açık oturumlar kapanır, sonraki girişte yeni telefon tanıtılır.</summary>
+    Task ResetDeviceAsync(PasswordConfirmation confirmation, CancellationToken ct = default);
 }

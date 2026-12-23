@@ -1,0 +1,14 @@
+<div class="codes">
+    <p>Telefonunuz yanınızda olmazsa bu kodlardan biriyle girersiniz. Her kod bir kez kullanılır.</p>
+    <ul>
+        @foreach (var item in Codes)
+        {
+            <li>@item</li>
+        }
+    </ul>
+    <p class="info">Kodları şimdi telefonunuzdan ayrı bir yere kaydedin. Bir daha gösterilmez.</p>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Codes { get; set; } = [];
+}

@@ -1,4 +1,4 @@
-@page "/admin/kullanicilar"
+@page "/kullanicilar"
 @attribute [Authorize(Policy = AdminPolicies.AdminOnly)]
 
 <PageTitle>Kullanıcılar | Yönetim paneli</PageTitle>
@@ -12,6 +12,10 @@
         <TextField Label="@(x.Id == 0 ? "Şifre" : "Yeni şifre")" Type="password" AutoComplete="new-password" Required="x.Id == 0"
                    Hint="@(x.Id == 0 ? "En az 10 karakter." : "Boş bırakırsanız şifre değişmez.")" @bind-Value="x.Password" />
         <CheckField Label="Hesap etkin" @bind-Value="x.IsActive" />
+        @if (x.Id != 0)
+        {
+            <CheckField Label="İki adımlı girişi sıfırla (telefonunu kaybettiyse)" @bind-Value="x.ResetTwoFactor" />
+        }
     </Fields>
 </CrudPage>
 

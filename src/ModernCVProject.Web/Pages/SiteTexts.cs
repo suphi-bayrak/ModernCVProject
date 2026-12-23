@@ -43,7 +43,6 @@ public sealed class SiteTexts
     public required string Send { get; init; }
     public required string CopyEmail { get; init; }
     public required string Top { get; init; }
-    public required string Panel { get; init; }
     public required string SceneLabel { get; init; }
     public required string[] Steps { get; init; }
     public required IReadOnlyDictionary<ProjectCategory, string> Categories { get; init; }
@@ -65,7 +64,7 @@ public sealed class SiteTexts
         NoProjects = "Projeler yakında burada olacak.",
         ContactTitle = "Birlikte çalışalım", ContactText = "Projeniz veya açık pozisyonunuz hakkında yazın. Mesajınız doğrudan bana ulaşır.",
         Name = "Adınız", Email = "E-posta", Subject = "Konu", Message = "Mesajınız", Send = "Gönder",
-        CopyEmail = "E-postayı kopyala", Top = "Başa dön", Panel = "Yönetim paneli",
+        CopyEmail = "E-postayı kopyala", Top = "Başa dön",
         SceneLabel = "Dağ yolu: fikirden tasarıma, geliştirmeye ve zirvedeki yayına", Steps = ["Fikir", "Tasarım", "Geliştirme", "Yayın"],
         Categories = new Dictionary<ProjectCategory, string>
         {
@@ -96,7 +95,7 @@ public sealed class SiteTexts
         NoProjects = "Projects will be here soon.",
         ContactTitle = "Let’s work together", ContactText = "Write to me about your project or open role. Your message reaches me directly.",
         Name = "Your name", Email = "Email", Subject = "Subject", Message = "Your message", Send = "Send",
-        CopyEmail = "Copy email", Top = "Back to top", Panel = "Admin panel",
+        CopyEmail = "Copy email", Top = "Back to top",
         SceneLabel = "A mountain path from idea to design, build and a launch at the summit", Steps = ["Idea", "Design", "Build", "Launch"],
         Categories = new Dictionary<ProjectCategory, string>
         {

@@ -75,6 +75,9 @@ internal sealed class UserService(AppDbContext db, UserManager<AppUser> users, I
         if (id == me.Id && (dto.Role != UserRole.Admin || !dto.IsActive))
             throw new ValidationFailedException(nameof(dto.Role), "Kendi yönetici yetkinizi veya hesabınızı kapatamazsınız.");
 
+        if (id == me.Id && dto.ResetTwoFactor)
+            throw new ValidationFailedException(nameof(dto.ResetTwoFactor), "Kendi telefonunuzu sağ üstteki menüden, Giriş güvenliği penceresinden değiştirin.");
+
         var user = await FindAsync(id);
         var currentRoles = await users.GetRolesAsync(user);
         var roleChanged = !currentRoles.Contains(dto.Role.ToString());
@@ -89,6 +92,7 @@ internal sealed class UserService(AppDbContext db, UserManager<AppUser> users, I
             Check(await users.AddToRoleAsync(user, dto.Role.ToString()));
         }
         if (!string.IsNullOrEmpty(dto.Password)) await SetPasswordAsync(users, user, dto.Password);
+        if (dto.ResetTwoFactor) await TwoFactor.ResetAsync(users, user);
         if (accessChanged) Check(await users.UpdateSecurityStampAsync(user)); // açık oturumlar yeni yetkiyle yenilensin
         await LogAsync($"{user.Name} güncellendi", ct);
         await transaction.CommitAsync(ct);

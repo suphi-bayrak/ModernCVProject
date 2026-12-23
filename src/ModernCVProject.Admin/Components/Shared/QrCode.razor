@@ -1,0 +1,18 @@
+@using QRCoder
+
+<div class="qr" role="img" aria-label="Doğrulama uygulamasıyla okutulacak kare kod">@((MarkupString)Svg)</div>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    private string Svg
+    {
+        get
+        {
+            using var generator = new QRCodeGenerator();
+            using var data = generator.CreateQrCode(Text, QRCodeGenerator.ECCLevel.M);
+            using var svg = new SvgQRCode(data);
+            return svg.GetGraphic(4, "#26342c", "#ffffff", drawQuietZones: true, SvgQRCode.SizingMode.ViewBoxAttribute);
+        }
+    }
+}

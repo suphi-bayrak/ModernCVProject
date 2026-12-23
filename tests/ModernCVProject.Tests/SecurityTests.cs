@@ -18,9 +18,9 @@ public sealed class SecurityTests(AppFixture app)
         foreach (var url in SecureUrls)
             Assert.Equal(HttpStatusCode.Unauthorized, (await app.Visitor.GetAsync("/api/" + url, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await app.Visitor.PostAsync("/api/projects", new { })).StatusCode);
-        var panel = await app.Visitor.GetAsync("/admin/projeler", Ct);
+        var panel = await app.Visitor.GetAsync(AppFixture.PanelPath + "/projeler", Ct);
         Assert.Equal(HttpStatusCode.Redirect, panel.StatusCode);
-        Assert.Contains("/admin/giris", panel.Headers.Location!.ToString());
+        Assert.Contains(AppFixture.PanelPath + "/giris", panel.Headers.Location!.ToString());
     }
 
     [Fact]
@@ -104,7 +104,9 @@ public sealed class SecurityTests(AppFixture app)
         Assert.Contains("default-src", page.Headers.GetValues("Content-Security-Policy").Single());
         Assert.Equal("nosniff", page.Headers.GetValues("X-Content-Type-Options").Single());
 
-        var login = await app.NewClient().PostAsync("/api/auth/login", new { email = AppFixture.AdminEmail, password = AppFixture.Password });
+        await app.Admin.CreateAsync("/api/users", new { name = "Çerez", email = "cerez@example.com", role = "Viewer", password = AppFixture.Password });
+        var code = Totp.Now(await app.EnrolAsync("cerez@example.com"));
+        var login = await app.NewClient().PostAsync("/api/auth/login", new { email = "cerez@example.com", password = AppFixture.Password, code });
         var cookie = login.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("ModernCV.Auth", StringComparison.Ordinal)).ToLowerInvariant();
         Assert.Contains("httponly", cookie);
         Assert.Contains("secure", cookie);

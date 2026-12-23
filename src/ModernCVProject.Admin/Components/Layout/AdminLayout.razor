@@ -64,6 +64,7 @@
                 {
                     <div class="drop" id="usermenu">
                         <button type="button" @onclick="OpenProfile"><Icon Name="edit" />Profilimi düzenle</button>
+                        <button type="button" @onclick="OpenSecurity"><Icon Name="lock" />Giriş güvenliği</button>
                         <button type="button" @onclick="LogoutAsync"><Icon Name="out" />Çıkış yap</button>
                     </div>
                 }
@@ -89,6 +90,10 @@
 {
     <ProfileDialog Name="@_me.Name" Email="@_me.Email" Role="_me.Role" OnClosed="() => _profileOpen = false" OnPasswordChanged="SubmitLogoutAsync" />
 }
+@if (_securityOpen)
+{
+    <SecurityDialog OnClosed="() => _securityOpen = false" OnDeviceReset="SubmitLogoutAsync" />
+}
 <form id="logout" method="post" action="@AdminRoutes.Logout" hidden></form>
 <UiHost />
 
@@ -103,6 +108,7 @@
     private Menu _menu;
     private bool _sideOpen;
     private bool _profileOpen;
+    private bool _securityOpen;
 
     private string Initials => string.Concat((_me?.Name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0]));
 
@@ -162,6 +168,12 @@
     {
         _menu = Menu.None;
         _profileOpen = true;
+    }
+
+    private void OpenSecurity()
+    {
+        _menu = Menu.None;
+        _securityOpen = true;
     }
 
     private async Task MarkAllReadAsync()

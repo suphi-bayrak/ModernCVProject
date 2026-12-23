@@ -2,5 +2,5 @@
 
 @code {
     protected override void OnInitialized() =>
-        Navigation.NavigateTo($"{AdminRoutes.Login}?returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}", forceLoad: true);
+        Navigation.NavigateTo($"{AdminRoutes.Login}?returnUrl={Uri.EscapeDataString(new Uri(Navigation.Uri).PathAndQuery)}", forceLoad: true);
 }

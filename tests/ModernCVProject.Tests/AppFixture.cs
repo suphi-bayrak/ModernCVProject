@@ -2,7 +2,10 @@ using System.Data.Common;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +15,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ModernCVProject.Application.Users;
 using ModernCVProject.Domain;
 using ModernCVProject.Infrastructure.Data;
+using ModernCVProject.Infrastructure.Identity;
 
 [assembly: AssemblyFixture(typeof(ModernCVProject.Tests.AppFixture))]
 
@@ -24,6 +28,7 @@ namespace ModernCVProject.Tests;
 public sealed partial class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string SetupKey = "yalnizca-testler-icin-anahtar";
+    public const string PanelPath = "/gizli-panel-testi";
     public const string AdminEmail = "admin@example.com";
     public const string Password = "test-sifresi-123";
 
@@ -41,8 +46,12 @@ public sealed partial class AppFixture : WebApplicationFactory<Program>, IAsyncL
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", new SqlConnectionStringBuilder(_server) { InitialCatalog = _database }.ConnectionString);
         builder.UseSetting("Setup:Key", SetupKey);
+        builder.UseSetting("Admin:Path", PanelPath);
         builder.ConfigureServices(services =>
-            services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(new SqlServer2014Guard())));
+        {
+            services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(new SqlServer2014Guard()));
+            services.AddSingleton<IStartupFilter, ClientAddressFilter>();
+        });
     }
 
     public async ValueTask InitializeAsync()
@@ -60,17 +69,32 @@ public sealed partial class AppFixture : WebApplicationFactory<Program>, IAsyncL
         Viewer = await CreateAndLoginAsync("viewer@example.com", UserRole.Viewer);
     }
 
-    public HttpClient NewClient() => CreateClient(new WebApplicationFactoryClientOptions
+    /// <summary>Her istemci ayrı bir IP adresinden gelir, böylece testler birbirinin deneme hakkını tüketmez.</summary>
+    public HttpClient NewClient()
     {
-        BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false,
-    });
+        var client = CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
+        client.DefaultRequestHeaders.Add(ClientAddressFilter.Header, new IPAddress(Random.Shared.NextInt64(1, uint.MaxValue)).ToString());
+        return client;
+    }
 
     public async Task<HttpClient> LoginAsync(string email, string password = Password)
     {
+        var key = await EnrolAsync(email);
         var client = NewClient();
-        var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password });
+        var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password, code = Totp.Now(key) });
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         return client;
+    }
+
+    /// <summary>Kullanıcının telefonunu tanıtır ve anahtarını döndürür.</summary>
+    public async Task<string> EnrolAsync(string email)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        var user = (await users.FindByEmailAsync(email))!;
+        await users.ResetAuthenticatorKeyAsync(user);
+        await users.SetTwoFactorEnabledAsync(user, true);
+        return (await users.GetAuthenticatorKeyAsync(user))!;
     }
 
     private async Task<HttpClient> CreateAndLoginAsync(string email, UserRole role)
@@ -96,6 +120,21 @@ public sealed partial class AppFixture : WebApplicationFactory<Program>, IAsyncL
             await using var command = new SqlCommand(statement, connection);
             await command.ExecuteNonQueryAsync();
         }
+    }
+
+    private sealed class ClientAddressFilter : IStartupFilter
+    {
+        public const string Header = "X-Test-Address";
+
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, following) =>
+            {
+                if (IPAddress.TryParse(context.Request.Headers[Header], out var address)) context.Connection.RemoteIpAddress = address;
+                return following(context);
+            });
+            next(app);
+        };
     }
 
     /// <summary>

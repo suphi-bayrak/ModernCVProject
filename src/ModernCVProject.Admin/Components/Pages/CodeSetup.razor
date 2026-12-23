@@ -1,0 +1,69 @@
+@page "/iki-adim-kurulumu"
+@layout EntryLayout
+@attribute [ExcludeFromInteractiveRouting]
+@attribute [EnableRateLimiting(AdminPolicies.LoginRateLimit)]
+@inject ILoginService LoginService
+@inject NavigationManager Navigation
+@inject ILogger<CodeSetup> Logger
+
+<PageTitle>İki adımlı giriş | Yönetim paneli</PageTitle>
+@if (_codes is not null)
+{
+    <div id="login">
+        <h2>Kurtarma kodlarınız</h2>
+        <RecoveryCodes Codes="_codes" />
+        <a class="btn main" href="@PanelReturn.Safe(Context, ReturnUrl)">Kaydettim, panele geç</a>
+    </div>
+}
+else if (_key is not null)
+{
+    <EditForm id="login" class="form one" Model="Input" FormName="code-setup" OnValidSubmit="SubmitAsync" novalidate>
+        <DataAnnotationsValidator />
+        <h2>İki adımlı girişi kurun</h2>
+        <p class="sub">Bir kez yapılır. Sonraki girişlerde şifrenizden sonra telefonunuzdaki kod sorulur.</p>
+        <ol class="steps">
+            <li>Telefonunuza Google Authenticator veya Microsoft Authenticator uygulamasını kurun.</li>
+            <li>Uygulamada yeni hesap ekleyip bu kare kodu okutun.</li>
+        </ol>
+        <QrCode Text="@_key.Uri" />
+        <details><summary>Kare kodu okutamıyorum</summary><p class="sub">Uygulamaya şu anahtarı elle girin:</p><p class="key">@string.Join(' ', _key.Key.ToLowerInvariant().Chunk(4).Select(c => new string(c)))</p></details>
+        <div class="f"><label for="k-code">Uygulamadaki 6 haneli kod</label><InputText id="k-code" inputmode="numeric" autocomplete="one-time-code" @bind-Value="Input.Code" /><ValidationMessage class="err" For="() => Input.Code" /></div>
+        <p class="formerr" role="alert">@_error</p>
+        <button class="btn main" type="submit">Doğrula ve giriş yap</button>
+    </EditForm>
+}
+
+@code {
+    private TwoFactorKey? _key;
+    private IReadOnlyList<string>? _codes;
+    private string? _error;
+
+    [CascadingParameter] private HttpContext Context { get; set; } = null!;
+    [SupplyParameterFromForm] private CodeInput Input { get; set; } = null!;
+    [SupplyParameterFromQuery(Name = "returnUrl")] private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new CodeInput();
+        _key = await LoginService.GetSetupKeyAsync();
+        if (_key is null) Navigation.NavigateTo(AdminRoutes.Login);
+    }
+
+    private async Task SubmitAsync()
+    {
+        try
+        {
+            _codes = await LoginService.CompleteSetupAsync(Input.Code);
+        }
+        catch (AppException ex)
+        {
+            _error = ex.Message;
+            Input.Code = "";
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "İki adımlı giriş kurulurken hata");
+            _error = "Beklenmeyen bir hata oluştu. Biraz sonra yeniden deneyin.";
+        }
+    }
+}

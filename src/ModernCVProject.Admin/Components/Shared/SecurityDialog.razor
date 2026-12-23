@@ -1,0 +1,96 @@
+@inject AdminOperations Operations
+@inject UiService Ui
+@inject BrowserUi Browser
+
+<Modal @ref="_modal" Class="small" Label="Giriş güvenliği" OnClose="OnClosed">
+    <EditForm class="form" EditContext="_context" OnValidSubmit="RenewAsync" OnInvalidSubmit="Browser.FocusInvalidAsync" novalidate>
+        <DataAnnotationsValidator />
+        <ServerErrors @ref="_errors" />
+        <header><h2>Giriş güvenliği</h2><button class="ib" type="button" aria-label="Kapat" @onclick="CloseAsync"><Icon Name="x" /></button></header>
+        <div class="body grid">
+            @if (_codes is not null)
+            {
+                <div class="wide"><RecoveryCodes Codes="_codes" /></div>
+            }
+            else
+            {
+                <p class="wide">İki adımlı giriş açık. Kullanılmamış kurtarma kodunuz: <b>@(_left?.ToString(CultureInfo.InvariantCulture) ?? "…")</b></p>
+                <p class="sub wide">Yeni kodlar eskilerini geçersiz kılar. Telefonu değiştirirseniz oturumunuz kapanır ve girişte yeni telefonunuzu tanıtırsınız.</p>
+                <TextField Label="Şu anki şifre" Required Wide Type="password" AutoComplete="current-password" @bind-Value="_model.Password" />
+            }
+            <p class="formerr wide" role="alert">@_error</p>
+        </div>
+        <footer>
+            @if (_codes is not null)
+            {
+                <button class="btn main" type="button" @onclick="CloseAsync">Kaydettim</button>
+            }
+            else
+            {
+                <button class="btn" type="button" disabled="@_busy" @onclick="ResetDeviceAsync">Telefonu değiştir</button>
+                <button class="btn main" type="submit" disabled="@_busy">Yeni kodlar üret</button>
+            }
+        </footer>
+    </EditForm>
+</Modal>
+
+@code {
+    private readonly PasswordConfirmation _model = new();
+    private EditContext _context = null!;
+    private Modal _modal = null!;
+    private ServerErrors _errors = null!;
+    private IReadOnlyList<string>? _codes;
+    private int? _left;
+    private string? _error;
+    private bool _busy;
+
+    [Parameter] public EventCallback OnClosed { get; set; }
+    [Parameter] public EventCallback OnDeviceReset { get; set; }
+
+    protected override void OnInitialized() => _context = new EditContext(_model);
+
+    protected override Task OnInitializedAsync() =>
+        RunAsync(async () => _left = await Operations.RunAsync<ISecurityService, int>(s => s.CountRecoveryCodesAsync()));
+
+    private Task CloseAsync() => _modal.CloseAsync();
+
+    private Task RenewAsync() =>
+        RunAsync(async () => _codes = await Operations.RunAsync<ISecurityService, IReadOnlyList<string>>(s => s.RenewRecoveryCodesAsync(_model)));
+
+    private async Task ResetDeviceAsync()
+    {
+        if (!await _context.ValidateAsync())
+        {
+            await Browser.FocusInvalidAsync();
+            return;
+        }
+        if (!await Ui.ConfirmAsync("Telefon değiştirilsin mi?",
+            "Eski telefonunuzdaki kodlar ve kurtarma kodlarınız çalışmaz olur. Oturumunuz kapanır, yeniden girerken yeni telefonunuzla kare kodu okutursunuz.", "Telefonu değiştir")) return;
+        await RunAsync(async () =>
+        {
+            await Operations.RunAsync<ISecurityService>(s => s.ResetDeviceAsync(_model));
+            await OnDeviceReset.InvokeAsync();
+        });
+    }
+
+    private async Task RunAsync(Func<Task> operation)
+    {
+        if (_busy) return;
+        _busy = true;
+        _error = null;
+        try
+        {
+            await operation();
+        }
+        catch (ValidationFailedException ex)
+        {
+            _errors.Show(ex);
+            await Browser.FocusInvalidAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = Operations.Describe(ex);
+        }
+        _busy = false;
+    }
+}

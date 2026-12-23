@@ -31,10 +31,11 @@ public static class Icons
         ["site"] = "M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
         ["go"] = "M5 12h14M13 6l6 6-6 6",
         ["copy"] = "M9 9h11v11H9zM5 15H4V4h11v1",
+        ["lock"] = "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3M12 14.500v2",
         ["down"] = "M12 4v11M7 11l5 5 5-5M5 20h14",
     };
 
-    public const string LogoMark = """<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#c9f08c"/><path fill="#0a3a26" d="M4 33L17.500 17L23 24L26 21L36 33Z"/><path stroke="#0a3a26" stroke-width="2.400" stroke-linecap="round" d="M17.500 18V6.500"/><path fill="#12673f" d="M18.500 6.500C22 4.500 25 8.500 30 6.500V14C25 16 22 12 18.500 14Z"/></svg>""";
+    public const string LogoMark = """<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#d5e4b4"/><path fill="#264b3a" d="M4 33L17.500 17L23 24L26 21L36 33Z"/><path stroke="#264b3a" stroke-width="2.400" stroke-linecap="round" d="M17.500 18V6.500"/><path fill="#346f54" d="M18.500 6.500C22 4.500 25 8.500 30 6.500V14C25 16 22 12 18.500 14Z"/></svg>""";
 
     public static string Svg(string name) =>
         $"""<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{Paths[name]}"/></svg>""";

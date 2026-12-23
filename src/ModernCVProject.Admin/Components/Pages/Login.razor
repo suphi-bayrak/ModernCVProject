@@ -1,4 +1,4 @@
-@page "/admin/giris"
+@page "/giris"
 @layout EntryLayout
 @attribute [ExcludeFromInteractiveRouting]
 @attribute [EnableRateLimiting(AdminPolicies.LoginRateLimit)]
@@ -31,9 +31,10 @@
 
     private async Task SubmitAsync()
     {
+        LoginStep step;
         try
         {
-            await LoginService.LoginAsync(Input.Email, Input.Password);
+            step = await LoginService.StartAsync(Input.Email, Input.Password);
         }
         catch (AppException ex)
         {
@@ -47,9 +48,8 @@
             _error = "Beklenmeyen bir hata oluştu. Biraz sonra yeniden deneyin.";
             return;
         }
-        // Yalnızca panel içi adreslere dön
-        Navigation.NavigateTo(ReturnUrl == AdminRoutes.Home || ReturnUrl?.StartsWith(AdminRoutes.Home + "/", StringComparison.Ordinal) == true
-            ? ReturnUrl : AdminRoutes.Home);
+        var page = step == LoginStep.EnterCode ? AdminRoutes.Code : AdminRoutes.CodeSetup;
+        Navigation.NavigateTo(ReturnUrl is null ? page : $"{page}?returnUrl={Uri.EscapeDataString(ReturnUrl)}");
     }
 
     private sealed class LoginInput

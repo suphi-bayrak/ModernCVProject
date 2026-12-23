@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <ItemGroup>
+    <PackageReference Include="QRCoder" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\ModernCVProject.Application\ModernCVProject.Application.csproj" />
   </ItemGroup>

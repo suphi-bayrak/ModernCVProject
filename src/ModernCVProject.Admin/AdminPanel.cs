@@ -14,21 +14,29 @@ public static class AdminPolicies
     public const string LoginRateLimit = "login";
 }
 
+/// <summary>
+/// Panel sayfaları, panel adresine göreli. Adresin kendisi (Admin:Path) yalnızca ayar dosyasındadır.
+/// </summary>
 public static class AdminRoutes
 {
-    public const string Home = "/admin";
-    public const string Login = "/admin/giris";
-    public const string Logout = "/admin/cikis";
-    public const string Setup = "/admin/kurulum";
-    public const string Denied = "/admin/erisim-yok";
-    public const string Projects = "/admin/projeler";
-    public const string Experiences = "/admin/deneyim";
-    public const string Skills = "/admin/yetkinlikler";
-    public const string Educations = "/admin/egitim";
-    public const string Messages = "/admin/mesajlar";
-    public const string Users = "/admin/kullanicilar";
-    public const string Settings = "/admin/ayarlar";
+    public const string Home = "genel";
+    public const string Login = "giris";
+    public const string Logout = "cikis";
+    public const string Code = "dogrulama";
+    public const string CodeSetup = "iki-adim-kurulumu";
+    public const string Setup = "kurulum";
+    public const string Denied = "erisim-yok";
+    public const string Projects = "projeler";
+    public const string Experiences = "deneyim";
+    public const string Skills = "yetkinlikler";
+    public const string Educations = "egitim";
+    public const string Messages = "mesajlar";
+    public const string Users = "kullanicilar";
+    public const string Settings = "ayarlar";
 }
+
+/// <summary>Panel uçlarını işaretler. İşaretli uçlar yalnızca panel adresi üzerinden açılır.</summary>
+public sealed class PanelEndpointAttribute : Attribute;
 
 public static class AdminPanel
 {
@@ -45,13 +53,14 @@ public static class AdminPanel
     public static void MapAdminPanel(this IEndpointRouteBuilder app)
     {
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode(options =>
-            options.ContentSecurityFrameAncestorsPolicy = null); // bütün site için SecurityHeaders ayarlıyor
+            options.ContentSecurityFrameAncestorsPolicy = null) // bütün site için SecurityHeaders ayarlıyor
+            .WithMetadata(new PanelEndpointAttribute());
 
         // Çerez SameSite=Lax olduğu için başka bir site bu isteği oturumla gönderemez
-        app.MapPost(AdminRoutes.Logout, async (ILoginService login) =>
+        app.MapPost("/" + AdminRoutes.Logout, async (ILoginService login, HttpContext context) =>
         {
             await login.LogoutAsync();
-            return Results.LocalRedirect(AdminRoutes.Login);
-        }).DisableAntiforgery();
+            return Results.LocalRedirect($"{context.Request.PathBase}/{AdminRoutes.Login}");
+        }).DisableAntiforgery().WithMetadata(new PanelEndpointAttribute());
     }
 }

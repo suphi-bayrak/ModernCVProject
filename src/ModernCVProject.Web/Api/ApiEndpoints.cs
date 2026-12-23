@@ -45,7 +45,7 @@ internal static class ApiEndpoints
         secure.MapGet("/search", (string q, IDashboardService dashboard, CancellationToken ct) => dashboard.SearchAsync(q, ct));
     }
 
-    private sealed record LoginRequest(string? Email, string? Password);
+    private sealed record LoginRequest(string? Email, string? Password, string? Code);
 
     private sealed record ReadRequest(bool Read);
 
@@ -53,7 +53,7 @@ internal static class ApiEndpoints
     {
         group.MapPost("/login", async (LoginRequest request, ILoginService login) =>
         {
-            await login.LoginAsync(request.Email ?? "", request.Password ?? "");
+            await login.LoginAsync(request.Email ?? "", request.Password ?? "", request.Code);
             return Results.NoContent();
         }).RequireRateLimiting(AdminPolicies.LoginRateLimit);
         group.MapPost("/logout", async (ILoginService login) =>

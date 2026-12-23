@@ -37,6 +37,7 @@ internal sealed class SetupService(IConfiguration configuration, AppDbContext db
             user.IsActive = true;
             UserService.Check(await users.UpdateAsync(user));
             await UserService.SetPasswordAsync(users, user, request.Password);
+            await TwoFactor.ResetAsync(users, user); // telefonunu kaybeden tek yönetici de böyle geri girer
             UserService.Check(await users.RemoveFromRolesAsync(user, await users.GetRolesAsync(user)));
         }
         UserService.Check(await users.AddToRoleAsync(user, nameof(UserRole.Admin)));

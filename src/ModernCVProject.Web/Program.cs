@@ -1,10 +1,12 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using ModernCVProject.Admin;
 using ModernCVProject.Admin.Components;
 using ModernCVProject.Application;
 using ModernCVProject.Application.Common;
+using ModernCVProject.Application.Users;
 using ModernCVProject.Domain;
 using ModernCVProject.Infrastructure;
 using ModernCVProject.Infrastructure.Data;
@@ -31,16 +33,24 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
-    options.LoginPath = AdminRoutes.Login;
-    options.AccessDeniedPath = AdminRoutes.Denied;
+    options.Cookie.Path = "/";
+    options.LoginPath = "/" + AdminRoutes.Login;
+    options.AccessDeniedPath = "/" + AdminRoutes.Denied;
     options.ReturnUrlParameter = "returnUrl";
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
     options.Events.OnRedirectToLogin = context => RedirectOrStatus(context, StatusCodes.Status401Unauthorized);
-    options.Events.OnRedirectToAccessDenied = context => RedirectOrStatus(context, StatusCodes.Status403Forbidden);
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        // İki adımlı girişten önce açılmış bir oturum: erişim hatası yerine yeniden giriş istenir
+        if (!context.HttpContext.User.HasClaim(TwoFactorClaim.Type, TwoFactorClaim.Value))
+            context.RedirectUri = $"{context.Request.PathBase}/{AdminRoutes.Login}";
+        return RedirectOrStatus(context, StatusCodes.Status403Forbidden);
+    };
 });
 builder.Services.AddAuthorizationBuilder()
-    .AddPolicy(AdminPolicies.AdminOnly, policy => policy.RequireRole(nameof(UserRole.Admin)));
+    .SetDefaultPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().RequireClaim(TwoFactorClaim.Type, TwoFactorClaim.Value).Build())
+    .AddPolicy(AdminPolicies.AdminOnly, policy => policy.RequireClaim(TwoFactorClaim.Type, TwoFactorClaim.Value).RequireRole(nameof(UserRole.Admin)));
 
 builder.Services.AddRazorPages(options =>
 {
@@ -60,6 +70,7 @@ var app = builder.Build();
 
 await DatabaseInitializer.InitializeAsync(app.Services);
 
+app.UsePanelAddress();
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler("/hata");
 if (!app.Environment.IsDevelopment()) app.UseHsts();
@@ -68,6 +79,7 @@ app.UseSecurityHeaders();
 app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"),
     site => site.UseStatusCodePagesWithReExecute("/durum/{0}"));
 app.UseRouting();
+app.UsePanelGuard();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
