@@ -33,6 +33,10 @@ Telefon kaybolursa:
 2. Kurtarma kodu da yoksa ayar dosyasına geçici bir `Setup:Key` yazıp uygulamayı yeniden başlatın. Panel adresinizin sonuna `/kurulum` ekleyin, aynı e-postayla formu doldurun. Şifreniz yenilenir ve telefon yeniden tanıtılır. Sonra `Setup:Key` değerini boşaltın.
 3. Başka kullanıcıların telefonunu yönetici, **Kullanıcılar** sayfasından sıfırlar.
 
+## Aydınlatma metni
+
+İletişim formunun KVKK metni `/gizlilik` ve `/en/privacy` adreslerinde. Metinler `Pages/Shared/_PrivacyTr.cshtml` ve `_PrivacyEn.cshtml` dosyalarında. Formda, saklamada veya e-posta gönderiminde bir şey değişirse metni ve tarihini de güncelleyin. Gmail ile ilgili satır, bildirimler Gmail ile gönderiliyorsa veya Gmail adresine geliyorsa kendiliğinden görünür. Yurt dışındaki başka bir e-posta hizmetine geçerseniz metne elle yazın.
+
 ## Veritabanını değiştirme
 
 Varlıklarda değişiklik yapınca yeni bir migration ekleyin. Uygulama açılırken bekleyen migration'ları uygular.
@@ -55,7 +59,27 @@ Yayından önce sunucudaki `httpdocs` klasörünün yedeğini alın.
 4. `httpdocs` içindeki eski statik site dosyalarını silin, paketin içindekileri yükleyin.
 5. Siteyi açın. İlk açılış, tabloları oluşturduğu için birkaç saniye sürebilir.
 6. Gizli panel adresinizin sonuna `/kurulum` ekleyip yönetici hesabınızı oluşturun, sonra `Setup:Key` değerini boşaltıp uygulamayı yeniden başlatın.
-7. Panelden e-posta göndermek isterseniz `Smtp` alanlarını doldurun. Boş kalırsa mesajlar yine panele düşer, yanıtlar yalnızca kaydedilir.
+7. `Smtp` bölümünde `iletisim@suphibayrak.com` kutusunun şifresini yazın (ayrıntılar aşağıda). E-posta istemiyorsanız `Host` alanını boşaltın: mesajlar yine panele düşer, yanıtlar yalnızca kaydedilir.
+
+### E-posta
+
+Yeni mesaj bildirimi paneldeki **Site ayarları** sayfasında yazan adrese gider. Yeni veritabanında bu adres `iletisim@suphibayrak.com`. Daha önce oluşmuş bir veritabanında adresi panelden kendiniz değiştirin.
+
+Örnek ayar dosyasındaki `Smtp` değerleri isimtescil desteğinin verdiği bilgilerdir: `smtp.suphibayrak.com`, port 587, kimlik doğrulama var, SSL/TLS yok.
+
+Uygulama normalde yalnızca şifreli bağlantı kurar (587 STARTTLS, 465 SSL). isimtescil sunucusunda SSL/TLS olmadığı için örnek dosyada `DisableEncryption` açıktır. Bu durumda kutunun şifresi ve mesajlar ağda açık gider, bu yüzden:
+
+- Bu ayarı yalnızca sunucudaki `appsettings.Production.json` dosyasında kullanın. Bilgisayarınızda, özellikle ortak bir Wi-Fi ağında açmayın.
+- Kutuya başka hiçbir yerde kullanmadığınız bir şifre verin.
+- Firma SSL/TLS'i açarsa değeri `false` yapıp uygulamayı yeniden başlatın.
+
+Yayından sonra formdan bir mesaj gönderip kutuya bakın. E-posta gelmezse mesaj yine paneldedir. Nedeni `App_Data/logs` klasöründeki "E-posta gönderilemedi" satırının altında yazar:
+
+- **`SslHandshakeException` veya `STARTTLS` desteklenmiyor:** `DisableEncryption` değeri `true` değil.
+- **`AuthenticationException`:** Kullanıcı adı e-posta adresinin tamamı olmalı. Şifreyi de kontrol edin.
+- **`SocketException` veya zaman aşımı:** `Host` ve `Port` değerlerini kontrol edin.
+
+Kutuyu Gmail'e veya yurt dışındaki başka bir hizmete otomatik yönlendirmeyin. Yönlendirirseniz aydınlatma metni de değişmelidir.
 
 Sorun olursa:
 

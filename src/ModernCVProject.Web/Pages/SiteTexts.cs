@@ -42,6 +42,11 @@ public sealed class SiteTexts
     public required string Message { get; init; }
     public required string Send { get; init; }
     public required string CopyEmail { get; init; }
+    public required string PrivacyPath { get; init; }
+    public required string Privacy { get; init; }
+    public required string PrivacyNote { get; init; }
+    public required string BackToForm { get; init; }
+    public required string Home { get; init; }
     public required string Top { get; init; }
     public required string SceneLabel { get; init; }
     public required string[] Steps { get; init; }
@@ -64,6 +69,8 @@ public sealed class SiteTexts
         NoProjects = "Projeler yakında burada olacak.",
         ContactTitle = "Birlikte çalışalım", ContactText = "Projeniz veya açık pozisyonunuz hakkında yazın. Mesajınız doğrudan bana ulaşır.",
         Name = "Adınız", Email = "E-posta", Subject = "Konu", Message = "Mesajınız", Send = "Gönder",
+        PrivacyPath = "/gizlilik", Privacy = "Kişisel verilerin korunması", BackToForm = "İletişim formuna dön", Home = "Ana sayfa",
+        PrivacyNote = "Adınızı, e-postanızı ve mesajınızı size yanıt vermek için kaydederim. Ayrıntılar:",
         CopyEmail = "E-postayı kopyala", Top = "Başa dön",
         SceneLabel = "Dağ yolu: fikirden tasarıma, geliştirmeye ve zirvedeki yayına", Steps = ["Fikir", "Tasarım", "Geliştirme", "Yayın"],
         Categories = new Dictionary<ProjectCategory, string>
@@ -95,6 +102,8 @@ public sealed class SiteTexts
         NoProjects = "Projects will be here soon.",
         ContactTitle = "Let’s work together", ContactText = "Write to me about your project or open role. Your message reaches me directly.",
         Name = "Your name", Email = "Email", Subject = "Subject", Message = "Your message", Send = "Send",
+        PrivacyPath = "/en/privacy", Privacy = "Privacy notice", BackToForm = "Back to the contact form", Home = "Home page",
+        PrivacyNote = "I save your name, email and message so that I can reply to you. Details:",
         CopyEmail = "Copy email", Top = "Back to top",
         SceneLabel = "A mountain path from idea to design, build and a launch at the summit", Steps = ["Idea", "Design", "Build", "Launch"],
         Categories = new Dictionary<ProjectCategory, string>

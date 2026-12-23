@@ -163,6 +163,7 @@
             <div class="f wide"><label for="c-body">@t.Message</label><textarea id="c-body" name="body" rows="5" maxlength="4000" aria-describedby="c-body-e"></textarea><p class="err" id="c-body-e"></p></div>
             <div class="trap" aria-hidden="true"><label for="c-website">Website</label><input id="c-website" name="website" tabindex="-1" autocomplete="off"></div>
             <p class="formerr wide" role="alert"></p>
+            <p class="hint wide">@t.PrivacyNote <a href="@t.PrivacyPath">@t.Privacy</a></p>
             <button class="btn main" type="submit">@t.Send</button>
         </form>
         <div class="card state done" id="sent" role="status" hidden>@Html.Raw(Icons.Svg("ok"))<h3>@t.Script["sentTitle"]</h3><p>@t.Script["sentText"]</p><button class="btn" type="button" data-again>@t.Script["again"]</button></div>
@@ -170,7 +171,7 @@
 </div></section>
 </main>
 
-<footer class="foot"><div class="in"><span class="flogo"><partial name="_Logo" model="slogan" /></span><span class="fname">Suphi Bayrak, Bursa, Türkiye</span><a href="#top">@t.Top</a></div></footer>
+<footer class="foot"><div class="in"><span class="flogo"><partial name="_Logo" model="slogan" /></span><span class="fname">Suphi Bayrak, Bursa, Türkiye</span><a href="@t.PrivacyPath">@t.Privacy</a><a href="#top">@t.Top</a></div></footer>
 
 @foreach (var project in Model.Data.Projects)
 {

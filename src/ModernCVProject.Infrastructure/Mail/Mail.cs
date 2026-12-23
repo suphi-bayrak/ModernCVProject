@@ -19,6 +19,11 @@ public sealed class SmtpOptions
     public string? Password { get; set; }
     /// <summary>Gönderen adres. Boşsa User kullanılır.</summary>
     public string? From { get; set; }
+    /// <summary>
+    /// Şifre ve mesajlar ağda açık gider. Yalnızca posta sunucusu SSL/TLS desteklemiyorsa ve
+    /// yalnızca yayındaki ayar dosyasında açılır.
+    /// </summary>
+    public bool DisableEncryption { get; set; }
 }
 
 internal sealed partial class SmtpEmailSender(IOptions<SmtpOptions> options, ILogger<SmtpEmailSender> logger) : IEmailSender
@@ -44,9 +49,10 @@ internal sealed partial class SmtpEmailSender(IOptions<SmtpOptions> options, ILo
         try
         {
             using var client = new SmtpClient();
-            // Şifre hiçbir zaman şifrelenmemiş bağlantıdan gitmez
-            await client.ConnectAsync(host, _smtp.Port,
-                _smtp.Port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls, limit.Token);
+            // Ayarda açıkça kapatılmadıkça bağlantı şifreli olmak zorunda
+            var security = _smtp.DisableEncryption ? SecureSocketOptions.None
+                : _smtp.Port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
+            await client.ConnectAsync(host, _smtp.Port, security, limit.Token);
             if (!string.IsNullOrEmpty(_smtp.User)) await client.AuthenticateAsync(_smtp.User, _smtp.Password ?? "", limit.Token);
             await client.SendAsync(new SmtpSendRequest(mail), limit.Token);
             await client.DisconnectAsync(true, limit.Token);

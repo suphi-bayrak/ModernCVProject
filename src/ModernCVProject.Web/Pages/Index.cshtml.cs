@@ -45,13 +45,13 @@ public sealed class IndexModel(ISiteService site, IServiceProvider services, ICo
 
     public string Period(DateOnly? start, DateOnly? end) => $"{Month(start)} – {(end is null ? T.Present : Month(end))}";
 
-    public (string First, string Last) Slogan
+    public (string First, string Last) Slogan => SplitSlogan(Pick(Settings.SloganTr, Settings.SloganEn));
+
+    /// <summary>Logoda son kelime kalın yazılır.</summary>
+    public static (string First, string Last) SplitSlogan(string slogan)
     {
-        get
-        {
-            var words = Pick(Settings.SloganTr, Settings.SloganEn).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            return (string.Join(' ', words[..^1]), words[^1]);
-        }
+        var words = slogan.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return (string.Join(' ', words[..^1]), words[^1]);
     }
 
     /// <summary>Deneyim çubuğunun zaman çizgisindeki yeri.</summary>

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
 
 namespace ModernCVProject.Tests;
 
@@ -113,9 +114,28 @@ public sealed class ContentTests(AppFixture app)
         var site = await app.Visitor.GetJsonAsync("/api/site");
         Assert.NotEqual(0, site.GetProperty("projects").GetArrayLength());
         Assert.NotEqual(0, site.GetProperty("experiences").GetArrayLength());
-        foreach (var url in new[] { "/", "/en", "/index.html", "/en/index.html", "/robots.txt", "/sitemap.xml" })
+        foreach (var url in new[] { "/", "/en", "/index.html", "/en/index.html", "/gizlilik", "/en/privacy", "/robots.txt", "/sitemap.xml" })
             Assert.Equal(HttpStatusCode.OK, (await app.Visitor.GetAsync(url, Ct)).StatusCode);
         Assert.Contains("<html lang=\"en\"", await app.Visitor.GetStringAsync("/en", Ct));
+    }
+
+    [Fact]
+    public async Task Aydinlatma_metni_formdan_acilir_ve_e_posta_ayarina_uyar()
+    {
+        Assert.Contains("href=\"/gizlilik\"", await SiteAsync());
+        Assert.Contains("href=\"/en/privacy\"", await app.Visitor.GetStringAsync("/en", Ct));
+        Assert.Contains("<html lang=\"en\"", await app.Visitor.GetStringAsync("/en/privacy", Ct));
+
+        var page = await app.Visitor.GetAsync("/gizlilik", Ct);
+        Assert.False(page.Headers.Contains("Set-Cookie")); // metin "çerez yerleştirmez" diyor
+        Assert.False((await app.Visitor.GetAsync("/", Ct)).Headers.Contains("Set-Cookie"));
+        Assert.DoesNotContain("yurt dışı", WebUtility.HtmlDecode(await page.Content.ReadAsStringAsync(Ct))); // testte SMTP yok
+
+        Assert.Contains("mailto:iletisim@suphibayrak.com", await app.Visitor.GetStringAsync("/en/privacy", Ct));
+
+        await using var gmail = app.WithWebHostBuilder(b => b.UseSetting("Smtp:Host", "smtp.gmail.com").UseSetting("Smtp:User", "a@example.com"));
+        var client = gmail.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        Assert.Contains("yurt dışına aktarılır", WebUtility.HtmlDecode(await client.GetStringAsync("/gizlilik", Ct)));
     }
 
     [Fact]

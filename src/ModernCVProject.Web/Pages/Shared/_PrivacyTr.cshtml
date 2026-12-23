@@ -1,0 +1,40 @@
+@model PrivacyModel
+<h1>Kişisel verilerin korunması</h1>
+<p class="sub">6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında aydınlatma metni. Son güncelleme: 23 Aralık 2026</p>
+
+<h2>Veri sorumlusu</h2>
+<p>Bu site Suphi Bayrak’ın kişisel sitesidir. Veri sorumlusu Suphi Bayrak’tır (Bursa, Türkiye). E-posta: <a href="mailto:@Model.ContactEmail">@Model.ContactEmail</a></p>
+
+<h2>İletişim formu</h2>
+<p>Formu gönderdiğinizde şu bilgiler kaydedilir: adınız, e-posta adresiniz, konu, mesajınız, gönderme zamanı ve sayfanın dili. Size yanıt yazarsam yanıtım da mesajınızın yanında saklanır.</p>
+<p>Bu bilgileri mesajınızı okumak, size yanıt vermek ve yazdığınız iş veya proje konusunu yürütmek için kullanırım. Reklam göndermek için kullanmam ve satmam.</p>
+<p>Bilgiler, sizin doldurduğunuz elektronik form aracılığıyla otomatik yolla toplanır. Hukuki sebepler şunlardır:</p>
+<ul>
+    <li>Bana yazan kişiye yanıt verme konusundaki meşru menfaatim (KVKK madde 5/2-f).</li>
+    <li>İş veya proje teklifi yazdıysanız, bir sözleşmenin kurulmasıyla doğrudan ilgili olması (KVKK madde 5/2-c).</li>
+</ul>
+
+<h2>Bilgilerin aktarıldığı yerler</h2>
+<ul>
+    <li>Barındırma firması: Site ve veritabanı, hizmet aldığım barındırma firmasının Türkiye’deki sunucusunda durur.</li>
+    @if (Model.UsesGmail)
+    {
+        <li>Google (Gmail): Mesajınızdan haberdar olmam ve size yanıt yazabilmem için mesajınız ve yanıtım Gmail üzerinden e-postayla iletilir. Gmail’in sunucuları yurt dışında olduğundan bu bilgiler yurt dışına aktarılır.</li>
+    }
+    else if (Model.IsEmailed)
+    {
+        <li>E-posta hizmeti sağlayıcısı: Mesajınızdan haberdar olmam ve size yanıt yazabilmem için mesajınız ve yanıtım e-postayla da iletilir.</li>
+    }
+</ul>
+<p>Yetkili bir kamu kurumu kanuna dayanarak isterse bilgiler o kurumla da paylaşılabilir.</p>
+
+<h2>Saklama ve silme</h2>
+<p>Mesajlar için otomatik bir silme süresi yoktur. Mesajınızı, yazışmamız ve konusu olan iş için gerekli olduğu sürece saklarım. Silinmesini istediğinizde silerim.</p>
+<p>Sildiğim bir mesaj, yanlışlıkla silmeye karşı veritabanında bir süre daha kalabilir. Yanıtladığım veya sildiğim mesajlarda gönderenin adı, sildiğim mesajlarda konu da panelin işlem kaydında kalır.</p>
+
+<h2>Site ziyaretleri</h2>
+<p>Bu site ziyaretçilere çerez yerleştirmez, reklam veya izleme aracı kullanmaz. Yalnızca günlük toplam ziyaret sayısı kaydedilir. Aynı kişiyi bir günde iki kez saymamak için IP adresi ve tarayıcı bilgisi, geri çevrilemeyen bir özete dönüştürülür. Bu özet yalnızca sunucunun belleğinde durur ve ertesi gün geçersiz olur. Kötüye kullanımı önlemek için form gönderimleri de IP adresine göre kısa süreliğine sayılır. Bu işlemler otomatik yapılır ve siteyi güvenli tutma ve ne kadar ziyaret edildiğini bilme konusundaki meşru menfaatime dayanır (KVKK madde 5/2-f).</p>
+<p>Barındırma firması, sunucunun güvenliği için IP adresi ve erişim zamanı gibi kayıtları kendisi de tutabilir.</p>
+
+<h2>Haklarınız</h2>
+<p>KVKK’nın 11. maddesindeki haklarınızı kullanmak için <a href="mailto:@Model.ContactEmail">@Model.ContactEmail</a> adresine yazabilirsiniz. Örneğin bilgilerinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini veya silinmesini isteyebilirsiniz. Başvurunuzu en geç 30 gün içinde ücretsiz yanıtlarım. Yanıtı yeterli bulmazsanız Kişisel Verileri Koruma Kurulu’na şikâyette bulunabilirsiniz.</p>

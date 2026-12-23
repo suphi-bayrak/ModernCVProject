@@ -57,6 +57,7 @@ builder.Services.AddRazorPages(options =>
     // Önceki statik sitenin adresleri. Yönlendirme değil: IIS'in varsayılan belgesiyle döngüye girmesin.
     options.Conventions.AddPageRoute("/Index", "/index.html");
     options.Conventions.AddPageRoute("/Index", "/{lang:regex(^en$)}/index.html");
+    options.Conventions.AddPageRoute("/Privacy", "/{lang:regex(^en$)}/privacy");
 });
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();

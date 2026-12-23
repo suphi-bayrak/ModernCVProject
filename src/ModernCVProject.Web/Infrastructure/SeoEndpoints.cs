@@ -17,6 +17,8 @@ internal static class SeoEndpoints
             <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
             <url><loc>{baseUrl}/</loc>{alternates}</url>
             <url><loc>{baseUrl}/en/</loc>{alternates}</url>
+            <url><loc>{baseUrl}/gizlilik</loc></url>
+            <url><loc>{baseUrl}/en/privacy</loc></url>
             </urlset>
             """, "application/xml", Encoding.UTF8));
     }
