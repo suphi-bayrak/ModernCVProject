@@ -87,7 +87,7 @@ internal sealed partial class MessageNotifier(IServiceScopeFactory scopes, IEmai
             {
                 await using var scope = scopes.CreateAsyncScope();
                 var to = await scope.ServiceProvider.GetRequiredService<IAppDbContext>()
-                    .SiteSettings.Select(s => s.Email).FirstOrDefaultAsync(stoppingToken);
+                    .SiteSettings.Select(s => s.Email).SingleOrDefaultAsync(stoppingToken);
                 if (string.IsNullOrEmpty(to)) continue;
                 await email.SendAsync(to, "Siteden yeni mesaj: " + notice.Subject,
                     $"{notice.Name} <{notice.Email}>\n\n{notice.Body}", notice.Email, stoppingToken);
