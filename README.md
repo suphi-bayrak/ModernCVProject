@@ -27,12 +27,6 @@ Panel yalnızca `Admin:Path` ayarındaki adreste açılır. Yerelde bu adres `/a
 
 Giriş iki adımlıdır: şifre, sonra telefondaki 6 haneli kod. Telefon değişirse panelde sağ üstteki menüden **Giriş güvenliği** penceresini açın.
 
-Telefon kaybolursa:
-
-1. Kod ekranında **Telefonum yanımda değil** bağlantısını açıp kurtarma kodlarınızdan biriyle girin.
-2. Kurtarma kodu da yoksa ayar dosyasına geçici bir `Setup:Key` yazıp uygulamayı yeniden başlatın. Panel adresinizin sonuna `/kurulum` ekleyin, aynı e-postayla formu doldurun. Şifreniz yenilenir ve telefon yeniden tanıtılır. Sonra `Setup:Key` değerini boşaltın.
-3. Başka kullanıcıların telefonunu yönetici, **Kullanıcılar** sayfasından sıfırlar.
-
 ## Diller
 
 Site üç dilde açılır: Türkçe `/` (varsayılan), İngilizce `/en/`, Arapça `/ar/` (sağdan sola). Panel Türkçedir.
@@ -88,47 +82,15 @@ dotnet tool restore
 dotnet ef migrations add DegisiklikAdi -p src/ModernCVProject.Infrastructure -s src/ModernCVProject.Web
 ```
 
-Hosting'deki sunucu SQL Server 2014. `Infrastructure/DependencyInjection.cs` içindeki uyumluluk düzeyi (120) bu yüzden var, sunucu yükseltilmeden değiştirmeyin.
+`Infrastructure/DependencyInjection.cs` içindeki uyumluluk düzeyi yayındaki veritabanı sunucusuna göre seçildi, sunucu yükseltilmeden değiştirmeyin.
 
-## Yayına alma (Plesk)
+## Yayına alma
 
-Yayından önce sunucudaki `httpdocs` klasörünün yedeğini alın.
-
-1. Paketi üretin (hazır zip'i kullanıyorsanız bu adımı atlayın):
+1. Paketi üretin:
    `dotnet publish src/ModernCVProject.Web -c Release -r win-x64 --self-contained false -o yayin`
-2. Plesk'te boş bir MSSQL veritabanı ve kullanıcısı oluşturun. Kullanıcı tablo oluşturabilmeli (`db_owner`).
-3. `appsettings.Production.ornek.json` dosyasının adını `appsettings.Production.json` yapın. Bağlantı bilgisini, panelin gizli adresini (`Admin:Path`, en az 12 karakter) ve en az 16 karakterlik rastgele bir `Setup:Key` yazın. Bu dosyayı kimseyle paylaşmayın.
-4. `httpdocs` içindeki eski statik site dosyalarını silin, paketin içindekileri yükleyin.
-5. Siteyi açın. İlk açılış, tabloları oluşturduğu için birkaç saniye sürebilir.
-6. Gizli panel adresinizin sonuna `/kurulum` ekleyip yönetici hesabınızı oluşturun, sonra `Setup:Key` değerini boşaltıp uygulamayı yeniden başlatın.
-7. `Smtp` bölümünde `iletisim@suphibayrak.com` kutusunun şifresini yazın (ayrıntılar aşağıda). E-posta istemiyorsanız `Host` alanını boşaltın: mesajlar yine panele düşer, yanıtlar yalnızca kaydedilir.
-8. `Recaptcha` bölümüne iki anahtarı yazın (yukarıda anlatıldı).
-9. `Assistant` bölümüne API anahtarını yazın (yukarıda anlatıldı).
+2. `appsettings.Production.ornek.json` dosyasını `appsettings.Production.json` adıyla kopyalayıp doldurun. Bu dosya `.gitignore` içindedir, GitHub'a göndermeyin ve kimseyle paylaşmayın.
+3. Paketi ASP.NET Core destekleyen bir IIS sitesine yükleyin. Uygulama ilk açılışta tabloları oluşturur ve ilk içeriği ekler.
 
-### E-posta
+Yeni mesaj bildirimi paneldeki **Site ayarları** sayfasında yazan adrese gider. `Smtp` bölümünde `Host` boşsa e-posta gönderilmez: mesajlar yine panele düşer, yanıtlar yalnızca kaydedilir.
 
-Yeni mesaj bildirimi paneldeki **Site ayarları** sayfasında yazan adrese gider. Yeni veritabanında bu adres `iletisim@suphibayrak.com`. Daha önce oluşmuş bir veritabanında adresi panelden kendiniz değiştirin.
-
-Örnek ayar dosyasındaki `Smtp` değerleri isimtescil desteğinin verdiği bilgilerdir: `smtp.suphibayrak.com`, port 587, kimlik doğrulama var, SSL/TLS yok.
-
-Uygulama normalde yalnızca şifreli bağlantı kurar (587 STARTTLS, 465 SSL). isimtescil sunucusunda SSL/TLS olmadığı için örnek dosyada `DisableEncryption` açıktır. Bu durumda kutunun şifresi ve mesajlar ağda açık gider, bu yüzden:
-
-- Bu ayarı yalnızca sunucudaki `appsettings.Production.json` dosyasında kullanın. Bilgisayarınızda, özellikle ortak bir Wi-Fi ağında açmayın.
-- Kutuya başka hiçbir yerde kullanmadığınız bir şifre verin.
-- Firma SSL/TLS'i açarsa değeri `false` yapıp uygulamayı yeniden başlatın.
-
-Yayından sonra formdan bir mesaj gönderip kutuya bakın. E-posta gelmezse mesaj yine paneldedir. Nedeni `App_Data/logs` klasöründeki "E-posta gönderilemedi" satırının altında yazar:
-
-- **`SslHandshakeException` veya `STARTTLS` desteklenmiyor:** `DisableEncryption` değeri `true` değil.
-- **`AuthenticationException`:** Kullanıcı adı e-posta adresinin tamamı olmalı. Şifreyi de kontrol edin.
-- **`SocketException` veya zaman aşımı:** `Host` ve `Port` değerlerini kontrol edin.
-
-Kutuyu Gmail'e veya yurt dışındaki başka bir hizmete otomatik yönlendirmeyin. Yönlendirirseniz aydınlatma metni de değişmelidir.
-
-Sorun olursa:
-
-- **500.30:** `web.config` içinde `stdoutLogEnabled` değerini `true` yapın, `logs` klasörü oluşturun ve siteyi yeniden açın. Nedeni bu klasördeki dosyada yazar. Çoğu zaman bağlantı bilgisidir.
-- **500.31 (çalışma zamanı bulunamadı):** 1. adımı `--self-contained true` ile tekrarlayın. Bu paket sunucuda .NET istemez, ama daha büyüktür.
-- **Günlükler:** `App_Data/logs`. Klasöre yazma izni yoksa site çalışır, yalnızca günlük tutulmaz.
-
-Sonraki güncellemelerde `appsettings.Production.json` dosyasını silmeyin.
+Günlükler `App_Data/logs` klasöründedir. Klasöre yazma izni yoksa site çalışır, yalnızca günlük tutulmaz.
