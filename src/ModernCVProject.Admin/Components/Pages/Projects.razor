@@ -1,0 +1,45 @@
+@page "/admin/projeler"
+@attribute [Authorize]
+
+<PageTitle>Projeler | Yönetim paneli</PageTitle>
+<CrudPage TDto="ProjectDto" TService="ICrudService<ProjectDto>" Title="Projeler" ItemName="Proje" AddLabel="Proje ekle"
+          Columns="Columns" Filters="Filters" DefaultSort="order" TitleOf="x => x.NameTr"
+          New="order => new ProjectDto { SortOrder = order }" OpenId="OpenId" OpenNew="OpenNew">
+    <Fields Context="x">
+        <TextField Label="Proje adı (Türkçe)" Required @bind-Value="x.NameTr" />
+        <TextField Label="Proje adı (İngilizce)" @bind-Value="x.NameEn" />
+        <TextField Label="Rol (Türkçe)" @bind-Value="x.RoleTr" />
+        <TextField Label="Rol (İngilizce)" @bind-Value="x.RoleEn" />
+        <TextField Label="Kısa açıklama (Türkçe)" Required Rows="3" @bind-Value="x.SummaryTr" />
+        <TextField Label="Kısa açıklama (İngilizce)" Rows="3" @bind-Value="x.SummaryEn" />
+        <EnumField Label="Grup" @bind-Value="x.Category" />
+        <EnumField Label="Durum" @bind-Value="x.Status" />
+        <MonthField Label="Başlangıç" Required @bind-Value="x.StartDate" />
+        <MonthField Label="Bitiş" Hint="Sürüyorsa boş bırakın." @bind-Value="x.EndDate" />
+        <NumberField Label="Sıra" Required @bind-Value="x.SortOrder" />
+        <TextField Label="Bağlantı" Type="url" @bind-Value="x.Url" />
+        <ListField Label="Teknolojiler" Wide CommaSeparated Hint="Virgülle ayırın." @bind-Value="x.Technologies" />
+        <ListField Label="Yapılan işler (Türkçe)" Hint="Her satıra bir madde." @bind-Value="x.HighlightsTr" />
+        <ListField Label="Yapılan işler (İngilizce)" Hint="Türkçesiyle aynı sırada." @bind-Value="x.HighlightsEn" />
+        <ListField Label="Rakamlar (Türkçe)" Hint="En fazla 3 satır. Örneğin: 20.000+ | kayıtlı kullanıcı" @bind-Value="x.MetricsTr" />
+        <ListField Label="Rakamlar (İngilizce)" Hint="Örneğin: 20,000+ | registered users" @bind-Value="x.MetricsEn" />
+        <CheckField Label="Ana sayfada öne çıkar" @bind-Value="x.IsFeatured" />
+    </Fields>
+</CrudPage>
+
+@code {
+    [SupplyParameterFromQuery(Name = "id")] private int? OpenId { get; set; }
+    [SupplyParameterFromQuery(Name = "yeni")] private bool OpenNew { get; set; }
+
+    private static readonly ListFilter[] Filters =
+        [ListFilter.For<PublishStatus>(FilterTarget.Status, "Durum"), ListFilter.For<ProjectCategory>(FilterTarget.Group, "Grup")];
+
+    private static readonly Column<ProjectDto>[] Columns =
+    [
+        new("order", "Sıra", x => @<text>@x.SortOrder</text>),
+        new("name", "Proje", x => @<span><b>@x.NameTr</b>@if (x.IsFeatured) {<span class="badge star">Öne çıkan</span>}</span>),
+        new("group", "Grup", x => @<text>@Labels.Of(x.Category)</text>),
+        new("date", "Tarih", x => @<text>@Labels.Period(x.StartDate, x.EndDate)</text>),
+        new("status", "Durum", x => @<Badge Value="x.Status" />),
+    ];
+}

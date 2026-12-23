@@ -1,0 +1,261 @@
+@typeparam TDto where TDto : class, IDto
+@typeparam TService where TService : IListService<TDto>
+@inject AdminOperations Operations
+@inject UiService Ui
+@inject BrowserUi Browser
+
+<div class="head">
+    <h1 tabindex="-1">@Title</h1>
+    @if (AddLabel is not null && CanWrite)
+    {
+        <button class="btn main" type="button" data-new @onclick="OnAdd"><Icon Name="plus" />@AddLabel</button>
+    }
+</div>
+@if (!CanWrite)
+{
+    <p class="info">İzleyici rolündesiniz. Kayıtları görebilir, değiştiremezsiniz.</p>
+}
+<div class="card tablecard">
+    <div class="tools">
+        <div class="find">
+            <Icon Name="search" />
+            <input id="q" type="search" value="@_search" placeholder="@Title içinde ara" aria-label="@Title içinde ara" @oninput="SearchAsync" />
+        </div>
+        @foreach (var filter in Filters)
+        {
+            <select aria-label="@filter.Label" value="@Selected(filter)" @onchange="e => FilterAsync(filter, e)">
+                <option value="">@filter.Label: hepsi</option>
+                @foreach (var (value, text) in filter.Options)
+                {
+                    <option value="@value">@text</option>
+                }
+            </select>
+        }
+        @if (IsFiltered)
+        {
+            <button class="btn" type="button" @onclick="ClearAsync">Temizle</button>
+        }
+    </div>
+    <div id="table" aria-busy="@(_loading ? "true" : "false")">
+        @if (_error is not null)
+        {
+            <StateBox IsError Title="Kayıtlar yüklenemedi" Text="@_error">
+                <button class="btn main" type="button" @onclick="ReloadAsync">Yeniden dene</button>
+            </StateBox>
+        }
+        else if (_result is null)
+        {
+            <div class="skrows" aria-label="Yükleniyor">@for (var i = 0; i < 6; i++) {<i></i>}</div>
+        }
+        else if (_result.Total == 0 && IsFiltered)
+        {
+            <StateBox Title="Sonuç bulunamadı" Text="Aramayı değiştirin veya filtreleri temizleyin.">
+                <button class="btn" type="button" @onclick="ClearAsync">Filtreleri temizle</button>
+            </StateBox>
+        }
+        else if (_result.Total == 0)
+        {
+            <StateBox Title="Henüz kayıt yok" Text="@EmptyText">
+                @if (AddLabel is not null && CanWrite)
+                {
+                    <button class="btn main" type="button" @onclick="OnAdd">@AddLabel</button>
+                }
+            </StateBox>
+        }
+        else
+        {
+            <table class="stack">
+                <thead>
+                    <tr>
+                        @foreach (var column in Columns)
+                        {
+                            var active = column.Key == _query.Sort;
+                            <th aria-sort="@(!active ? "none" : _query.Desc ? "descending" : "ascending")">
+                                <button type="button" data-sort="@column.Key" @onclick="() => SortAsync(column)">
+                                    @column.Title
+                                    @if (active)
+                                    {
+                                        <span class="@(_query.Desc ? "down" : null)"><Icon Name="up" /></span>
+                                    }
+                                </button>
+                            </th>
+                        }
+                        <th><span class="sr">İşlemler</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in _result.Items)
+                    {
+                        <tr @key="item.Id" class="@RowClass?.Invoke(item)">
+                            @foreach (var column in Columns)
+                            {
+                                <td data-l="@column.Title">@column.Cell(item)</td>
+                            }
+                            <td class="acts">
+                                <button class="ib" type="button" data-open-row aria-label="@($"{OpenLabel ?? (CanWrite ? "Düzenle" : "Görüntüle")}: {TitleOf(item)}")" @onclick="() => OnOpen.InvokeAsync(item)">
+                                    <Icon Name="@(CanWrite && OpenLabel is null ? "edit" : "eye")" />
+                                </button>
+                                @if (CanWrite)
+                                {
+                                    <button class="ib del" type="button" data-del aria-label="Sil: @TitleOf(item)" @onclick="() => DeleteAsync(item)"><Icon Name="trash" /></button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="pager">
+                <span role="status">@_result.Total kayıttan @First–@(First + _result.Items.Count - 1) arası</span>
+                @if (_result.PageCount > 1)
+                {
+                    <div>
+                        <button class="btn" type="button" disabled="@(_result.Page == 1)" @onclick="() => PageAsync(_result.Page - 1)">Önceki</button>
+                        @foreach (var n in PageNumbers())
+                        {
+                            <button class="btn num" type="button" aria-current="@(n == _result.Page ? "page" : null)" @onclick="() => PageAsync(n)">@n</button>
+                        }
+                        <button class="btn" type="button" disabled="@(_result.Page == _result.PageCount)" @onclick="() => PageAsync(_result.Page + 1)">Sonraki</button>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private const int SearchDelay = 250;
+    private const int VisiblePages = 7;
+
+    private ListQuery _query = new();
+    private PagedResult<TDto>? _result;
+    private string _search = "";
+    private string? _error;
+    private bool _loading;
+    private int _request;
+
+    [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    /// <summary>Tek kaydın adı, örneğin "Proje".</summary>
+    [Parameter, EditorRequired] public string ItemName { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<Column<TDto>> Columns { get; set; } = [];
+    [Parameter, EditorRequired] public Func<TDto, string> TitleOf { get; set; } = null!;
+    [Parameter] public IReadOnlyList<ListFilter> Filters { get; set; } = [];
+    [Parameter] public string? DefaultSort { get; set; }
+    [Parameter] public bool DefaultDesc { get; set; }
+    [Parameter] public string? AddLabel { get; set; }
+    [Parameter] public string? OpenLabel { get; set; }
+    [Parameter] public string EmptyText { get; set; } = "İlk kaydı ekleyerek başlayın.";
+    [Parameter] public Func<TDto, string?>? RowClass { get; set; }
+    [Parameter] public EventCallback OnAdd { get; set; }
+    [Parameter] public EventCallback<TDto> OnOpen { get; set; }
+
+    private bool CanWrite { get; set; }
+    private bool IsFiltered => _search != "" || _query.Status is not null || _query.Group is not null;
+    private int First => (_result!.Page - 1) * _result.PageSize + 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        CanWrite = !(await Authentication).User.IsInRole(nameof(UserRole.Viewer));
+        _query = new ListQuery(Sort: DefaultSort, Desc: DefaultDesc);
+        await ReloadAsync();
+    }
+
+#pragma warning disable BL0012 // Yöntem dışarıdan da çağrılıyor, o zaman çerçeve listeyi kendisi yenilemez
+    public async Task ReloadAsync()
+    {
+        var request = ++_request;
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+        try
+        {
+            var result = await Operations.RunAsync<TService, PagedResult<TDto>>(s => s.ListAsync(_query));
+            if (request != _request) return; // bu sırada daha yeni bir istek başladı
+            _result = result;
+        }
+        catch (Exception ex)
+        {
+            if (request != _request) return;
+            _error = Operations.Describe(ex);
+        }
+        _loading = false;
+        StateHasChanged();
+    }
+#pragma warning restore BL0012
+
+    private Task ApplyAsync(ListQuery query)
+    {
+        _query = query;
+        return ReloadAsync();
+    }
+
+    private async Task SearchAsync(ChangeEventArgs e)
+    {
+        var text = _search = e.Value?.ToString() ?? "";
+        await Task.Delay(SearchDelay);
+        if (text != _search) return;
+        await ApplyAsync(_query with { Search = text.Trim(), Page = 1 });
+    }
+
+    private string Selected(ListFilter filter) => (filter.Target == FilterTarget.Status ? _query.Status : _query.Group) ?? "";
+
+    private Task FilterAsync(ListFilter filter, ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString() is { Length: > 0 } text ? text : null;
+        return ApplyAsync(filter.Target == FilterTarget.Status
+            ? _query with { Status = value, Page = 1 }
+            : _query with { Group = value, Page = 1 });
+    }
+
+    private async Task ClearAsync()
+    {
+        _search = "";
+        await ApplyAsync(_query with { Search = null, Status = null, Group = null, Page = 1 });
+        await Browser.FocusAsync("q");
+    }
+
+    private Task SortAsync(Column<TDto> column) =>
+        ApplyAsync(_query with { Sort = column.Key, Desc = column.Key == _query.Sort && !_query.Desc });
+
+    private Task PageAsync(int page) => ApplyAsync(_query with { Page = page });
+
+    private IEnumerable<int> PageNumbers()
+    {
+        var start = Math.Clamp(_result!.Page - VisiblePages / 2, 1, Math.Max(1, _result.PageCount - VisiblePages + 1));
+        return Enumerable.Range(start, Math.Min(VisiblePages, _result.PageCount));
+    }
+
+    private async Task DeleteAsync(TDto item)
+    {
+        var canUndo = typeof(TDto) != typeof(UserDto);
+        var text = $"“{TitleOf(item)}” silinecek. " + (canUndo
+            ? "Silme işlemini birkaç saniye içinde geri alabilirsiniz."
+            : "Bu işlem geri alınamaz.");
+        if (!await Ui.ConfirmAsync($"{ItemName} silinsin mi?", text, "Sil")) return;
+        try
+        {
+            await Operations.RunAsync<TService>(s => s.DeleteAsync(item.Id));
+            Ui.Success($"{ItemName} silindi", canUndo ? () => RestoreAsync(item) : null);
+        }
+        catch (Exception ex)
+        {
+            Ui.Error("Silinemedi. " + Operations.Describe(ex));
+        }
+        await ReloadAsync();
+    }
+
+    private async Task RestoreAsync(TDto item)
+    {
+        try
+        {
+            await Operations.RunAsync<TService>(s => ((IRestorable)s).RestoreAsync(item.Id));
+            Ui.Success($"{ItemName} geri alındı");
+        }
+        catch (Exception ex)
+        {
+            Ui.Error("Geri alınamadı. " + Operations.Describe(ex));
+        }
+        await InvokeAsync(ReloadAsync);
+    }
+}

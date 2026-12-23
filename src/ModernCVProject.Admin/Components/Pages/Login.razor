@@ -1,0 +1,60 @@
+@page "/admin/giris"
+@layout EntryLayout
+@attribute [ExcludeFromInteractiveRouting]
+@attribute [EnableRateLimiting(AdminPolicies.LoginRateLimit)]
+@inject ILoginService LoginService
+@inject ISetupService Setup
+@inject NavigationManager Navigation
+@inject ILogger<Login> Logger
+
+<PageTitle>Giriş | Yönetim paneli</PageTitle>
+<EditForm id="login" class="form one" Model="Input" FormName="login" OnValidSubmit="SubmitAsync" novalidate>
+    <DataAnnotationsValidator />
+    <h2>Giriş yap</h2>
+    <div class="f"><label for="l-mail">E-posta</label><InputText id="l-mail" type="email" autocomplete="username" @bind-Value="Input.Email" /><ValidationMessage class="err" For="() => Input.Email" /></div>
+    <div class="f"><label for="l-pass">Şifre</label><InputText id="l-pass" type="password" autocomplete="current-password" @bind-Value="Input.Password" /><ValidationMessage class="err" For="() => Input.Password" /></div>
+    <p class="formerr" role="alert">@_error</p>
+    <button class="btn main" type="submit">Giriş yap</button>
+    @if (Setup.IsOpen)
+    {
+        <p class="demo"><a href="@AdminRoutes.Setup">Kurulum: yönetici hesabı oluştur</a></p>
+    }
+</EditForm>
+
+@code {
+    private string? _error;
+
+    [SupplyParameterFromForm] private LoginInput Input { get; set; } = null!;
+    [SupplyParameterFromQuery(Name = "returnUrl")] private string? ReturnUrl { get; set; }
+
+    protected override void OnInitialized() => Input ??= new LoginInput();
+
+    private async Task SubmitAsync()
+    {
+        try
+        {
+            await LoginService.LoginAsync(Input.Email, Input.Password);
+        }
+        catch (AppException ex)
+        {
+            _error = ex.Message;
+            Input.Password = "";
+            return;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Giriş sırasında hata");
+            _error = "Beklenmeyen bir hata oluştu. Biraz sonra yeniden deneyin.";
+            return;
+        }
+        // Yalnızca panel içi adreslere dön
+        Navigation.NavigateTo(ReturnUrl == AdminRoutes.Home || ReturnUrl?.StartsWith(AdminRoutes.Home + "/", StringComparison.Ordinal) == true
+            ? ReturnUrl : AdminRoutes.Home);
+    }
+
+    private sealed class LoginInput
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "E-posta gerekli.")] public string Email { get; set; } = "";
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Şifre gerekli.")] public string Password { get; set; } = "";
+    }
+}

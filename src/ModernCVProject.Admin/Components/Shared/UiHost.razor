@@ -1,0 +1,56 @@
+@implements IDisposable
+@inject UiService Ui
+@inject BrowserUi Browser
+
+@if (Ui.Confirmation is { } c)
+{
+    <Modal @key="c" Class="small" Label="@c.Title" OnClose="() => Answer(c, false)">
+        <div class="ask">
+            <h2>@c.Title</h2>
+            <p>@c.Text</p>
+            <div class="row end">
+                <button class="btn" type="button" @onclick="() => Answer(c, false)">Vazgeç</button>
+                <button class="btn @(c.IsDanger ? "danger" : "main")" type="button" data-yes @onclick="() => Answer(c, true)">@c.Yes</button>
+            </div>
+        </div>
+    </Modal>
+}
+<div id="toasts" popover="manual" role="status" aria-live="polite">
+    @foreach (var toast in Ui.Toasts)
+    {
+        <div class="toast @(toast.IsError ? "bad" : "ok")" @key="toast">
+            <Icon Name="@(toast.IsError ? "warn" : "ok")" />
+            <span>@toast.Text</span>
+            @if (toast.Undo is not null)
+            {
+                <button type="button" @onclick="() => UndoAsync(toast)">Geri al</button>
+            }
+            <button type="button" aria-label="Bildirimi kapat" @onclick="() => Ui.Dismiss(toast)"><Icon Name="x" /></button>
+        </div>
+    }
+</div>
+
+@code {
+    private int _shown;
+
+    protected override void OnInitialized() => Ui.Changed += Refresh;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Ui.Toasts.Count == _shown) return;
+        _shown = Ui.Toasts.Count;
+        await Browser.ShowToastsAsync(_shown > 0);
+    }
+
+    private static void Answer(Confirmation confirmation, bool answer) => confirmation.Answer.TrySetResult(answer);
+
+    private async Task UndoAsync(Toast toast)
+    {
+        Ui.Dismiss(toast);
+        await toast.Undo!();
+    }
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Ui.Changed -= Refresh;
+}

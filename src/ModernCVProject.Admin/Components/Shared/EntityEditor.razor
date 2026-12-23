@@ -1,0 +1,89 @@
+@typeparam TDto where TDto : class, IDto
+@typeparam TService where TService : ICrudService<TDto>
+@inject AdminOperations Operations
+@inject UiService Ui
+@inject BrowserUi Browser
+
+<Modal @ref="_modal" Class="wide" Label="@Heading" HasChanges="() => _context.IsModified()" OnClose="OnClosed">
+    <EditForm class="form" EditContext="_context" OnValidSubmit="SaveAsync" OnInvalidSubmit="Browser.FocusInvalidAsync" novalidate>
+        <DataAnnotationsValidator />
+        <ServerErrors @ref="_errors" />
+        <header>
+            <h2>@Heading</h2>
+            <button class="ib" type="button" aria-label="Kapat" @onclick="CloseAsync"><Icon Name="x" /></button>
+        </header>
+        <div class="body grid">
+            <CascadingValue Name="ReadOnly" Value="ReadOnly" IsFixed>
+                @Fields(Model)
+            </CascadingValue>
+            <p class="formerr wide" role="alert">@_error</p>
+        </div>
+        <footer>
+            @if (ReadOnly)
+            {
+                <button class="btn" type="button" @onclick="CloseAsync">Kapat</button>
+            }
+            else
+            {
+                <p class="hint">* zorunlu alan</p>
+                <button class="btn" type="button" @onclick="CloseAsync">Vazgeç</button>
+                <button class="btn main" type="submit" disabled="@_saving">@(_saving ? "Kaydediliyor" : "Kaydet")</button>
+            }
+        </footer>
+    </EditForm>
+</Modal>
+
+@code {
+    private Modal _modal = null!;
+    private EditContext _context = null!;
+    private ServerErrors _errors = null!;
+    private string? _error;
+    private bool _saving;
+
+    /// <summary>Düzenlenen kopya. Id sıfırsa yeni kayıttır.</summary>
+    [Parameter, EditorRequired] public TDto Model { get; set; } = null!;
+    [Parameter, EditorRequired] public string ItemName { get; set; } = "";
+    [Parameter, EditorRequired] public string AddLabel { get; set; } = "";
+    [Parameter, EditorRequired] public Func<TDto, string> TitleOf { get; set; } = null!;
+    [Parameter, EditorRequired] public RenderFragment<TDto> Fields { get; set; } = null!;
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public EventCallback OnClosed { get; set; }
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private bool IsNew => Model.Id == 0;
+    private string Heading { get; set; } = "";
+
+    protected override void OnInitialized()
+    {
+        _context = new EditContext(Model);
+        Heading = IsNew ? AddLabel : ReadOnly ? TitleOf(Model) : $"{TitleOf(Model)} kaydını düzenle";
+    }
+
+    private Task CloseAsync() => _modal.CloseAsync();
+
+    private async Task SaveAsync()
+    {
+        if (_saving || ReadOnly) return;
+        _saving = true;
+        _error = null;
+        try
+        {
+            var isNew = IsNew;
+            await Operations.RunAsync<TService, TDto>(s => isNew ? s.CreateAsync(Model) : s.UpdateAsync(Model.Id, Model));
+            await OnSaved.InvokeAsync();
+            Ui.Success(isNew ? $"{ItemName} eklendi" : "Değişiklikler kaydedildi");
+        }
+        catch (ValidationFailedException ex)
+        {
+            _errors.Show(ex);
+            _saving = false;
+            StateHasChanged();
+            await Browser.FocusInvalidAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = Operations.Describe(ex) + " Bilgileriniz duruyor, yeniden deneyin.";
+            _saving = false;
+        }
+    }
+}

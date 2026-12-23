@@ -1,0 +1,130 @@
+using System.Data.Common;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+using ModernCVProject.Application.Users;
+using ModernCVProject.Domain;
+using ModernCVProject.Infrastructure.Data;
+
+[assembly: AssemblyFixture(typeof(ModernCVProject.Tests.AppFixture))]
+
+namespace ModernCVProject.Tests;
+
+/// <summary>
+/// Uygulamayı gerçek bir SQL Server'da, yalnızca testlere ait geçici bir veritabanıyla çalıştırır.
+/// Varsayılan sunucu LocalDB'dir. Başka bir sunucu için MODERNCV_TEST_SQL ortam değişkenini tanımlayın.
+/// </summary>
+public sealed partial class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    public const string SetupKey = "yalnizca-testler-icin-anahtar";
+    public const string AdminEmail = "admin@example.com";
+    public const string Password = "test-sifresi-123";
+
+    private readonly string _database = $"ModernCVProject_Test_{Guid.NewGuid():N}";
+    private readonly string _server = Environment.GetEnvironmentVariable("MODERNCV_TEST_SQL")
+        ?? @"Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True;TrustServerCertificate=True";
+
+    public HttpClient Admin { get; private set; } = null!;
+    public HttpClient Editor { get; private set; } = null!;
+    public HttpClient Viewer { get; private set; } = null!;
+    public HttpClient Visitor { get; private set; } = null!;
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.UseSetting("ConnectionStrings:Default", new SqlConnectionStringBuilder(_server) { InitialCatalog = _database }.ConnectionString);
+        builder.UseSetting("Setup:Key", SetupKey);
+        builder.ConfigureServices(services =>
+            services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(new SqlServer2014Guard())));
+    }
+
+    public async ValueTask InitializeAsync()
+    {
+        // Hosting'deki SQL Server 2014 ile aynı uyumluluk düzeyi
+        await ExecuteOnServerAsync($"CREATE DATABASE [{_database}]; ALTER DATABASE [{_database}] SET COMPATIBILITY_LEVEL = 120");
+        Visitor = NewClient();
+        await using (var scope = Services.CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<ISetupService>().CompleteAsync(new SetupRequest
+            {
+                Key = SetupKey, Name = "Test Yönetici", Email = AdminEmail, Password = Password, PasswordAgain = Password,
+            }, TestContext.Current.CancellationToken);
+        Admin = await LoginAsync(AdminEmail);
+        Editor = await CreateAndLoginAsync("editor@example.com", UserRole.Editor);
+        Viewer = await CreateAndLoginAsync("viewer@example.com", UserRole.Viewer);
+    }
+
+    public HttpClient NewClient() => CreateClient(new WebApplicationFactoryClientOptions
+    {
+        BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false,
+    });
+
+    public async Task<HttpClient> LoginAsync(string email, string password = Password)
+    {
+        var client = NewClient();
+        var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password });
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        return client;
+    }
+
+    private async Task<HttpClient> CreateAndLoginAsync(string email, UserRole role)
+    {
+        var response = await Admin.PostAsJsonAsync("/api/users", new { name = role.ToString(), email, role = role.ToString(), password = Password });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return await LoginAsync(email);
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        SqlConnection.ClearAllPools();
+        await ExecuteOnServerAsync($"IF DB_ID('{_database}') IS NOT NULL BEGIN ALTER DATABASE [{_database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{_database}] END");
+    }
+
+    private async Task ExecuteOnServerAsync(string sql)
+    {
+        await using var connection = new SqlConnection(new SqlConnectionStringBuilder(_server) { InitialCatalog = "master" }.ConnectionString);
+        await connection.OpenAsync();
+        foreach (var statement in sql.StartsWith("IF", StringComparison.Ordinal) ? [sql] : sql.Split(';'))
+        {
+            await using var command = new SqlCommand(statement, connection);
+            await command.ExecuteNonQueryAsync();
+        }
+    }
+
+    /// <summary>
+    /// Test sunucusu daha yeni olduğu için 2014'te bulunmayan işlevleri kabul edebilir.
+    /// Bu denetim, böyle bir komut üretildiğinde testi düşürür.
+    /// </summary>
+    private sealed partial class SqlServer2014Guard : DbCommandInterceptor
+    {
+        [GeneratedRegex(@"\b(OPENJSON|JSON_VALUE|JSON_QUERY|JSON_MODIFY|STRING_AGG|STRING_SPLIT|CONCAT_WS|TRANSLATE|TRIM|GREATEST|LEAST|DATETRUNC|GENERATE_SERIES|DATE_BUCKET|AT\s+TIME\s+ZONE|IS\s+(NOT\s+)?DISTINCT\s+FROM|DROP\s+\w+\s+IF\s+EXISTS)\b", RegexOptions.IgnoreCase)]
+        private static partial Regex NewerSyntax();
+
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+        {
+            Check(command);
+            return new(result);
+        }
+
+        public override ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        {
+            Check(command);
+            return new(result);
+        }
+
+        private static void Check(DbCommand command)
+        {
+            if (NewerSyntax().Match(command.CommandText) is { Success: true } match)
+                throw new InvalidOperationException($"SQL Server 2014'te olmayan söz dizimi: {match.Value}\n{command.CommandText}");
+        }
+    }
+}

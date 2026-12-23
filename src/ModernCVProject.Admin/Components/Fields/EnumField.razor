@@ -1,0 +1,15 @@
+@typeparam TEnum where TEnum : struct, Enum
+@inherits FieldBase<TEnum>
+
+<FieldFrame Id="@Id" Label="@Label" Required="Required" Wide="Wide" Hint="@Hint" Error="@Error">
+    <select id="@Id" aria-describedby="@(Id)-e" aria-invalid="@Invalid" disabled="@ReadOnly" value="@Value.ToString()" @onchange="ChangeAsync">
+        @foreach (var option in Enum.GetValues<TEnum>())
+        {
+            <option value="@option.ToString()">@Labels.Of(option)</option>
+        }
+    </select>
+</FieldFrame>
+
+@code {
+    private Task ChangeAsync(ChangeEventArgs e) => SetAsync(Enum.Parse<TEnum>(e.Value!.ToString()!));
+}

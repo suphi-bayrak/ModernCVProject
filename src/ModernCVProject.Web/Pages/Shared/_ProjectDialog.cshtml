@@ -1,0 +1,32 @@
+@model (ProjectDto Project, IndexModel Page)
+@{
+    var (p, view) = Model;
+    var t = view.T;
+    var highlights = view.Pick(p.HighlightsTr, p.HighlightsEn);
+    var metrics = view.Pick(p.MetricsTr, p.MetricsEn);
+}
+<dialog class="modal" id="proje-@p.Id" aria-labelledby="proje-@p.Id-h">
+    <header>
+        <div><p class="kind">@t.Categories[p.Category], @view.Period(p.StartDate, p.EndDate)</p><h2 id="proje-@p.Id-h">@view.Pick(p.NameTr, p.NameEn)</h2></div>
+        <button class="ib" type="button" data-close aria-label="@t.Close">@Html.Raw(Icons.Svg("x"))</button>
+    </header>
+    <div class="body">
+        <p class="sub">@view.Pick(p.RoleTr, p.RoleEn)</p>
+        <p>@view.Pick(p.SummaryTr, p.SummaryEn)</p>
+        <partial name="_Metrics" model="metrics" />
+        @if (highlights.Count > 0)
+        {
+            <h3>@t.WhatIDid</h3>
+            <ul class="ticks">@foreach (var line in highlights) {<li>@Html.Raw(Icons.Svg("ok"))@line</li>}</ul>
+        }
+        @if (p.Technologies.Count > 0)
+        {
+            <h3>@t.Technologies</h3>
+            <partial name="_Tags" model="p.Technologies" />
+        }
+    </div>
+    <footer>
+        @if (!string.IsNullOrEmpty(p.Url)) {<a class="btn main" href="@p.Url" target="_blank" rel="noopener">@t.Visit</a>}
+        <button class="btn" type="button" data-close>@t.Close</button>
+    </footer>
+</dialog>

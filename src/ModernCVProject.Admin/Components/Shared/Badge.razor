@@ -1,0 +1,5 @@
+<span class="badge @Labels.BadgeClass(Value)">@Labels.Of(Value)</span>
+
+@code {
+    [Parameter, EditorRequired] public Enum Value { get; set; } = null!;
+}

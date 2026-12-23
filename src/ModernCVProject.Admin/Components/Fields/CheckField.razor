@@ -1,0 +1,9 @@
+@inherits FieldBase<bool>
+
+<label class="check wide">
+    <input type="checkbox" id="@Id" checked="@Value" disabled="@ReadOnly" @onchange="ChangeAsync" />@Label
+</label>
+
+@code {
+    private Task ChangeAsync(ChangeEventArgs e) => SetAsync(e.Value is true);
+}

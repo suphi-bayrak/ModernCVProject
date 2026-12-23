@@ -1,0 +1,35 @@
+@page "/admin/egitim"
+@attribute [Authorize]
+
+<PageTitle>Eğitim ve diller | Yönetim paneli</PageTitle>
+<CrudPage TDto="EducationDto" TService="ICrudService<EducationDto>" Title="Eğitim ve diller" ItemName="Kayıt" AddLabel="Kayıt ekle"
+          Columns="Columns" Filters="Filters" DefaultSort="group" TitleOf="x => x.NameTr"
+          New="_ => new EducationDto { Type = EducationType.Certificate }" OpenId="OpenId" OpenNew="OpenNew">
+    <Fields Context="x">
+        <TextField Label="Ad (Türkçe)" Required @bind-Value="x.NameTr" />
+        <TextField Label="Ad (İngilizce)" @bind-Value="x.NameEn" />
+        <EnumField Label="Tür" @bind-Value="x.Type" />
+        <EnumField Label="Durum" @bind-Value="x.Status" />
+        <TextField Label="Kurum (Türkçe)" @bind-Value="x.OrganizationTr" />
+        <TextField Label="Kurum (İngilizce)" Hint="Aynıysa boş bırakın." @bind-Value="x.OrganizationEn" />
+        <NumberField Label="Yıl" @bind-Value="x.Year" />
+        <TextField Label="Belge bağlantısı" Type="url" @bind-Value="x.Url" />
+    </Fields>
+</CrudPage>
+
+@code {
+    [SupplyParameterFromQuery(Name = "id")] private int? OpenId { get; set; }
+    [SupplyParameterFromQuery(Name = "yeni")] private bool OpenNew { get; set; }
+
+    private static readonly ListFilter[] Filters =
+        [ListFilter.For<EducationType>(FilterTarget.Group, "Tür"), ListFilter.For<PublishStatus>(FilterTarget.Status, "Durum")];
+
+    private static readonly Column<EducationDto>[] Columns =
+    [
+        new("name", "Ad", x => @<b>@x.NameTr</b>),
+        new("group", "Tür", x => @<text>@Labels.Of(x.Type)</text>),
+        new("organization", "Kurum", x => @<text>@x.OrganizationTr</text>),
+        new("year", "Yıl", x => @<text>@x.Year</text>),
+        new("status", "Durum", x => @<Badge Value="x.Status" />),
+    ];
+}

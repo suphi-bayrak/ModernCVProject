@@ -1,0 +1,77 @@
+@page "/admin/kurulum"
+@layout EntryLayout
+@attribute [ExcludeFromInteractiveRouting]
+@attribute [EnableRateLimiting(AdminPolicies.LoginRateLimit)]
+@inject ISetupService SetupService
+@inject ILogger<Setup> Logger
+
+<PageTitle>Kurulum | Yönetim paneli</PageTitle>
+@if (_done)
+{
+    <div id="login">
+        <h2>Yönetici hesabı hazır</h2>
+        <p>Güvenlik için sunucudaki ayar dosyasından <b>Setup:Key</b> değerini silin. Silinene kadar bu sayfa açık kalır.</p>
+        <a class="btn main" href="@AdminRoutes.Login">Giriş yap</a>
+    </div>
+}
+else if (!SetupService.IsOpen)
+{
+    <div id="login">
+        <h2>Kurulum kapalı</h2>
+        <p>Yönetici hesabı oluşturmak veya şifresini yenilemek için sunucudaki ayar dosyasına en az 16 karakterlik bir <b>Setup:Key</b> yazın ve uygulamayı yeniden başlatın.</p>
+        <a class="btn" href="@AdminRoutes.Login">Girişe dön</a>
+    </div>
+}
+else
+{
+    <EditForm id="login" class="form one" EditContext="_context" FormName="setup" OnValidSubmit="SubmitAsync" novalidate>
+        <DataAnnotationsValidator />
+        <ServerErrors @ref="_errors" />
+        <h2>Yönetici hesabı</h2>
+        <p class="sub">E-posta kayıtlıysa o hesabın şifresi yenilenir.</p>
+        <div class="f"><label for="s-key">Kurulum anahtarı</label><InputText id="s-key" type="password" autocomplete="off" @bind-Value="Input.Key" /><ValidationMessage class="err" For="() => Input.Key" /></div>
+        <div class="f"><label for="s-name">Ad soyad</label><InputText id="s-name" autocomplete="name" @bind-Value="Input.Name" /><ValidationMessage class="err" For="() => Input.Name" /></div>
+        <div class="f"><label for="s-mail">E-posta</label><InputText id="s-mail" type="email" autocomplete="username" @bind-Value="Input.Email" /><ValidationMessage class="err" For="() => Input.Email" /></div>
+        <div class="f"><label for="s-pass">Şifre</label><InputText id="s-pass" type="password" autocomplete="new-password" @bind-Value="Input.Password" /><p class="hint">En az 10 karakter.</p><ValidationMessage class="err" For="() => Input.Password" /></div>
+        <div class="f"><label for="s-again">Şifre, yeniden</label><InputText id="s-again" type="password" autocomplete="new-password" @bind-Value="Input.PasswordAgain" /><ValidationMessage class="err" For="() => Input.PasswordAgain" /></div>
+        <p class="formerr" role="alert">@_error</p>
+        <button class="btn main" type="submit">Hesabı oluştur</button>
+    </EditForm>
+}
+
+@code {
+    private EditContext _context = null!;
+    private ServerErrors _errors = null!;
+    private string? _error;
+    private bool _done;
+
+    [SupplyParameterFromForm] private SetupRequest Input { get; set; } = null!;
+
+    protected override void OnInitialized()
+    {
+        Input ??= new SetupRequest();
+        _context = new EditContext(Input);
+    }
+
+    private async Task SubmitAsync()
+    {
+        try
+        {
+            await SetupService.CompleteAsync(Input);
+            _done = true;
+        }
+        catch (ValidationFailedException ex)
+        {
+            _errors.Show(ex);
+        }
+        catch (AppException ex)
+        {
+            _error = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Kurulum sırasında hata");
+            _error = "Beklenmeyen bir hata oluştu.";
+        }
+    }
+}

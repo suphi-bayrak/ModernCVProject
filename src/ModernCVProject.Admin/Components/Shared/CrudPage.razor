@@ -1,0 +1,96 @@
+@typeparam TDto where TDto : class, IDto
+@typeparam TService where TService : ICrudService<TDto>
+@inject AdminOperations Operations
+@inject UiService Ui
+@inject NavigationManager Navigation
+
+<ListView @ref="_list" TDto="TDto" TService="TService" Title="@Title" ItemName="@ItemName" AddLabel="@AddLabel" Columns="Columns" Filters="Filters"
+          DefaultSort="@DefaultSort" DefaultDesc="DefaultDesc" TitleOf="TitleOf" OnAdd="AddAsync" OnOpen="item => OpenAsync(item.Id)" />
+
+@if (_editing is not null)
+{
+    <EntityEditor @key="_editing" TDto="TDto" TService="TService" Model="_editing" ItemName="@ItemName" AddLabel="@AddLabel" TitleOf="TitleOf"
+                  Fields="Fields" ReadOnly="_readOnly" OnClosed="Close" OnSaved="SavedAsync" />
+}
+
+@code {
+    private ListView<TDto, TService> _list = null!;
+    private TDto? _editing;
+    private bool _readOnly;
+    private int? _handledId;
+    private bool _handledNew;
+
+    [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string ItemName { get; set; } = "";
+    [Parameter, EditorRequired] public string AddLabel { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<Column<TDto>> Columns { get; set; } = [];
+    [Parameter, EditorRequired] public Func<TDto, string> TitleOf { get; set; } = null!;
+    /// <summary>Boş kayıt. Parametre, listedeki toplam kayıt sayısından bir fazlasıdır (sıra alanı için).</summary>
+    [Parameter, EditorRequired] public Func<int, TDto> New { get; set; } = null!;
+    [Parameter, EditorRequired] public RenderFragment<TDto> Fields { get; set; } = null!;
+    [Parameter] public IReadOnlyList<ListFilter> Filters { get; set; } = [];
+    [Parameter] public string? DefaultSort { get; set; }
+    [Parameter] public bool DefaultDesc { get; set; }
+
+    /// <summary>Adresteki ?id=, arama sonucundan gelince kaydı açar.</summary>
+    [Parameter] public int? OpenId { get; set; }
+
+    /// <summary>Adresteki ?yeni=true, boş formu açar.</summary>
+    [Parameter] public bool OpenNew { get; set; }
+
+    protected override async Task OnInitializedAsync() =>
+        _readOnly = (await Authentication).User.IsInRole(nameof(UserRole.Viewer));
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (OpenId != _handledId)
+        {
+            _handledId = OpenId;
+            if (OpenId is { } id) await OpenAsync(id);
+        }
+        if (OpenNew != _handledNew)
+        {
+            _handledNew = OpenNew;
+            if (OpenNew && !(await Authentication).User.IsInRole(nameof(UserRole.Viewer))) await AddAsync();
+        }
+    }
+
+    private async Task AddAsync()
+    {
+        try
+        {
+            var all = await Operations.RunAsync<TService, PagedResult<TDto>>(s => s.ListAsync(new ListQuery(PageSize: 1)));
+            _editing = New(all.Total + 1);
+        }
+        catch (Exception ex)
+        {
+            Ui.Error(Operations.Describe(ex));
+        }
+    }
+
+    private async Task OpenAsync(int id)
+    {
+        try
+        {
+            _editing = await Operations.RunAsync<TService, TDto>(s => s.GetAsync(id));
+        }
+        catch (Exception ex)
+        {
+            Ui.Error(Operations.Describe(ex));
+        }
+    }
+
+    private void Close()
+    {
+        _editing = null;
+        if (OpenId is not null || OpenNew) Navigation.NavigateTo(new Uri(Navigation.Uri).AbsolutePath, replace: true);
+    }
+
+    private async Task SavedAsync()
+    {
+        Close();
+        await _list.ReloadAsync();
+    }
+}

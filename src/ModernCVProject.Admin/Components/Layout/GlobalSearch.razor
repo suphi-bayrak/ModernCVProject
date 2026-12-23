@@ -1,0 +1,79 @@
+@inject AdminOperations Operations
+@inject NavigationManager Navigation
+
+<div class="find" @onkeydown="OnKey">
+    <Icon Name="search" />
+    <input id="gs" type="search" value="@_text" placeholder="Panelde ara" aria-label="Panelde ara" autocomplete="off" @oninput="SearchAsync" />
+    @if (_hits is not null)
+    {
+        <div id="gr" class="drop">
+            @foreach (var hit in _hits)
+            {
+                var (icon, name, route) = Areas[hit.Area];
+                <button type="button" @onclick="() => Open(route, hit.Id)"><Icon Name="@icon" /><span><b>@hit.Title</b>@name</span></button>
+            }
+            @if (_hits.Count == 0)
+            {
+                <p class="sub pad">Sonuç bulunamadı.</p>
+            }
+        </div>
+        <div class="veil" @onclick="Clear"></div>
+    }
+</div>
+
+@code {
+    private const int Delay = 250;
+    private const int MinLength = 2;
+
+    private static readonly Dictionary<SearchArea, (string Icon, string Name, string Route)> Areas = new()
+    {
+        [SearchArea.Projects] = ("box", "Projeler", AdminRoutes.Projects),
+        [SearchArea.Experiences] = ("work", "Deneyim", AdminRoutes.Experiences),
+        [SearchArea.SkillGroups] = ("bolt", "Yetkinlikler", AdminRoutes.Skills),
+        [SearchArea.Educations] = ("cap", "Eğitim ve diller", AdminRoutes.Educations),
+        [SearchArea.Messages] = ("mail", "Mesajlar", AdminRoutes.Messages),
+        [SearchArea.Users] = ("users", "Kullanıcılar", AdminRoutes.Users),
+    };
+
+    private string _text = "";
+    private IReadOnlyList<SearchHit>? _hits;
+
+    private async Task SearchAsync(ChangeEventArgs e)
+    {
+        var text = _text = e.Value?.ToString() ?? "";
+        await Task.Delay(Delay);
+        if (text != _text) return;
+        if (text.Trim().Length < MinLength)
+        {
+            _hits = null;
+            return;
+        }
+        try
+        {
+            var hits = await Operations.RunAsync<IDashboardService, IReadOnlyList<SearchHit>>(s => s.SearchAsync(text));
+            if (text == _text) _hits = hits;
+        }
+        catch (Exception ex)
+        {
+            Operations.Describe(ex);
+            _hits = [];
+        }
+    }
+
+    private void Open(string route, int id)
+    {
+        Clear();
+        Navigation.NavigateTo($"{route}?id={id}");
+    }
+
+    private void OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Clear();
+    }
+
+    private void Clear()
+    {
+        _text = "";
+        _hits = null;
+    }
+}

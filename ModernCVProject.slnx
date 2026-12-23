@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ModernCVProject.Domain/ModernCVProject.Domain.csproj" />
+    <Project Path="src/ModernCVProject.Application/ModernCVProject.Application.csproj" />
+    <Project Path="src/ModernCVProject.Infrastructure/ModernCVProject.Infrastructure.csproj" />
+    <Project Path="src/ModernCVProject.Admin/ModernCVProject.Admin.csproj" />
+    <Project Path="src/ModernCVProject.Web/ModernCVProject.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ModernCVProject.Tests/ModernCVProject.Tests.csproj" />
+  </Folder>
+</Solution>

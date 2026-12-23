@@ -1,0 +1,63 @@
+<section class="card chart">
+    <div class="head">
+        <div><h2>Site ziyaretleri</h2><p class="sub">@Summary</p></div>
+        <div class="chips">
+            @foreach (var days in new[] { 7, 30 })
+            {
+                <button type="button" aria-pressed="@(days == _days ? "true" : "false")" @onclick="() => _days = days">@days gün</button>
+            }
+        </div>
+    </div>
+    <div class="plot">
+        <span class="g" style="bottom:100%">@Max</span><span class="g" style="bottom:50%">@(Max / 2)</span><span class="g" style="bottom:0">0</span>
+        <div class="bs">
+            @foreach (var v in Shown)
+            {
+                var text = $"{Labels.Day(v.Day)}: {v.Count} ziyaret";
+                <i tabindex="0" role="img" aria-label="@text" data-tip="@text"><u style="height:@((v.Count * 100.0 / Max).ToString("0.#", CultureInfo.InvariantCulture))%"></u></i>
+            }
+        </div>
+    </div>
+    <div class="ax"><span>@Labels.Day(Shown[0].Day)</span><span>@Labels.Day(Shown[(Shown.Count - 1) / 2].Day)</span><span>@Labels.Day(Shown[^1].Day)</span></div>
+    <details>
+        <summary>Tablo olarak göster</summary>
+        <div id="btab">
+            <table>
+                <thead><tr><th>Gün</th><th>Ziyaret</th></tr></thead>
+                <tbody>@foreach (var v in Shown) {<tr><td>@Labels.Day(v.Day)</td><td>@v.Count</td></tr>}</tbody>
+            </table>
+        </div>
+    </details>
+</section>
+
+@code {
+    private int _days = 30;
+
+    [Parameter, EditorRequired] public IReadOnlyList<DayCount> Visits { get; set; } = [];
+
+    private List<DayCount> Shown => [.. Visits.TakeLast(_days)];
+
+    /// <summary>Eksenin üst değeri: ortası da tam sayı olan yuvarlak bir sayı.</summary>
+    private int Max
+    {
+        get
+        {
+            var max = Shown.Max(v => v.Count);
+            var step = max <= 10 ? 2 : max <= 100 ? 20 : (int)Math.Pow(10, Math.Floor(Math.Log10(max)));
+            return Math.Max(step, (int)Math.Ceiling(max / (double)step) * step);
+        }
+    }
+
+    private string Summary
+    {
+        get
+        {
+            var week = Visits.TakeLast(7).Sum(v => v.Count);
+            var previous = Visits.SkipLast(7).TakeLast(7).Sum(v => v.Count);
+            var text = $"Son 7 günde {week} ziyaret";
+            if (previous == 0) return text + ".";
+            var change = (int)Math.Round((week - previous) * 100.0 / previous);
+            return change == 0 ? text + ", önceki haftayla aynı." : $"{text}, önceki haftaya göre %{Math.Abs(change)} {(change < 0 ? "az" : "fazla")}.";
+        }
+    }
+}

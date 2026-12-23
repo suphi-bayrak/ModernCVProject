@@ -1,0 +1,20 @@
+@inherits FieldBase<List<string>>
+
+<FieldFrame Id="@Id" Label="@Label" Required="Required" Wide="Wide" Hint="@Hint" Error="@Error">
+    @if (CommaSeparated)
+    {
+        <input id="@Id" aria-describedby="@(Id)-e" aria-invalid="@Invalid" disabled="@ReadOnly" value="@string.Join(", ", Value ?? [])" @onchange="ChangeAsync" />
+    }
+    else
+    {
+        <textarea id="@Id" aria-describedby="@(Id)-e" aria-invalid="@Invalid" disabled="@ReadOnly" rows="4" value="@string.Join('\n', Value ?? [])" @onchange="ChangeAsync"></textarea>
+    }
+</FieldFrame>
+
+@code {
+    /// <summary>true: tek satırda virgülle, false: her satıra bir öğe.</summary>
+    [Parameter] public bool CommaSeparated { get; set; }
+
+    private Task ChangeAsync(ChangeEventArgs e) => SetAsync([.. (e.Value?.ToString() ?? "")
+        .Split(CommaSeparated ? ',' : '\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)]);
+}

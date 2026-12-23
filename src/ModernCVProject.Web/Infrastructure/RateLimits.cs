@@ -1,0 +1,21 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+using ModernCVProject.Admin;
+
+namespace ModernCVProject.Web.Infrastructure;
+
+internal static class RateLimits
+{
+    public const string Contact = "contact";
+
+    public static IServiceCollection AddRateLimits(this IServiceCollection services) => services.AddRateLimiter(options =>
+    {
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        options.AddPolicy(Contact, context => PerAddress(context, permits: 5, TimeSpan.FromMinutes(10)));
+        options.AddPolicy(AdminPolicies.LoginRateLimit, context => PerAddress(context, permits: 20, TimeSpan.FromMinutes(1)));
+    });
+
+    private static RateLimitPartition<string> PerAddress(HttpContext context, int permits, TimeSpan window) =>
+        RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = window });
+}

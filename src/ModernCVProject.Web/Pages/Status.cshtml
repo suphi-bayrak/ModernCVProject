@@ -1,0 +1,33 @@
+@page "/durum/{code:int}"
+@attribute [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+@{
+    Response.Headers.CacheControl = "no-store";
+    var code = int.TryParse(RouteData.Values["code"]?.ToString(), out var value) ? value : 404;
+    Response.StatusCode = code is >= 400 and < 600 ? code : 404;
+    var (title, english) = Response.StatusCode switch
+    {
+        404 => ("Sayfa bulunamadı", "Page not found"),
+        429 => ("Çok fazla deneme yapıldı, bir dakika bekleyin", "Too many attempts, please wait a minute"),
+        _ => ("Bir sorun oluştu", "Something went wrong"),
+    };
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@title | Suphi Bayrak</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/css/base.css">
+    <link rel="stylesheet" href="~/css/site.css">
+</head>
+<body>
+<main class="lost">
+    @Html.Raw(Icons.LogoMark)
+    <h1>@title</h1>
+    <p lang="en">@english</p>
+    <a class="btn lime" href="/">Ana sayfaya dön</a>
+</main>
+</body>
+</html>

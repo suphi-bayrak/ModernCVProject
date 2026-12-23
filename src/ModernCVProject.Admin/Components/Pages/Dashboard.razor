@@ -1,0 +1,97 @@
+@page "/admin"
+@attribute [Authorize]
+@implements IDisposable
+@inject AdminOperations Operations
+@inject IMessageNotifier Notifier
+
+<PageTitle>Genel bakış | Yönetim paneli</PageTitle>
+<div class="head">
+    <h1 tabindex="-1">Genel bakış</h1>
+    @if (_data is not null && _canWrite)
+    {
+        <a class="btn main" href="@(AdminRoutes.Projects)?yeni=true"><Icon Name="plus" />Proje ekle</a>
+    }
+</div>
+@if (_error is not null)
+{
+    <StateBox IsError Title="Veriler yüklenemedi" Text="@_error"><button class="btn main" type="button" @onclick="LoadAsync">Yeniden dene</button></StateBox>
+}
+else if (_data is null)
+{
+    <div class="stats">@for (var i = 0; i < 4; i++) {<div class="card sk"></div>}</div>
+    <div class="card sk tall"></div>
+}
+else
+{
+    <div class="stats">
+        <a class="card stat" href="@AdminRoutes.Messages"><span>Yeni mesaj</span><b>@_data.NewMessages</b><small>toplam @_data.Messages mesaj</small></a>
+        <a class="card stat" href="@AdminRoutes.Projects"><span>Yayında proje</span><b>@_data.PublishedProjects</b><small>@_data.DraftProjects taslak</small></a>
+        <a class="card stat" href="@AdminRoutes.Experiences"><span>Yayında deneyim</span><b>@_data.PublishedExperiences</b><small>@_data.Experiences kayıt</small></a>
+        <a class="card stat" href="@AdminRoutes.Skills"><span>Yetkinlik</span><b>@_data.Skills</b><small>@_data.SkillGroups grup</small></a>
+    </div>
+    <div class="cols">
+        <VisitChart Visits="_data.Visits" />
+        <section class="card">
+            <div class="head"><h2>Son mesajlar</h2><a href="@AdminRoutes.Messages">Hepsi</a></div>
+            @if (_data.RecentMessages.Count == 0)
+            {
+                <p class="sub">Henüz mesaj yok.</p>
+            }
+            <ul class="rowsx">
+                @foreach (var m in _data.RecentMessages)
+                {
+                    <li><a href="@(AdminRoutes.Messages)?id=@m.Id"><b>@m.Name</b><Badge Value="m.Status" /><span>@m.Subject</span></a></li>
+                }
+            </ul>
+        </section>
+    </div>
+    <section class="card">
+        <h2>Son işlemler</h2>
+        @if (_data.Activity.Count == 0)
+        {
+            <p class="sub">Henüz işlem yok.</p>
+        }
+        <ul class="logs">
+            @foreach (var a in _data.Activity)
+            {
+                <li><span>@a.Text</span><time datetime="@a.At.ToString("O", CultureInfo.InvariantCulture)">@Labels.Time(a.At)</time></li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    private DashboardDto? _data;
+    private string? _error;
+    private bool _canWrite;
+
+    [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Notifier.Changed += Refresh;
+        _canWrite = !(await Authentication).User.IsInRole(nameof(UserRole.Viewer));
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try
+        {
+            _data = await Operations.RunAsync<IDashboardService, DashboardDto>(s => s.GetAsync());
+        }
+        catch (Exception ex)
+        {
+            _error = Operations.Describe(ex);
+        }
+    }
+
+    private void Refresh() => _ = InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Notifier.Changed -= Refresh;
+}

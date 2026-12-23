@@ -1,0 +1,20 @@
+@code {
+    private ValidationMessageStore _store = null!;
+
+    [CascadingParameter] private EditContext Form { get; set; } = null!;
+
+    protected override void OnInitialized()
+    {
+        _store = new ValidationMessageStore(Form);
+        Form.OnValidationRequested += (_, _) => _store.Clear();
+        Form.OnFieldChanged += (_, e) => _store.Clear(e.FieldIdentifier);
+    }
+
+    /// <summary>Servisin alan hatalarını ilgili alanların altında gösterir.</summary>
+    public void Show(ValidationFailedException exception)
+    {
+        _store.Clear();
+        foreach (var (field, messages) in exception.Errors) _store.Add(Form.Field(field), messages);
+        Form.NotifyValidationStateChanged();
+    }
+}

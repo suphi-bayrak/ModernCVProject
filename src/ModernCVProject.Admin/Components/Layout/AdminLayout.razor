@@ -1,0 +1,215 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject AdminOperations Operations
+@inject UiService Ui
+@inject IMessageNotifier Notifier
+@inject NavigationManager Navigation
+@inject BrowserUi Browser
+
+<div id="admin" class="@(_sideOpen ? "open" : null)">
+    <aside id="side">
+        <p class="brand">@((MarkupString)Icons.LogoMark)<span>@_sloganFirst <b>@_sloganLast</b></span></p>
+        <nav aria-label="Yönetim" @onclick="CloseSide">
+            <SideLink Href="@AdminRoutes.Home" Icon="home" Exact>Genel bakış</SideLink>
+            <SideLink Href="@AdminRoutes.Projects" Icon="box">Projeler</SideLink>
+            <SideLink Href="@AdminRoutes.Experiences" Icon="work">Deneyim</SideLink>
+            <SideLink Href="@AdminRoutes.Skills" Icon="bolt">Yetkinlikler</SideLink>
+            <SideLink Href="@AdminRoutes.Educations" Icon="cap">Eğitim ve diller</SideLink>
+            <SideLink Href="@AdminRoutes.Messages" Icon="mail" Count="_unread.Count">Mesajlar</SideLink>
+            <AuthorizeView Policy="@AdminPolicies.AdminOnly">
+                <SideLink Href="@AdminRoutes.Users" Icon="users">Kullanıcılar</SideLink>
+                <SideLink Href="@AdminRoutes.Settings" Icon="gear">Site ayarları</SideLink>
+            </AuthorizeView>
+        </nav>
+        <a href="/" target="_blank"><Icon Name="site" /><span>Siteyi görüntüle</span></a>
+    </aside>
+    <div class="shade" @onclick="CloseSide"></div>
+    <div class="main">
+        <header class="abar">
+            <button class="ib burger" type="button" aria-label="Menüyü aç" aria-expanded="@(_sideOpen ? "true" : "false")" aria-controls="side" @onclick="() => _sideOpen = true"><Icon Name="menu" /></button>
+            <GlobalSearch />
+            <div class="rel">
+                <button class="ib" type="button" id="bellb" aria-label="Bildirimler, @_unread.Count yeni" aria-expanded="@Expanded(Menu.Bell)" @onclick="() => Toggle(Menu.Bell)">
+                    <Icon Name="bell" />
+                    @if (_unread.Count > 0)
+                    {
+                        <b class="dot">@_unread.Count</b>
+                    }
+                </button>
+                @if (_menu == Menu.Bell)
+                {
+                    <div class="drop" id="bell">
+                        <p class="dh">Bildirimler
+                            @if (_unread.Count > 0 && _me?.Role != UserRole.Viewer)
+                            {
+                                <button type="button" class="link" @onclick="MarkAllReadAsync">Hepsini okundu yap</button>
+                            }
+                        </p>
+                        @foreach (var m in _unread)
+                        {
+                            <button type="button" @key="m.Id" @onclick="() => OpenMessage(m.Id)"><Icon Name="mail" /><span><b>@m.Name</b>@m.Subject</span></button>
+                        }
+                        @if (_unread.Count == 0)
+                        {
+                            <p class="sub pad">Yeni bildirim yok.</p>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="rel">
+                <button class="user" type="button" id="userb" aria-expanded="@Expanded(Menu.User)" @onclick="() => Toggle(Menu.User)">
+                    <i>@Initials</i><span>@_me?.Name<small>@(_me is null ? "" : Labels.Of(_me.Role))</small></span>
+                </button>
+                @if (_menu == Menu.User)
+                {
+                    <div class="drop" id="usermenu">
+                        <button type="button" @onclick="OpenProfile"><Icon Name="edit" />Profilimi düzenle</button>
+                        <button type="button" @onclick="LogoutAsync"><Icon Name="out" />Çıkış yap</button>
+                    </div>
+                }
+            </div>
+        </header>
+        @if (_menu != Menu.None)
+        {
+            <div class="veil" @onclick="() => _menu = Menu.None"></div>
+        }
+        <main id="view">
+            <ErrorBoundary @ref="_boundary">
+                <ChildContent>@Body</ChildContent>
+                <ErrorContent>
+                    <StateBox IsError Title="Bir sorun oluştu" Text="Sayfa gösterilemedi. Yeniden deneyin.">
+                        <button class="btn main" type="button" @onclick="() => _boundary.Recover()">Yeniden dene</button>
+                    </StateBox>
+                </ErrorContent>
+            </ErrorBoundary>
+        </main>
+    </div>
+</div>
+@if (_profileOpen && _me is not null)
+{
+    <ProfileDialog Name="@_me.Name" Email="@_me.Email" Role="_me.Role" OnClosed="() => _profileOpen = false" OnPasswordChanged="SubmitLogoutAsync" />
+}
+<form id="logout" method="post" action="@AdminRoutes.Logout" hidden></form>
+<UiHost />
+
+@code {
+    private enum Menu { None, Bell, User }
+
+    private ErrorBoundary _boundary = null!;
+    private IReadOnlyList<MessageDto> _unread = [];
+    private UserDto? _me;
+    private string _sloganFirst = "";
+    private string _sloganLast = "";
+    private Menu _menu;
+    private bool _sideOpen;
+    private bool _profileOpen;
+
+    private string Initials => string.Concat((_me?.Name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0]));
+
+    protected override async Task OnInitializedAsync()
+    {
+        Notifier.Changed += RefreshMessages;
+        Ui.ProfileChanged += RefreshProfile;
+        Navigation.LocationChanged += OnLocationChanged;
+        await LoadProfileAsync();
+        await LoadUnreadAsync();
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        try
+        {
+            _me = await Operations.RunAsync<IUserService, UserDto>(s => s.GetMeAsync());
+            var words = (await Operations.RunAsync<ISiteService, string>(s => s.GetSloganAsync())).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            _sloganFirst = string.Join(' ', words.SkipLast(1));
+            _sloganLast = words.LastOrDefault() ?? "";
+        }
+        catch (NotFoundException)
+        {
+            await SubmitLogoutAsync(); // hesap silinmiş
+        }
+        catch (Exception ex)
+        {
+            Ui.Error(Operations.Describe(ex));
+        }
+    }
+
+    private async Task LoadUnreadAsync()
+    {
+        try
+        {
+            _unread = await Operations.RunAsync<IMessageService, IReadOnlyList<MessageDto>>(s => s.UnreadAsync());
+        }
+        catch (Exception ex)
+        {
+            Operations.Describe(ex); // günlüğe yaz: rozet yüklenemedi diye sayfayı bölme
+        }
+    }
+
+    private string Expanded(Menu menu) => _menu == menu ? "true" : "false";
+
+    private void Toggle(Menu menu) => _menu = _menu == menu ? Menu.None : menu;
+
+    private void CloseSide() => _sideOpen = false;
+
+    private void OpenMessage(int id)
+    {
+        _menu = Menu.None;
+        Navigation.NavigateTo($"{AdminRoutes.Messages}?id={id}");
+    }
+
+    private void OpenProfile()
+    {
+        _menu = Menu.None;
+        _profileOpen = true;
+    }
+
+    private async Task MarkAllReadAsync()
+    {
+        _menu = Menu.None;
+        try
+        {
+            await Operations.RunAsync<IMessageService>(s => s.MarkAllReadAsync());
+            Ui.Success("Bütün mesajlar okundu olarak işaretlendi");
+        }
+        catch (Exception ex)
+        {
+            Ui.Error(Operations.Describe(ex));
+        }
+    }
+
+    private async Task LogoutAsync()
+    {
+        _menu = Menu.None;
+        if (await Ui.ConfirmAsync("Çıkış yapılsın mı?", "Yeniden girmek için e-posta ve şifreniz gerekir.", "Çıkış yap", danger: false))
+            await SubmitLogoutAsync();
+    }
+
+    private Task SubmitLogoutAsync() => Browser.SubmitAsync("logout");
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(() =>
+    {
+        _menu = Menu.None;
+        _boundary?.Recover();
+        StateHasChanged();
+    });
+
+    private void RefreshMessages() => _ = InvokeAsync(async () =>
+    {
+        await LoadUnreadAsync();
+        StateHasChanged();
+    });
+
+    private void RefreshProfile() => _ = InvokeAsync(async () =>
+    {
+        await LoadProfileAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        Notifier.Changed -= RefreshMessages;
+        Ui.ProfileChanged -= RefreshProfile;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

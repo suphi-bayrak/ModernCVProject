@@ -1,0 +1,72 @@
+@inject AdminOperations Operations
+@inject UiService Ui
+@inject BrowserUi Browser
+
+<Modal @ref="_modal" Class="small" Label="Profilim" HasChanges="() => _context.IsModified()" OnClose="OnClosed">
+    <EditForm class="form" EditContext="_context" OnValidSubmit="SaveAsync" OnInvalidSubmit="Browser.FocusInvalidAsync" novalidate>
+        <DataAnnotationsValidator />
+        <ServerErrors @ref="_errors" />
+        <header><h2>Profilim</h2><button class="ib" type="button" aria-label="Kapat" @onclick="CloseAsync"><Icon Name="x" /></button></header>
+        <div class="body grid">
+            <TextField Label="Ad soyad" Required Wide AutoComplete="name" @bind-Value="_model.Name" />
+            <p class="sub wide">@Email, @Labels.Of(Role)</p>
+            <TextField Label="Şu anki şifre" Wide Type="password" AutoComplete="current-password" Hint="Yalnızca şifrenizi değiştirecekseniz doldurun." @bind-Value="_model.CurrentPassword" />
+            <TextField Label="Yeni şifre" Wide Type="password" AutoComplete="new-password" Hint="En az 10 karakter. Değişince yeniden giriş yapmanız gerekir." @bind-Value="_model.NewPassword" />
+            <p class="formerr wide" role="alert">@_error</p>
+        </div>
+        <footer><button class="btn" type="button" @onclick="CloseAsync">Vazgeç</button><button class="btn main" type="submit" disabled="@_saving">Kaydet</button></footer>
+    </EditForm>
+</Modal>
+
+@code {
+    private readonly ProfileDto _model = new();
+    private EditContext _context = null!;
+    private Modal _modal = null!;
+    private ServerErrors _errors = null!;
+    private string? _error;
+    private bool _saving;
+
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter, EditorRequired] public string Email { get; set; } = "";
+    [Parameter, EditorRequired] public UserRole Role { get; set; }
+    [Parameter] public EventCallback OnClosed { get; set; }
+    [Parameter] public EventCallback OnPasswordChanged { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _model.Name = Name;
+        _context = new EditContext(_model);
+    }
+
+    private Task CloseAsync() => _modal.CloseAsync();
+
+    private async Task SaveAsync()
+    {
+        if (_saving) return;
+        _saving = true;
+        _error = null;
+        try
+        {
+            if (_model.NewPassword == "") _model.NewPassword = null;
+            var passwordChanged = await Operations.RunAsync<IUserService, bool>(s => s.UpdateProfileAsync(_model));
+            if (passwordChanged)
+            {
+                await OnPasswordChanged.InvokeAsync();
+                return;
+            }
+            Ui.NotifyProfileChanged();
+            Ui.Success("Profil güncellendi");
+            await OnClosed.InvokeAsync();
+        }
+        catch (ValidationFailedException ex)
+        {
+            _errors.Show(ex);
+            await Browser.FocusInvalidAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = Operations.Describe(ex);
+        }
+        _saving = false;
+    }
+}

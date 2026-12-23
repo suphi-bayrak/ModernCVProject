@@ -1,0 +1,37 @@
+@page "/admin/deneyim"
+@attribute [Authorize]
+
+<PageTitle>Deneyim | Yönetim paneli</PageTitle>
+<CrudPage TDto="ExperienceDto" TService="ICrudService<ExperienceDto>" Title="Deneyim" ItemName="Deneyim" AddLabel="Deneyim ekle"
+          Columns="Columns" Filters="Filters" DefaultSort="date" DefaultDesc TitleOf='x => $"{x.TitleTr}, {x.CompanyTr}"'
+          New="_ => new ExperienceDto()" OpenId="OpenId" OpenNew="OpenNew">
+    <Fields Context="x">
+        <TextField Label="Unvan (Türkçe)" Required @bind-Value="x.TitleTr" />
+        <TextField Label="Unvan (İngilizce)" @bind-Value="x.TitleEn" />
+        <TextField Label="Şirket (Türkçe)" Required @bind-Value="x.CompanyTr" />
+        <TextField Label="Şirket (İngilizce)" Hint="Aynıysa boş bırakın." @bind-Value="x.CompanyEn" />
+        <TextField Label="Yer (Türkçe)" @bind-Value="x.PlaceTr" />
+        <TextField Label="Yer (İngilizce)" @bind-Value="x.PlaceEn" />
+        <MonthField Label="Başlangıç" Required @bind-Value="x.StartDate" />
+        <MonthField Label="Bitiş" Hint="Sürüyorsa boş bırakın." @bind-Value="x.EndDate" />
+        <TextField Label="Açıklama (Türkçe)" Required Rows="3" @bind-Value="x.DescriptionTr" />
+        <TextField Label="Açıklama (İngilizce)" Rows="3" @bind-Value="x.DescriptionEn" />
+        <EnumField Label="Durum" @bind-Value="x.Status" />
+    </Fields>
+</CrudPage>
+
+@code {
+    [SupplyParameterFromQuery(Name = "id")] private int? OpenId { get; set; }
+    [SupplyParameterFromQuery(Name = "yeni")] private bool OpenNew { get; set; }
+
+    private static readonly ListFilter[] Filters = [ListFilter.For<PublishStatus>(FilterTarget.Status, "Durum")];
+
+    private static readonly Column<ExperienceDto>[] Columns =
+    [
+        new("title", "Unvan", x => @<b>@x.TitleTr</b>),
+        new("company", "Şirket", x => @<text>@x.CompanyTr</text>),
+        new("place", "Yer", x => @<text>@x.PlaceTr</text>),
+        new("date", "Tarih", x => @<text>@Labels.Period(x.StartDate, x.EndDate)</text>),
+        new("status", "Durum", x => @<Badge Value="x.Status" />),
+    ];
+}

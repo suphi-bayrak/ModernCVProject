@@ -1,0 +1,21 @@
+@inherits FieldBase<string>
+
+<FieldFrame Id="@Id" Label="@Label" Required="Required" Wide="Wide" Hint="@Hint" Error="@Error">
+    @if (Rows > 0)
+    {
+        <textarea id="@Id" aria-describedby="@(Id)-e" aria-invalid="@Invalid" disabled="@ReadOnly" rows="@Rows" value="@Value" @onchange="ChangeAsync"></textarea>
+    }
+    else
+    {
+        <input id="@Id" aria-describedby="@(Id)-e" aria-invalid="@Invalid" disabled="@ReadOnly" type="@Type" value="@Value" autocomplete="@AutoComplete" @onchange="ChangeAsync" />
+    }
+</FieldFrame>
+
+@code {
+    [Parameter] public string Type { get; set; } = "text";
+    [Parameter] public string AutoComplete { get; set; } = "off";
+    /// <summary>Sıfırdan büyükse çok satırlı alan.</summary>
+    [Parameter] public int Rows { get; set; }
+
+    private Task ChangeAsync(ChangeEventArgs e) => SetAsync(e.Value?.ToString());
+}

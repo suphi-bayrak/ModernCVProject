@@ -1,0 +1,13 @@
+<div class="state @(IsError ? "error" : "empty")">
+    <Icon Name="@(IsError ? "warn" : "search")" />
+    <h3>@Title</h3>
+    <p>@Text</p>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public bool IsError { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,32 @@
+@page "/admin/kullanicilar"
+@attribute [Authorize(Policy = AdminPolicies.AdminOnly)]
+
+<PageTitle>Kullanıcılar | Yönetim paneli</PageTitle>
+<CrudPage TDto="UserDto" TService="IUserService" Title="Kullanıcılar" ItemName="Kullanıcı" AddLabel="Kullanıcı ekle"
+          Columns="Columns" Filters="Filters" DefaultSort="name" TitleOf="x => x.Name"
+          New="_ => new UserDto()" OpenId="OpenId" OpenNew="OpenNew">
+    <Fields Context="x">
+        <TextField Label="Ad soyad" Required @bind-Value="x.Name" />
+        <TextField Label="E-posta" Type="email" Required @bind-Value="x.Email" />
+        <EnumField Label="Rol" Hint="Yönetici her şeyi, Editör içeriği yönetir. İzleyici yalnızca görür." @bind-Value="x.Role" />
+        <TextField Label="@(x.Id == 0 ? "Şifre" : "Yeni şifre")" Type="password" AutoComplete="new-password" Required="x.Id == 0"
+                   Hint="@(x.Id == 0 ? "En az 10 karakter." : "Boş bırakırsanız şifre değişmez.")" @bind-Value="x.Password" />
+        <CheckField Label="Hesap etkin" @bind-Value="x.IsActive" />
+    </Fields>
+</CrudPage>
+
+@code {
+    [SupplyParameterFromQuery(Name = "id")] private int? OpenId { get; set; }
+    [SupplyParameterFromQuery(Name = "yeni")] private bool OpenNew { get; set; }
+
+    private static readonly ListFilter[] Filters = [ListFilter.For<UserRole>(FilterTarget.Group, "Rol")];
+
+    private static readonly Column<UserDto>[] Columns =
+    [
+        new("name", "Ad", x => @<b>@x.Name</b>),
+        new("email", "E-posta", x => @<text>@x.Email</text>),
+        new("group", "Rol", x => @<text>@Labels.Of(x.Role)</text>),
+        new("date", "Son giriş", x => @<text>@Labels.Time(x.LastLoginAt)</text>),
+        new("status", "Durum", x => @<span class="badge @(x.IsActive ? "yayinda" : "taslak")">@(x.IsActive ? "Etkin" : "Kapalı")</span>),
+    ];
+}

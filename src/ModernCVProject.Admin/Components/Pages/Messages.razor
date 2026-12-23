@@ -1,0 +1,69 @@
+@page "/admin/mesajlar"
+@attribute [Authorize]
+@implements IDisposable
+@inject AdminOperations Operations
+@inject UiService Ui
+@inject IMessageNotifier Notifier
+@inject NavigationManager Navigation
+
+<PageTitle>Mesajlar | Yönetim paneli</PageTitle>
+<ListView @ref="_list" TDto="MessageDto" TService="IMessageService" Title="Mesajlar" ItemName="Mesaj" OpenLabel="Mesajı aç" Columns="Columns" Filters="Filters"
+          DefaultSort="date" DefaultDesc TitleOf='x => $"{x.Name}, {x.Subject}"' RowClass='x => x.Status == MessageStatus.New ? "new" : null'
+          EmptyText="İletişim formundan gelen mesajlar burada görünür." OnOpen="x => OpenAsync(x.Id)" />
+
+@if (_open is not null)
+{
+    <MessageDialog @key="_open.Id" Message="_open" OnClosed="Close" />
+}
+
+@code {
+    private ListView<MessageDto, IMessageService> _list = null!;
+    private MessageDto? _open;
+    private int? _handledId;
+
+    [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = null!;
+    [SupplyParameterFromQuery(Name = "id")] private int? OpenId { get; set; }
+
+    private static readonly ListFilter[] Filters = [ListFilter.For<MessageStatus>(FilterTarget.Status, "Durum")];
+
+    private static readonly Column<MessageDto>[] Columns =
+    [
+        new("name", "Gönderen", x => @<b>@x.Name</b>),
+        new("subject", "Konu", x => @<text>@x.Subject</text>),
+        new("date", "Tarih", x => @<text>@Labels.Time(x.CreatedAt)</text>),
+        new("status", "Durum", x => @<Badge Value="x.Status" />),
+    ];
+
+    protected override void OnInitialized() => Notifier.Changed += Refresh;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (OpenId == _handledId) return;
+        _handledId = OpenId;
+        if (OpenId is { } id) await OpenAsync(id);
+    }
+
+    private async Task OpenAsync(int id)
+    {
+        try
+        {
+            _open = await Operations.RunAsync<IMessageService, MessageDto>(s => s.GetAsync(id));
+            var canWrite = !(await Authentication).User.IsInRole(nameof(UserRole.Viewer));
+            if (canWrite && _open.Status == MessageStatus.New) await Operations.RunAsync<IMessageService>(s => s.SetReadAsync(id, true));
+        }
+        catch (Exception ex)
+        {
+            Ui.Error(Operations.Describe(ex));
+        }
+    }
+
+    private void Close()
+    {
+        _open = null;
+        if (OpenId is not null) Navigation.NavigateTo(AdminRoutes.Messages, replace: true);
+    }
+
+    private void Refresh() => _ = InvokeAsync(() => _list?.ReloadAsync() ?? Task.CompletedTask);
+
+    public void Dispose() => Notifier.Changed -= Refresh;
+}

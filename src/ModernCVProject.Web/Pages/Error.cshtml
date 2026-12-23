@@ -1,0 +1,25 @@
+@page "/hata"
+@attribute [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+@{
+    // Yakalanmamış hata: ayrıntı yalnızca günlükte. Bu sayfa veritabanına ihtiyaç duymaz.
+    Response.StatusCode = StatusCodes.Status500InternalServerError;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bir sorun oluştu | Suphi Bayrak</title>
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="~/css/base.css">
+    <link rel="stylesheet" href="~/css/site.css">
+</head>
+<body>
+<main class="lost">
+    @Html.Raw(Icons.LogoMark)
+    <h1>Bir sorun oluştu</h1>
+    <p>Biraz sonra yeniden deneyin. <span lang="en">Please try again in a moment.</span></p>
+    <a class="btn lime" href="/">Ana sayfaya dön</a>
+</main>
+</body>
+</html>

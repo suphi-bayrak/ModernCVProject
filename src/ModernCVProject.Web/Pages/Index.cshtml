@@ -1,0 +1,194 @@
+@page "/{lang:regex(^en$)?}"
+@model IndexModel
+@{
+    var t = Model.T;
+    var s = Model.Settings;
+    var slogan = Model.Slogan;
+    var url = Model.BaseUrl + t.Path;
+    var description = Model.Pick(s.LeadTr, s.LeadEn);
+    var cvFile = $"Suphi_Bayrak_CV_{t.Language.ToUpperInvariant()}.pdf";
+    var sections = new (string Id, string Name)[] { ("projeler", t.Projects), ("deneyim", t.Experience), ("yetkinlikler", t.Skills), ("iletisim", t.Contact) };
+    IEnumerable<EducationDto> Educations(EducationType type) => Model.Data.Educations.Where(e => e.Type == type);
+    string Details(EducationDto e) => string.Join(", ", new[] { Model.Pick(e.OrganizationTr, e.OrganizationEn), e.Year?.ToString() }.Where(x => !string.IsNullOrEmpty(x)));
+}
+<!DOCTYPE html>
+<html lang="@t.Language">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@t.Title</title>
+    <meta name="description" content="@description">
+    <meta name="theme-color" content="#0f4d32">
+    <link rel="canonical" href="@url">
+    <link rel="alternate" hreflang="tr" href="@Model.BaseUrl/">
+    <link rel="alternate" hreflang="en" href="@Model.BaseUrl/en/">
+    <link rel="alternate" hreflang="x-default" href="@Model.BaseUrl/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="@t.Title">
+    <meta property="og:description" content="@description">
+    <meta property="og:url" content="@url">
+    <meta property="og:image" content="@Model.BaseUrl/assets/share-@(t.Language).jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/css/base.css">
+    <link rel="stylesheet" href="~/css/site.css">
+    <script type="application/ld+json">@Html.Raw(Model.PersonJson)</script>
+</head>
+<body class="intro" id="top" data-text="@Model.ScriptTexts">
+<a class="skip" href="#projeler">@t.Skip</a>
+
+<header class="top">
+    <nav aria-label="@t.Menu">
+        <a class="me" href="#top" aria-label="@slogan.First @slogan.Last, @t.Top"><partial name="_Logo" model="slogan" /></a>
+        <button class="ib burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="@t.Menu">@Html.Raw(Icons.Svg("menu"))</button>
+        <div id="menu">
+            @foreach (var (id, name) in sections)
+            {
+                <a href="#@id">@name</a>
+            }
+            <a class="langb" href="@t.OtherPath" lang="@t.OtherLanguage" hreflang="@t.OtherLanguage">@t.OtherName</a>
+        </div>
+    </nav>
+    <div class="hero in">
+        <div>
+            <div class="who"><img src="~/assets/suphi-bayrak.jpg" width="72" height="72" alt="Suphi Bayrak"><p><b>@t.Greeting</b>@Model.Pick(s.RoleTr, s.RoleEn)</p></div>
+            <h1>@Model.Pick(s.HeadlineTr, s.HeadlineEn)</h1>
+            <p class="lead">@Model.Pick(s.LeadTr, s.LeadEn)</p>
+            @if (s.ShowOpenToWork)
+            {
+                <p class="open">@Html.Raw(Icons.Svg("ok"))@t.OpenToWork</p>
+            }
+            <div class="row"><a class="btn lime" href="#iletisim">@t.Write</a><button class="btn ghost" type="button" data-open="cv">@t.ViewCv</button></div>
+        </div>
+        @if (s.ShowScene)
+        {
+            <div class="view">
+                <partial name="_Scene" model="t" />
+                <div class="motto"><p>@Model.Pick(s.MottoTr, s.MottoEn)</p><button class="ib" type="button" data-still aria-label="@t.Script["stop"]" title="@t.Script["stop"]"><span class="i-stop">@Html.Raw(Icons.Svg("pause"))</span><span class="i-play" hidden>@Html.Raw(Icons.Svg("play"))</span></button></div>
+            </div>
+        }
+    </div>
+</header>
+
+<main>
+<section class="band" id="projeler"><div class="in">
+    <div class="head">
+        <h2>@t.Projects</h2>
+        <div class="chips" role="group" aria-label="@t.Projects">
+            <button type="button" data-cat="" aria-pressed="true">@t.All</button>
+            @foreach (var category in Model.Categories)
+            {
+                <button type="button" data-cat="@category" aria-pressed="false">@t.Categories[category]</button>
+            }
+        </div>
+    </div>
+    <div id="projlist">
+        @foreach (var project in Model.Data.Projects)
+        {
+            <partial name="_Project" model="(project, Model)" />
+        }
+        @if (Model.Data.Projects.Count == 0)
+        {
+            <div class="state"><p>@t.NoProjects</p></div>
+        }
+    </div>
+</div></section>
+
+<section class="band mint" id="deneyim"><div class="in">
+    <h2>@t.Experience</h2>
+    <ol class="time">
+        @foreach (var x in Model.Data.Experiences)
+        {
+            var place = Model.Pick(x.PlaceTr, x.PlaceEn);
+            <li>
+                <div><h3>@Model.Pick(x.TitleTr, x.TitleEn)</h3><p class="sub">@Model.Pick(x.CompanyTr, x.CompanyEn)@(place == "" ? "" : ", " + place)</p></div>
+                <div><p class="d">@Model.Period(x.StartDate, x.EndDate)</p><div class="bar"><i style="@Model.BarStyle(x)"></i></div><p>@Model.Pick(x.DescriptionTr, x.DescriptionEn)</p></div>
+            </li>
+        }
+    </ol>
+</div></section>
+
+<section class="band" id="yetkinlikler"><div class="in">
+    <h2>@t.Skills</h2>
+    <div class="skills">
+        @foreach (var group in Model.Data.SkillGroups)
+        {
+            <div class="@(group.Level == SkillLevel.Familiar ? "bilgi" : "is")"><h3>@Model.Pick(group.NameTr, group.NameEn)</h3><partial name="_Tags" model="group.Skills" /></div>
+        }
+    </div>
+    <div class="edu">
+        <section><h3>@t.Education</h3><ul>
+            @foreach (var e in Educations(EducationType.Degree))
+            {
+                <li><b>@Model.Pick(e.NameTr, e.NameEn)</b><br>@Details(e)</li>
+            }
+        </ul></section>
+        <section><h3>@t.Certificates</h3><ul>
+            @foreach (var e in Educations(EducationType.Certificate))
+            {
+                var details = Details(e);
+                <li>@if (string.IsNullOrEmpty(e.Url)) {@Model.Pick(e.NameTr, e.NameEn)} else {<a href="@e.Url" target="_blank" rel="noopener">@Model.Pick(e.NameTr, e.NameEn)</a>}@(details == "" ? "" : ", " + details)</li>
+            }
+        </ul></section>
+        <section><h3>@t.Languages</h3><ul>
+            @foreach (var e in Educations(EducationType.Language))
+            {
+                <li>@Model.Pick(e.NameTr, e.NameEn)</li>
+            }
+        </ul></section>
+    </div>
+</div></section>
+
+<section class="band dark" id="iletisim"><div class="in two">
+    <div>
+        <h2>@t.ContactTitle</h2>
+        <p>@t.ContactText</p>
+        <p class="mailto">@s.Email</p>
+        @if (!string.IsNullOrEmpty(s.Phone))
+        {
+            <p class="mailto">@s.Phone</p>
+        }
+        <div class="row">
+            <button class="btn ghost" type="button" data-copy="@s.Email">@Html.Raw(Icons.Svg("copy"))@t.CopyEmail</button>
+            @if (!string.IsNullOrEmpty(s.LinkedInUrl)) {<a class="btn ghost" href="@s.LinkedInUrl" target="_blank" rel="noopener">LinkedIn</a>}
+            @if (!string.IsNullOrEmpty(s.GitHubUrl)) {<a class="btn ghost" href="@s.GitHubUrl" target="_blank" rel="noopener">GitHub</a>}
+        </div>
+    </div>
+    @if (s.ShowContactForm)
+    {
+        <form class="card form" id="contact" novalidate>
+            <div class="f"><label for="c-name">@t.Name</label><input id="c-name" name="name" maxlength="100" autocomplete="name" aria-describedby="c-name-e"><p class="err" id="c-name-e"></p></div>
+            <div class="f"><label for="c-email">@t.Email</label><input id="c-email" name="email" type="email" maxlength="254" autocomplete="email" aria-describedby="c-email-e"><p class="err" id="c-email-e"></p></div>
+            <div class="f wide"><label for="c-subject">@t.Subject</label><input id="c-subject" name="subject" maxlength="150" aria-describedby="c-subject-e"><p class="err" id="c-subject-e"></p></div>
+            <div class="f wide"><label for="c-body">@t.Message</label><textarea id="c-body" name="body" rows="5" maxlength="4000" aria-describedby="c-body-e"></textarea><p class="err" id="c-body-e"></p></div>
+            <div class="trap" aria-hidden="true"><label for="c-website">Website</label><input id="c-website" name="website" tabindex="-1" autocomplete="off"></div>
+            <p class="formerr wide" role="alert"></p>
+            <button class="btn main" type="submit">@t.Send</button>
+        </form>
+        <div class="card state done" id="sent" role="status" hidden>@Html.Raw(Icons.Svg("ok"))<h3>@t.Script["sentTitle"]</h3><p>@t.Script["sentText"]</p><button class="btn" type="button" data-again>@t.Script["again"]</button></div>
+    }
+</div></section>
+</main>
+
+<footer class="foot"><div class="in"><span class="flogo"><partial name="_Logo" model="slogan" /></span><span class="fname">Suphi Bayrak, Bursa, Türkiye</span><a href="@AdminRoutes.Home" rel="nofollow">@t.Panel</a><a href="#top">@t.Top</a></div></footer>
+
+@foreach (var project in Model.Data.Projects)
+{
+    <partial name="_ProjectDialog" model="(project, Model)" />
+}
+<dialog class="modal pdf" id="cv" aria-labelledby="cv-h">
+    <header>
+        <h2 id="cv-h">CV</h2>
+        <div class="row"><a class="btn main" href="/cv/@cvFile" download="@cvFile">@Html.Raw(Icons.Svg("down"))@t.DownloadCv</a><button class="ib" type="button" data-close aria-label="@t.Close">@Html.Raw(Icons.Svg("x"))</button></div>
+    </header>
+    <div class="body" tabindex="0" aria-label="@t.CvPages">
+        @for (var n = 1; n <= 3; n++)
+        {
+            <img src="/cv/cv-@(t.Language)-@(n).png" width="1406" height="1988" loading="lazy" alt="@t.CvPages, @n/3">
+        }
+    </div>
+</dialog>
+<div id="toasts" popover="manual" role="status" aria-live="polite"></div>
+<script src="~/js/site.js"></script>
+</body>
+</html>

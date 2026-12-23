@@ -1,0 +1,19 @@
+<div class="f @(Wide ? "wide" : null)">
+    <label for="@Id">@Label@(Required ? " *" : "")</label>
+    @ChildContent
+    @if (!string.IsNullOrEmpty(Hint))
+    {
+        <p class="hint">@Hint</p>
+    }
+    <p class="err" id="@(Id)-e">@Error</p>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool Wide { get; set; }
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

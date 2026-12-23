@@ -1,0 +1,46 @@
+@implements IAsyncDisposable
+@inject BrowserUi Browser
+@inject UiService Ui
+
+<dialog @ref="_dialog" class="modal @Class" aria-label="@Label" @oncancel="CloseAsync" @oncancel:preventDefault @onclose="CloseAsync">
+    @ChildContent
+</dialog>
+
+@code {
+    private ElementReference _dialog;
+    private bool _asking;
+
+    [Parameter] public string? Class { get; set; }
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    /// <summary>true dönerse kapanmadan önce kaydedilmemiş değişiklikler sorulur.</summary>
+    [Parameter] public Func<bool>? HasChanges { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await Browser.OpenModalAsync(_dialog);
+    }
+
+    public async Task CloseAsync()
+    {
+        if (_asking) return;
+        if (HasChanges?.Invoke() == true)
+        {
+            _asking = true;
+            var close = await Ui.ConfirmAsync("Değişiklikler kaydedilmedi",
+                "Pencereyi kapatırsanız yaptığınız değişiklikler kaybolur.", "Kaydetmeden kapat");
+            _asking = false;
+            if (!close)
+            {
+                await Browser.OpenModalAsync(_dialog); // tarayıcı pencereyi kendisi kapattıysa yeniden aç
+                return;
+            }
+        }
+        await OnClose.InvokeAsync();
+    }
+
+    public async ValueTask DisposeAsync() => await Browser.RestoreFocusAsync();
+}

@@ -1,0 +1,30 @@
+@page "/admin/yetkinlikler"
+@attribute [Authorize]
+
+<PageTitle>Yetkinlikler | Yönetim paneli</PageTitle>
+<CrudPage TDto="SkillGroupDto" TService="ICrudService<SkillGroupDto>" Title="Yetkinlikler" ItemName="Yetkinlik grubu" AddLabel="Grup ekle"
+          Columns="Columns" Filters="Filters" DefaultSort="order" TitleOf="x => x.NameTr"
+          New="order => new SkillGroupDto { SortOrder = order }" OpenId="OpenId" OpenNew="OpenNew">
+    <Fields Context="x">
+        <TextField Label="Grup adı (Türkçe)" Required @bind-Value="x.NameTr" />
+        <TextField Label="Grup adı (İngilizce)" @bind-Value="x.NameEn" />
+        <ListField Label="Yetkinlikler" Required Wide CommaSeparated Hint="Virgülle ayırın." @bind-Value="x.Skills" />
+        <EnumField Label="Düzey" @bind-Value="x.Level" />
+        <NumberField Label="Sıra" Required @bind-Value="x.SortOrder" />
+    </Fields>
+</CrudPage>
+
+@code {
+    [SupplyParameterFromQuery(Name = "id")] private int? OpenId { get; set; }
+    [SupplyParameterFromQuery(Name = "yeni")] private bool OpenNew { get; set; }
+
+    private static readonly ListFilter[] Filters = [ListFilter.For<SkillLevel>(FilterTarget.Group, "Düzey")];
+
+    private static readonly Column<SkillGroupDto>[] Columns =
+    [
+        new("order", "Sıra", x => @<text>@x.SortOrder</text>),
+        new("name", "Grup", x => @<b>@x.NameTr</b>),
+        new("skills", "Yetkinlikler", x => @<text>@string.Join(", ", x.Skills)</text>),
+        new("group", "Düzey", x => @<Badge Value="x.Level" />),
+    ];
+}

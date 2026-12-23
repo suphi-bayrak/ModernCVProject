@@ -1,0 +1,10 @@
+@inherits FieldBase<DateOnly?>
+
+<FieldFrame Id="@Id" Label="@Label" Required="Required" Wide="Wide" Hint="@Hint" Error="@Error">
+    <input id="@Id" aria-describedby="@(Id)-e" aria-invalid="@Invalid" disabled="@ReadOnly" type="month" placeholder="2026-12" value="@Value?.ToString("yyyy-MM", CultureInfo.InvariantCulture)" @onchange="ChangeAsync" />
+</FieldFrame>
+
+@code {
+    private Task ChangeAsync(ChangeEventArgs e) =>
+        SetAsync(DateOnly.TryParseExact(e.Value?.ToString(), "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month) ? month : null);
+}

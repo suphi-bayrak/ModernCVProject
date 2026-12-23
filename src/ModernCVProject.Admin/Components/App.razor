@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="/" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="@Assets["favicon.svg"]" type="image/svg+xml" />
+    <link rel="stylesheet" href="@Assets["css/base.css"]" />
+    <link rel="stylesheet" href="@Assets["css/admin.css"]" />
+    <HeadOutlet @rendermode="Mode" />
+</head>
+<body data-view="admin">
+    <Routes @rendermode="Mode" />
+    <dialog id="components-reconnect-modal" class="modal small" data-nosnippet>
+        <div class="ask">
+            <h2>Bağlantı koptu</h2>
+            <p class="r-first">Sunucuya yeniden bağlanılıyor.</p>
+            <p class="r-repeat">Bağlanılamadı. <span id="components-seconds-to-next-attempt"></span> saniye sonra yeniden denenecek.</p>
+            <p class="r-failed">Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edin.</p>
+            <div class="row end"><button class="btn main r-failed" type="button" id="reconnect-retry">Yeniden dene</button></div>
+        </div>
+    </dialog>
+    <script src="@Assets["js/admin.js"]"></script>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>
+
+@code {
+    [CascadingParameter] private HttpContext Context { get; set; } = null!;
+
+    /// <summary>Giriş ve kurulum sayfaları çerez yazdığı için normal HTTP isteğiyle çalışır, diğerleri etkileşimlidir.</summary>
+    private IComponentRenderMode? Mode =>
+        Context.AcceptsInteractiveRouting() ? new InteractiveServerRenderMode(prerender: false) : null;
+}

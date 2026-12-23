@@ -1,0 +1,1304 @@
+{
+  "settings": {
+    "id": 1,
+    "role": {
+      "tr": "Senior Software Engineer, Bursa",
+      "en": "Senior Software Engineer, Bursa, Türkiye"
+    },
+    "headline": {
+      "tr": "C# ve .NET ile kurumsal backend sistemleri geliştiriyorum",
+      "en": "I build enterprise backend systems with C# and .NET"
+    },
+    "lead": {
+      "tr": "12 yılı aşkın süredir ihale, ödeme, ERP entegrasyonu ve pazaryeri sistemleri üzerinde çalışıyorum.",
+      "en": "For more than 12 years I have worked on auctions, payments, ERP integrations and marketplaces."
+    },
+    "slogan": {
+      "tr": "Fikirden Zirveye",
+      "en": "Idea to Summit"
+    },
+    "motto": {
+      "tr": "Her büyük sistem tek bir adımla başlar.",
+      "en": "Every great system starts with a single step."
+    },
+    "email": "suphibayrak@gmail.com",
+    "phone": null,
+    "linkedInUrl": "https://www.linkedin.com/in/suphibayrak/",
+    "gitHubUrl": "https://github.com/suphi-bayrak",
+    "showPhone": false,
+    "showOpenToWork": true,
+    "showScene": true,
+    "showContactForm": true
+  },
+  "projects": [
+    {
+      "name": {
+        "tr": "Otokoç İhale Sistemi",
+        "en": "Otokoç Tender System"
+      },
+      "role": {
+        "tr": "Nuevo Softwarehouse, Senior Backend Developer",
+        "en": "Nuevo Softwarehouse, Senior Backend Developer"
+      },
+      "summary": {
+        "tr": "Bireysel, kurumsal ve komisyonlu araç satışları için canlı online açık artırma platformu. İki ayrı dönemde üzerinde çalıştım.",
+        "en": "A live online auction platform for individual, corporate and commission-based vehicle sales. I worked on it in two separate periods."
+      },
+      "category": "Enterprise",
+      "status": "Published",
+      "isFeatured": true,
+      "startDate": "2022-02-01",
+      "endDate": "2027-01-01",
+      "url": "https://www.otokocihale.com",
+      "sortOrder": 1,
+      "technologies": [
+        {
+          "name": ".NET 10",
+          "sortOrder": 0
+        },
+        {
+          "name": "ASP.NET Core",
+          "sortOrder": 1
+        },
+        {
+          "name": "SignalR",
+          "sortOrder": 2
+        },
+        {
+          "name": "Redis",
+          "sortOrder": 3
+        },
+        {
+          "name": "SQL Server",
+          "sortOrder": 4
+        },
+        {
+          "name": "Hangfire",
+          "sortOrder": 5
+        },
+        {
+          "name": "React",
+          "sortOrder": 6
+        }
+      ],
+      "highlights": [
+        {
+          "text": {
+            "tr": "Tekliften satışın tamamlanmasına kadar açık artırma iş mantığı",
+            "en": "Auction business logic from bidding to sale completion"
+          },
+          "sortOrder": 0
+        },
+        {
+          "text": {
+            "tr": "SignalR ve Redis Pub/Sub ile gerçek zamanlı ihale güncellemeleri",
+            "en": "Real-time auction updates with SignalR and Redis Pub/Sub"
+          },
+          "sortOrder": 1
+        },
+        {
+          "text": {
+            "tr": "Paratika, PrimePay ve Asseco ödeme entegrasyonları",
+            "en": "Payment integrations with Paratika, PrimePay and Asseco"
+          },
+          "sortOrder": 2
+        },
+        {
+          "text": {
+            "tr": "ERP senkronizasyonu, raporlama ve ödeme doğrulama için Hangfire işleri",
+            "en": "Hangfire jobs for ERP synchronization, reporting and payment verification"
+          },
+          "sortOrder": 3
+        },
+        {
+          "text": {
+            "tr": "Rate limiting, audit logging ve SIEM entegrasyonu",
+            "en": "Rate limiting, audit logging and SIEM integration"
+          },
+          "sortOrder": 4
+        },
+        {
+          "text": {
+            "tr": "Redis, SignalR, ERP ve SQL Server kaynaklı performans sorunlarının çözümü",
+            "en": "Resolving performance issues across Redis, SignalR, ERP and SQL Server"
+          },
+          "sortOrder": 5
+        }
+      ],
+      "metrics": [
+        {
+          "value": {
+            "tr": "300",
+            "en": "300"
+          },
+          "label": {
+            "tr": "ihale, ayda yaklaşık",
+            "en": "auctions a month, approx."
+          },
+          "sortOrder": 0
+        },
+        {
+          "value": {
+            "tr": "10.000+",
+            "en": "10,000+"
+          },
+          "label": {
+            "tr": "araç, ayda",
+            "en": "vehicles a month"
+          },
+          "sortOrder": 1
+        },
+        {
+          "value": {
+            "tr": "20.000+",
+            "en": "20,000+"
+          },
+          "label": {
+            "tr": "kayıtlı kullanıcı",
+            "en": "registered users"
+          },
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "name": {
+        "tr": "Radarımda",
+        "en": "Radarımda"
+      },
+      "role": {
+        "tr": "CTO & Senior Backend Developer",
+        "en": "CTO & Senior Backend Developer"
+      },
+      "summary": {
+        "tr": "Yeni ve ikinci el ürünler için sıfırdan geliştirilen, dinamik teklif sistemine sahip mobil pazaryeri.",
+        "en": "A mobile marketplace for new and second-hand products with a dynamic bidding system, built from the ground up."
+      },
+      "category": "ECommerce",
+      "status": "Published",
+      "isFeatured": true,
+      "startDate": "2025-03-01",
+      "endDate": "2025-07-01",
+      "url": "https://radarimda.com.tr",
+      "sortOrder": 2,
+      "technologies": [
+        {
+          "name": ".NET 9",
+          "sortOrder": 0
+        },
+        {
+          "name": "ABP Framework",
+          "sortOrder": 1
+        },
+        {
+          "name": "PostgreSQL",
+          "sortOrder": 2
+        },
+        {
+          "name": "Elasticsearch",
+          "sortOrder": 3
+        },
+        {
+          "name": "Redis",
+          "sortOrder": 4
+        },
+        {
+          "name": "AWS EKS",
+          "sortOrder": 5
+        },
+        {
+          "name": "Blazor",
+          "sortOrder": 6
+        }
+      ],
+      "highlights": [
+        {
+          "text": {
+            "tr": "Teknoloji yığını seçimi ve mimari kararlar",
+            "en": "Technology stack choice and architecture decisions"
+          },
+          "sortOrder": 0
+        },
+        {
+          "text": {
+            "tr": "ASP.NET Core ve ABP Framework ile modüler backend",
+            "en": "Modular backend with ASP.NET Core and ABP Framework"
+          },
+          "sortOrder": 1
+        },
+        {
+          "text": {
+            "tr": "OpenIddict tabanlı kimlik doğrulama",
+            "en": "Authentication based on OpenIddict"
+          },
+          "sortOrder": 2
+        },
+        {
+          "text": {
+            "tr": "Elasticsearch ile ilan arama, Redis ile önbellekleme",
+            "en": "Listing search with Elasticsearch, caching with Redis"
+          },
+          "sortOrder": 3
+        },
+        {
+          "text": {
+            "tr": "AWS ortamının işletilmesi: EKS/Kubernetes, RDS/Aurora PostgreSQL",
+            "en": "Operating the AWS environment: EKS/Kubernetes, RDS/Aurora PostgreSQL"
+          },
+          "sortOrder": 4
+        },
+        {
+          "text": {
+            "tr": "Radzen Blazor yönetim paneli ve React Native uygulaması için API’ler",
+            "en": "Radzen Blazor admin panel and APIs for the React Native app"
+          },
+          "sortOrder": 5
+        }
+      ],
+      "metrics": [
+        {
+          "value": {
+            "tr": "11.000+",
+            "en": "11,000+"
+          },
+          "label": {
+            "tr": "kullanıcı",
+            "en": "users"
+          },
+          "sortOrder": 0
+        },
+        {
+          "value": {
+            "tr": "18.000+",
+            "en": "18,000+"
+          },
+          "label": {
+            "tr": "ilan",
+            "en": "listings"
+          },
+          "sortOrder": 1
+        },
+        {
+          "value": {
+            "tr": "100+",
+            "en": "100+"
+          },
+          "label": {
+            "tr": "sipariş",
+            "en": "orders"
+          },
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "name": {
+        "tr": "Ayen Entegratör",
+        "en": "Ayen Entegratör"
+      },
+      "role": {
+        "tr": "Ayen Yazılım, Senior Software Developer",
+        "en": "Ayen Software, Senior Software Developer"
+      },
+      "summary": {
+        "tr": "İşletmeleri Hepsiburada, N11, Trendyol ve Sahibinden ile Nebim ve Netsis ERP sistemlerine bağlayan e-ticaret entegrasyon platformu.",
+        "en": "An e-commerce integration platform connecting merchants to Hepsiburada, N11, Trendyol and Sahibinden, and to Nebim and Netsis ERP."
+      },
+      "category": "ECommerce",
+      "status": "Published",
+      "isFeatured": false,
+      "startDate": "2020-05-01",
+      "endDate": "2022-02-01",
+      "url": null,
+      "sortOrder": 3,
+      "technologies": [
+        {
+          "name": "ASP.NET MVC",
+          "sortOrder": 0
+        },
+        {
+          "name": "Apache Kafka",
+          "sortOrder": 1
+        },
+        {
+          "name": "Quartz.NET",
+          "sortOrder": 2
+        },
+        {
+          "name": "Redis",
+          "sortOrder": 3
+        }
+      ],
+      "highlights": [],
+      "metrics": []
+    },
+    {
+      "name": {
+        "tr": "HBYS / LBYS",
+        "en": "HIS / LIS"
+      },
+      "role": {
+        "tr": "Prestij Bilgi Sistemleri, Senior Software Engineer",
+        "en": "Prestige Software, Senior Software Engineer"
+      },
+      "summary": {
+        "tr": "Büyük ölçekli hastane ve laboratuvar bilgi sistemi. Tıbbi cihazlarla RS-232 ve TCP/IP üzerinden haberleşme dahil web ve Windows modülleri.",
+        "en": "A large hospital and laboratory information system. Web and Windows modules, including medical device communication over RS-232 and TCP/IP."
+      },
+      "category": "Healthcare",
+      "status": "Published",
+      "isFeatured": false,
+      "startDate": "2016-05-01",
+      "endDate": "2020-02-01",
+      "url": null,
+      "sortOrder": 4,
+      "technologies": [
+        {
+          "name": "ASP.NET MVC",
+          "sortOrder": 0
+        },
+        {
+          "name": "Web Forms",
+          "sortOrder": 1
+        },
+        {
+          "name": "Ext.NET",
+          "sortOrder": 2
+        },
+        {
+          "name": "DevExpress",
+          "sortOrder": 3
+        },
+        {
+          "name": "MySQL",
+          "sortOrder": 4
+        }
+      ],
+      "highlights": [],
+      "metrics": []
+    },
+    {
+      "name": {
+        "tr": "ContactReport",
+        "en": "ContactReport"
+      },
+      "role": {
+        "tr": "",
+        "en": ""
+      },
+      "summary": {
+        "tr": "Apache Kafka üzerinden haberleşen iki .NET Core mikroservisten oluşan kişisel rehber projesi.",
+        "en": "A personal phone book project with two .NET Core microservices communicating through Apache Kafka."
+      },
+      "category": "Personal",
+      "status": "Published",
+      "isFeatured": false,
+      "startDate": "2020-02-01",
+      "endDate": "2020-03-01",
+      "url": "https://github.com/suphi-bayrak/ContactReport",
+      "sortOrder": 5,
+      "technologies": [
+        {
+          "name": ".NET Core",
+          "sortOrder": 0
+        },
+        {
+          "name": "Apache Kafka",
+          "sortOrder": 1
+        },
+        {
+          "name": "PostgreSQL",
+          "sortOrder": 2
+        }
+      ],
+      "highlights": [],
+      "metrics": []
+    },
+    {
+      "name": {
+        "tr": "Bursalı Perde & Moon House",
+        "en": "Bursalı Perde & Moon House"
+      },
+      "role": {
+        "tr": "",
+        "en": ""
+      },
+      "summary": {
+        "tr": "WordPress ve WooCommerce ile e-ticaret siteleri.",
+        "en": "E-commerce websites with WordPress and WooCommerce."
+      },
+      "category": "ECommerce",
+      "status": "Draft",
+      "isFeatured": false,
+      "startDate": "2019-02-01",
+      "endDate": "2019-11-01",
+      "url": null,
+      "sortOrder": 6,
+      "technologies": [
+        {
+          "name": "WordPress",
+          "sortOrder": 0
+        },
+        {
+          "name": "WooCommerce",
+          "sortOrder": 1
+        },
+        {
+          "name": "PHP",
+          "sortOrder": 2
+        },
+        {
+          "name": "MySQL",
+          "sortOrder": 3
+        }
+      ],
+      "highlights": [],
+      "metrics": []
+    },
+    {
+      "name": {
+        "tr": "Khair Organizasyonu Projesi",
+        "en": "Khair Organization Project"
+      },
+      "role": {
+        "tr": "",
+        "en": ""
+      },
+      "summary": {
+        "tr": "Yetim kuruluşu için web uygulaması.",
+        "en": "A web application for an orphan-care organization."
+      },
+      "category": "Enterprise",
+      "status": "Draft",
+      "isFeatured": false,
+      "startDate": "2015-09-01",
+      "endDate": "2016-02-01",
+      "url": null,
+      "sortOrder": 7,
+      "technologies": [
+        {
+          "name": "ASP.NET MVC",
+          "sortOrder": 0
+        },
+        {
+          "name": "SQL Server",
+          "sortOrder": 1
+        }
+      ],
+      "highlights": [],
+      "metrics": []
+    },
+    {
+      "name": {
+        "tr": "Yetim Bakımı Projesi",
+        "en": "Orphan Care Project"
+      },
+      "role": {
+        "tr": "",
+        "en": ""
+      },
+      "summary": {
+        "tr": "Bir yıl süren yetim bakımı web uygulaması.",
+        "en": "A one-year orphan-care web application."
+      },
+      "category": "Enterprise",
+      "status": "Draft",
+      "isFeatured": false,
+      "startDate": "2015-02-01",
+      "endDate": "2016-02-01",
+      "url": null,
+      "sortOrder": 8,
+      "technologies": [
+        {
+          "name": "ASP.NET MVC",
+          "sortOrder": 0
+        },
+        {
+          "name": "SQL Server",
+          "sortOrder": 1
+        },
+        {
+          "name": "Open XML",
+          "sortOrder": 2
+        }
+      ],
+      "highlights": [],
+      "metrics": []
+    },
+    {
+      "name": {
+        "tr": "Wasset Al-ghad",
+        "en": "Wasset Al-ghad"
+      },
+      "role": {
+        "tr": "",
+        "en": ""
+      },
+      "summary": {
+        "tr": "Gayrimenkul projeleri için web uygulaması.",
+        "en": "A web application for real-estate projects."
+      },
+      "category": "Enterprise",
+      "status": "Draft",
+      "isFeatured": false,
+      "startDate": "2015-01-01",
+      "endDate": "2016-05-01",
+      "url": null,
+      "sortOrder": 9,
+      "technologies": [
+        {
+          "name": "ASP.NET MVC",
+          "sortOrder": 0
+        },
+        {
+          "name": "SQL Server",
+          "sortOrder": 1
+        },
+        {
+          "name": "IIS",
+          "sortOrder": 2
+        }
+      ],
+      "highlights": [],
+      "metrics": []
+    },
+    {
+      "name": {
+        "tr": "İris Tanıma",
+        "en": "Iris Recognition"
+      },
+      "role": {
+        "tr": "",
+        "en": ""
+      },
+      "summary": {
+        "tr": "Göz görüntüsünden kimlik doğrulayan bitirme projesi.",
+        "en": "Graduation project that verifies identity from eye images."
+      },
+      "category": "Personal",
+      "status": "Draft",
+      "isFeatured": false,
+      "startDate": "2011-09-01",
+      "endDate": "2012-09-01",
+      "url": null,
+      "sortOrder": 10,
+      "technologies": [
+        {
+          "name": "C#",
+          "sortOrder": 0
+        },
+        {
+          "name": "MATLAB",
+          "sortOrder": 1
+        },
+        {
+          "name": "EmguCV",
+          "sortOrder": 2
+        },
+        {
+          "name": "SQL Server",
+          "sortOrder": 3
+        }
+      ],
+      "highlights": [],
+      "metrics": []
+    },
+    {
+      "name": {
+        "tr": "Öğrenci Not Otomasyonu",
+        "en": "Student Grades Automation"
+      },
+      "role": {
+        "tr": "",
+        "en": ""
+      },
+      "summary": {
+        "tr": "Halep Üniversitesi öğrencileri için not sorgulama sitesi.",
+        "en": "A grade enquiry site for Aleppo University students."
+      },
+      "category": "Personal",
+      "status": "Draft",
+      "isFeatured": false,
+      "startDate": "2011-01-01",
+      "endDate": "2012-06-01",
+      "url": null,
+      "sortOrder": 11,
+      "technologies": [
+        {
+          "name": "ASP.NET",
+          "sortOrder": 0
+        },
+        {
+          "name": "C#",
+          "sortOrder": 1
+        },
+        {
+          "name": "SQL Server",
+          "sortOrder": 2
+        }
+      ],
+      "highlights": [],
+      "metrics": []
+    },
+    {
+      "name": {
+        "tr": "AUC Derleyici",
+        "en": "AUC Compiler"
+      },
+      "role": {
+        "tr": "",
+        "en": ""
+      },
+      "summary": {
+        "tr": "C# ile geliştirilen üniversite derleyici projesi.",
+        "en": "A university compiler project built with C#."
+      },
+      "category": "Personal",
+      "status": "Draft",
+      "isFeatured": false,
+      "startDate": "2010-01-01",
+      "endDate": "2011-01-01",
+      "url": null,
+      "sortOrder": 12,
+      "technologies": [
+        {
+          "name": "C#",
+          "sortOrder": 0
+        }
+      ],
+      "highlights": [],
+      "metrics": []
+    }
+  ],
+  "experiences": [
+    {
+      "title": {
+        "tr": "Senior Backend Developer",
+        "en": "Senior Backend Developer"
+      },
+      "company": {
+        "tr": "Nuevo Softwarehouse",
+        "en": ""
+      },
+      "place": {
+        "tr": "İstanbul, uzaktan",
+        "en": "Istanbul, remote"
+      },
+      "description": {
+        "tr": "Otokoç İhale Sistemi’ne geri döndüm: .NET 10 ile yeni özellikler, ödeme, güvenlik, performans ve modernizasyon.",
+        "en": "Returned to the Otokoç Tender System: new features with .NET 10, payments, security, performance and modernization."
+      },
+      "startDate": "2025-08-01",
+      "endDate": "2027-01-01",
+      "status": "Published"
+    },
+    {
+      "title": {
+        "tr": "CTO & Senior Backend Developer",
+        "en": "CTO & Senior Backend Developer"
+      },
+      "company": {
+        "tr": "Radarımda",
+        "en": ""
+      },
+      "place": {
+        "tr": "Ankara, uzaktan",
+        "en": "Ankara, remote"
+      },
+      "description": {
+        "tr": "Ticari fikri ürüne dönüştürdüm, ürünün teknik tarafını yönettim ve backend’i geliştirdim.",
+        "en": "Turned the business idea into a product, led its technical side and built the backend."
+      },
+      "startDate": "2025-03-01",
+      "endDate": "2025-07-01",
+      "status": "Published"
+    },
+    {
+      "title": {
+        "tr": "Senior Backend Developer",
+        "en": "Senior Backend Developer"
+      },
+      "company": {
+        "tr": "Nuevo Softwarehouse",
+        "en": ""
+      },
+      "place": {
+        "tr": "İstanbul, uzaktan",
+        "en": "Istanbul, remote"
+      },
+      "description": {
+        "tr": "Otokoç İhale Sistemi’nin açık artırma mantığını, gerçek zamanlı güncellemelerini ve ERP entegrasyonlarını geliştirdim.",
+        "en": "Built the auction logic, real-time updates and ERP integrations of the Otokoç Tender System."
+      },
+      "startDate": "2022-02-01",
+      "endDate": "2025-02-01",
+      "status": "Published"
+    },
+    {
+      "title": {
+        "tr": "Senior Software Developer",
+        "en": "Senior Software Developer"
+      },
+      "company": {
+        "tr": "Ayen Yazılım",
+        "en": "Ayen Software"
+      },
+      "place": {
+        "tr": "Bursa",
+        "en": ""
+      },
+      "description": {
+        "tr": "Pazaryeri ve ERP entegrasyonları geliştirdim.",
+        "en": "Built marketplace and ERP integrations."
+      },
+      "startDate": "2020-05-01",
+      "endDate": "2022-02-01",
+      "status": "Published"
+    },
+    {
+      "title": {
+        "tr": "Senior Software Engineer, Web Developer",
+        "en": "Senior Software Engineer, Web Developer"
+      },
+      "company": {
+        "tr": "Prestij Bilgi Sistemleri",
+        "en": "Prestige Software"
+      },
+      "place": {
+        "tr": "Bursa",
+        "en": ""
+      },
+      "description": {
+        "tr": "Hastane ve laboratuvar bilgi sistemlerinin web ve Windows modüllerini geliştirdim.",
+        "en": "Built web and Windows modules for hospital and laboratory information systems."
+      },
+      "startDate": "2016-05-01",
+      "endDate": "2020-04-01",
+      "status": "Published"
+    },
+    {
+      "title": {
+        "tr": "Software Engineer, .NET Developer",
+        "en": "Software Engineer, .NET Developer"
+      },
+      "company": {
+        "tr": "NBS Venture",
+        "en": ""
+      },
+      "place": {
+        "tr": "Bursa",
+        "en": ""
+      },
+      "description": {
+        "tr": "Yurt dışındaki kamu ve özel sektör müşterileri için web uygulamaları geliştirdim.",
+        "en": "Built web applications for public and private sector clients abroad."
+      },
+      "startDate": "2015-03-01",
+      "endDate": "2016-05-01",
+      "status": "Published"
+    },
+    {
+      "title": {
+        "tr": "İdari İşler Memuru",
+        "en": "Administrative Affairs Officer"
+      },
+      "company": {
+        "tr": "Halep Üniversitesi",
+        "en": "Aleppo University"
+      },
+      "place": {
+        "tr": "Halep",
+        "en": "Aleppo"
+      },
+      "description": {
+        "tr": "Sınav dairesinde görev yaptım.",
+        "en": "Worked in the examinations department."
+      },
+      "startDate": "2013-10-01",
+      "endDate": "2014-11-01",
+      "status": "Draft"
+    },
+    {
+      "title": {
+        "tr": "Junior .NET Developer",
+        "en": "Junior .NET Developer"
+      },
+      "company": {
+        "tr": "New Town",
+        "en": ""
+      },
+      "place": {
+        "tr": "Halep",
+        "en": "Aleppo"
+      },
+      "description": {
+        "tr": ".NET Compact Framework ile akıllı cihaz uygulamaları geliştirdim.",
+        "en": "Built smart device applications with .NET Compact Framework."
+      },
+      "startDate": "2013-01-01",
+      "endDate": "2013-10-01",
+      "status": "Draft"
+    },
+    {
+      "title": {
+        "tr": "PHP Developer",
+        "en": "PHP Developer"
+      },
+      "company": {
+        "tr": "Alyaan Yazılım",
+        "en": "Alyaan Software"
+      },
+      "place": {
+        "tr": "Halep",
+        "en": "Aleppo"
+      },
+      "description": {
+        "tr": "PHP ile web siteleri geliştirdim.",
+        "en": "Built websites with PHP."
+      },
+      "startDate": "2011-01-01",
+      "endDate": "2012-10-01",
+      "status": "Draft"
+    }
+  ],
+  "skillGroups": [
+    {
+      "name": {
+        "tr": "Backend",
+        "en": "Backend"
+      },
+      "level": "Experienced",
+      "sortOrder": 1,
+      "skills": [
+        {
+          "name": "C#",
+          "sortOrder": 0
+        },
+        {
+          "name": ".NET 10",
+          "sortOrder": 1
+        },
+        {
+          "name": "ASP.NET Core",
+          "sortOrder": 2
+        },
+        {
+          "name": "Web API",
+          "sortOrder": 3
+        },
+        {
+          "name": "ASP.NET MVC",
+          "sortOrder": 4
+        },
+        {
+          "name": "Web Forms",
+          "sortOrder": 5
+        },
+        {
+          "name": "ABP Framework",
+          "sortOrder": 6
+        },
+        {
+          "name": "LINQ",
+          "sortOrder": 7
+        }
+      ]
+    },
+    {
+      "name": {
+        "tr": "Mimari",
+        "en": "Architecture"
+      },
+      "level": "Experienced",
+      "sortOrder": 2,
+      "skills": [
+        {
+          "name": "Clean Architecture",
+          "sortOrder": 0
+        },
+        {
+          "name": "SOLID",
+          "sortOrder": 1
+        },
+        {
+          "name": "Modular architecture",
+          "sortOrder": 2
+        },
+        {
+          "name": "Repository",
+          "sortOrder": 3
+        },
+        {
+          "name": "Unit of Work",
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "name": {
+        "tr": "Veri",
+        "en": "Data"
+      },
+      "level": "Experienced",
+      "sortOrder": 3,
+      "skills": [
+        {
+          "name": "SQL Server",
+          "sortOrder": 0
+        },
+        {
+          "name": "PostgreSQL",
+          "sortOrder": 1
+        },
+        {
+          "name": "Amazon Aurora",
+          "sortOrder": 2
+        },
+        {
+          "name": "MySQL",
+          "sortOrder": 3
+        },
+        {
+          "name": "Redis",
+          "sortOrder": 4
+        },
+        {
+          "name": "Elasticsearch",
+          "sortOrder": 5
+        },
+        {
+          "name": "EF Core",
+          "sortOrder": 6
+        },
+        {
+          "name": "Dapper",
+          "sortOrder": 7
+        },
+        {
+          "name": "NHibernate",
+          "sortOrder": 8
+        }
+      ]
+    },
+    {
+      "name": {
+        "tr": "Entegrasyon",
+        "en": "Integration"
+      },
+      "level": "Experienced",
+      "sortOrder": 4,
+      "skills": [
+        {
+          "name": "REST",
+          "sortOrder": 0
+        },
+        {
+          "name": "SOAP",
+          "sortOrder": 1
+        },
+        {
+          "name": "SignalR",
+          "sortOrder": 2
+        },
+        {
+          "name": "Redis Pub/Sub",
+          "sortOrder": 3
+        },
+        {
+          "name": "Apache Kafka",
+          "sortOrder": 4
+        },
+        {
+          "name": "Hangfire",
+          "sortOrder": 5
+        },
+        {
+          "name": "Quartz.NET",
+          "sortOrder": 6
+        }
+      ]
+    },
+    {
+      "name": {
+        "tr": "Güvenlik",
+        "en": "Security"
+      },
+      "level": "Experienced",
+      "sortOrder": 5,
+      "skills": [
+        {
+          "name": "OpenIddict",
+          "sortOrder": 0
+        },
+        {
+          "name": "JWT",
+          "sortOrder": 1
+        },
+        {
+          "name": "Rate limiting",
+          "sortOrder": 2
+        },
+        {
+          "name": "Audit logging",
+          "sortOrder": 3
+        },
+        {
+          "name": "SIEM",
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "name": {
+        "tr": "Bulut ve DevOps",
+        "en": "Cloud and DevOps"
+      },
+      "level": "Experienced",
+      "sortOrder": 6,
+      "skills": [
+        {
+          "name": "AWS",
+          "sortOrder": 0
+        },
+        {
+          "name": "Kubernetes",
+          "sortOrder": 1
+        },
+        {
+          "name": "Docker",
+          "sortOrder": 2
+        },
+        {
+          "name": "MinIO",
+          "sortOrder": 3
+        },
+        {
+          "name": "Azure DevOps",
+          "sortOrder": 4
+        },
+        {
+          "name": "CI/CD",
+          "sortOrder": 5
+        },
+        {
+          "name": "IIS",
+          "sortOrder": 6
+        },
+        {
+          "name": "Git",
+          "sortOrder": 7
+        }
+      ]
+    },
+    {
+      "name": {
+        "tr": "Test",
+        "en": "Testing"
+      },
+      "level": "Experienced",
+      "sortOrder": 7,
+      "skills": [
+        {
+          "name": "xUnit",
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "name": {
+        "tr": "Arayüz",
+        "en": "Front end"
+      },
+      "level": "Experienced",
+      "sortOrder": 8,
+      "skills": [
+        {
+          "name": "React",
+          "sortOrder": 0
+        },
+        {
+          "name": "Redux",
+          "sortOrder": 1
+        },
+        {
+          "name": "Blazor",
+          "sortOrder": 2
+        },
+        {
+          "name": "JavaScript",
+          "sortOrder": 3
+        },
+        {
+          "name": "HTML",
+          "sortOrder": 4
+        },
+        {
+          "name": "CSS",
+          "sortOrder": 5
+        }
+      ]
+    },
+    {
+      "name": {
+        "tr": "Yapay zekâ araçları",
+        "en": "AI tools"
+      },
+      "level": "Experienced",
+      "sortOrder": 9,
+      "skills": [
+        {
+          "name": "Cursor",
+          "sortOrder": 0
+        },
+        {
+          "name": "Claude",
+          "sortOrder": 1
+        },
+        {
+          "name": "GitHub Copilot",
+          "sortOrder": 2
+        },
+        {
+          "name": "ChatGPT",
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "name": {
+        "tr": "Bilgi düzeyinde",
+        "en": "Familiar with"
+      },
+      "level": "Familiar",
+      "sortOrder": 10,
+      "skills": [
+        {
+          "name": "gRPC",
+          "sortOrder": 0
+        },
+        {
+          "name": "GraphQL",
+          "sortOrder": 1
+        },
+        {
+          "name": "RabbitMQ",
+          "sortOrder": 2
+        }
+      ]
+    }
+  ],
+  "educations": [
+    {
+      "name": {
+        "tr": "Yazılım Mühendisliği, Lisans",
+        "en": "Bachelor’s Degree in Software Engineering"
+      },
+      "organization": {
+        "tr": "Halep Üniversitesi",
+        "en": "Aleppo University"
+      },
+      "type": "Degree",
+      "year": 2012,
+      "url": null,
+      "status": "Published"
+    },
+    {
+      "name": {
+        "tr": "React for Beginners",
+        "en": "React for Beginners"
+      },
+      "organization": {
+        "tr": "Udemy",
+        "en": ""
+      },
+      "type": "Certificate",
+      "year": 2020,
+      "url": "https://www.udemy.com/certificate/UC-dac8f2ba-fece-46b1-bf48-720155f54c90/",
+      "status": "Published"
+    },
+    {
+      "name": {
+        "tr": "ASP.NET Core using MVC 6 and EF Core",
+        "en": "ASP.NET Core using MVC 6 and EF Core"
+      },
+      "organization": {
+        "tr": "Udemy",
+        "en": ""
+      },
+      "type": "Certificate",
+      "year": 2016,
+      "url": "https://www.udemy.com/certificate/UC-AUT57NYU/",
+      "status": "Published"
+    },
+    {
+      "name": {
+        "tr": "ITIL",
+        "en": "ITIL"
+      },
+      "organization": {
+        "tr": "Manar Al-Fikr Center",
+        "en": ""
+      },
+      "type": "Certificate",
+      "year": 2015,
+      "url": null,
+      "status": "Published"
+    },
+    {
+      "name": {
+        "tr": "Arapça (anadil)",
+        "en": "Arabic (native)"
+      },
+      "organization": {
+        "tr": "",
+        "en": ""
+      },
+      "type": "Language",
+      "year": null,
+      "url": null,
+      "status": "Published"
+    },
+    {
+      "name": {
+        "tr": "Türkçe (çok iyi)",
+        "en": "Turkish (very good)"
+      },
+      "organization": {
+        "tr": "",
+        "en": ""
+      },
+      "type": "Language",
+      "year": null,
+      "url": null,
+      "status": "Published"
+    },
+    {
+      "name": {
+        "tr": "İngilizce (iyi)",
+        "en": "English (good)"
+      },
+      "organization": {
+        "tr": "",
+        "en": ""
+      },
+      "type": "Language",
+      "year": null,
+      "url": null,
+      "status": "Published"
+    },
+    {
+      "name": {
+        "tr": "PHP Programlama",
+        "en": "PHP Programming"
+      },
+      "organization": {
+        "tr": "Frankofon Kampüsü, Halep Üniversitesi",
+        "en": "Francophone Campus, Aleppo University"
+      },
+      "type": "Certificate",
+      "year": 2011,
+      "url": null,
+      "status": "Draft"
+    }
+  ]
+}

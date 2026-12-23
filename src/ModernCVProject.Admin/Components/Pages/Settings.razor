@@ -1,0 +1,103 @@
+@page "/admin/ayarlar"
+@attribute [Authorize(Policy = AdminPolicies.AdminOnly)]
+@inject AdminOperations Operations
+@inject UiService Ui
+@inject BrowserUi Browser
+
+<PageTitle>Site ayarları | Yönetim paneli</PageTitle>
+@if (_loadError is not null)
+{
+    <h1 tabindex="-1">Site ayarları</h1>
+    <StateBox IsError Title="Ayarlar yüklenemedi" Text="@_loadError"><button class="btn main" type="button" @onclick="LoadAsync">Yeniden dene</button></StateBox>
+}
+else if (_context is null)
+{
+    <h1 tabindex="-1">Site ayarları</h1>
+    <div class="card sk tall"></div>
+}
+else
+{
+    <EditForm class="form" id="setform" EditContext="_context" OnValidSubmit="SaveAsync" OnInvalidSubmit="Browser.FocusInvalidAsync" novalidate>
+        <DataAnnotationsValidator />
+        <ServerErrors @ref="_errors" />
+        <div class="head"><h1 tabindex="-1">Site ayarları</h1><button class="btn main" type="submit" disabled="@_saving">@(_saving ? "Kaydediliyor" : "Kaydet")</button></div>
+        <div class="card grid">
+            <TextField Label="Unvan ve şehir (Türkçe)" Required @bind-Value="_model.RoleTr" />
+            <TextField Label="Unvan ve şehir (İngilizce)" @bind-Value="_model.RoleEn" />
+            <TextField Label="Ana başlık (Türkçe)" Required Rows="3" @bind-Value="_model.HeadlineTr" />
+            <TextField Label="Ana başlık (İngilizce)" Rows="3" @bind-Value="_model.HeadlineEn" />
+            <TextField Label="Giriş metni (Türkçe)" Required Rows="3" @bind-Value="_model.LeadTr" />
+            <TextField Label="Giriş metni (İngilizce)" Rows="3" @bind-Value="_model.LeadEn" />
+            <TextField Label="Logo yazısı (Türkçe)" Required Hint="İki veya üç kelime en iyi görünür." @bind-Value="_model.SloganTr" />
+            <TextField Label="Logo yazısı (İngilizce)" Hint="İki veya üç kelime en iyi görünür." @bind-Value="_model.SloganEn" />
+            <TextField Label="Banner sözü (Türkçe)" @bind-Value="_model.MottoTr" />
+            <TextField Label="Banner sözü (İngilizce)" @bind-Value="_model.MottoEn" />
+            <TextField Label="E-posta" Type="email" Required @bind-Value="_model.Email" />
+            <TextField Label="Telefon" Type="tel" @bind-Value="_model.Phone" />
+            <TextField Label="LinkedIn" Type="url" @bind-Value="_model.LinkedInUrl" />
+            <TextField Label="GitHub" Type="url" @bind-Value="_model.GitHubUrl" />
+            <CheckField Label="Telefonu sitede göster" @bind-Value="_model.ShowPhone" />
+            <CheckField Label="“Yeni pozisyonlara açık” etiketini göster" @bind-Value="_model.ShowOpenToWork" />
+            <CheckField Label="Hareketli banner görselini göster" @bind-Value="_model.ShowScene" />
+            <CheckField Label="İletişim formunu göster" @bind-Value="_model.ShowContactForm" />
+            <p class="formerr wide" role="alert">@_error</p>
+        </div>
+    </EditForm>
+    <NavigationLock ConfirmExternalNavigation="_context.IsModified()" OnBeforeInternalNavigation="ConfirmLeaveAsync" />
+}
+
+@code {
+    private SettingsDto _model = new();
+    private EditContext? _context;
+    private ServerErrors _errors = null!;
+    private string? _loadError;
+    private string? _error;
+    private bool _saving;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loadError = null;
+        try
+        {
+            _model = await Operations.RunAsync<ISiteService, SettingsDto>(s => s.GetSettingsAsync());
+            _context = new EditContext(_model);
+        }
+        catch (Exception ex)
+        {
+            _loadError = Operations.Describe(ex);
+        }
+    }
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (_context!.IsModified() && !await Ui.ConfirmAsync("Değişiklikler kaydedilmedi",
+            "Sayfadan ayrılırsanız yaptığınız değişiklikler kaybolur.", "Kaydetmeden ayrıl"))
+            context.PreventNavigation();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving) return;
+        _saving = true;
+        _error = null;
+        try
+        {
+            await Operations.RunAsync<ISiteService>(s => s.UpdateSettingsAsync(_model));
+            _context!.MarkAsUnmodified();
+            Ui.Success("Ayarlar kaydedildi, site güncellendi");
+            Ui.NotifyProfileChanged();
+        }
+        catch (ValidationFailedException ex)
+        {
+            _errors.Show(ex);
+            await Browser.FocusInvalidAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = Operations.Describe(ex) + " Değişiklikleriniz duruyor, yeniden deneyin.";
+        }
+        _saving = false;
+    }
+}

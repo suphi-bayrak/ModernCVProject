@@ -1,0 +1,101 @@
+@inject AdminOperations Operations
+@inject UiService Ui
+@inject IEmailSender Email
+@inject BrowserUi Browser
+
+<Modal @ref="_modal" Label="@Message.Subject" HasChanges="() => !string.IsNullOrWhiteSpace(_reply.Body)" OnClose="OnClosed">
+    <EditForm class="form" EditContext="_context" OnValidSubmit="ReplyAsync" OnInvalidSubmit="Browser.FocusInvalidAsync" novalidate>
+        <DataAnnotationsValidator />
+        <header>
+            <div>
+                <h2>@Message.Subject</h2>
+                <p class="sub">@Message.Name, <a href="mailto:@Message.Email">@Message.Email</a>, @Labels.Time(Message.CreatedAt)</p>
+            </div>
+            <button class="ib" type="button" aria-label="Kapat" @onclick="CloseAsync"><Icon Name="x" /></button>
+        </header>
+        <div class="body">
+            <p class="quote">@Message.Body</p>
+            @if (Message.Replies.Count > 0)
+            {
+                <h3>Yanıtlarınız</h3>
+                @foreach (var reply in Message.Replies)
+                {
+                    <p class="quote mine">@reply.Body</p>
+                    <p class="hint">@Labels.Time(reply.SentAt), @(reply.IsEmailed ? "e-postayla gönderildi" : "yalnızca kaydedildi")</p>
+                }
+            }
+            @if (_canWrite)
+            {
+                <TextField Label="@(Message.Replies.Count > 0 ? "Yeni yanıt" : "Yanıt")" Rows="4" @bind-Value="_reply.Body" />
+                @if (!Email.IsConfigured)
+                {
+                    <p class="hint">E-posta ayarları (SMTP) girilmediği için yanıt gönderilmez, yalnızca kaydedilir. Göndermek için yukarıdaki adrese tıklayın.</p>
+                }
+            }
+            <p class="formerr" role="alert">@_error</p>
+        </div>
+        <footer>
+            @if (_canWrite)
+            {
+                <button class="btn" type="button" @onclick="MarkUnreadAsync">Okunmadı yap</button>
+                <button class="btn main" type="submit" disabled="@_saving"><Icon Name="reply" />@(_saving ? "Gönderiliyor" : Email.IsConfigured ? "Yanıtla" : "Yanıtı kaydet")</button>
+            }
+            else
+            {
+                <button class="btn" type="button" @onclick="CloseAsync">Kapat</button>
+            }
+        </footer>
+    </EditForm>
+</Modal>
+
+@code {
+    private readonly ReplyRequest _reply = new();
+    private EditContext _context = null!;
+    private Modal _modal = null!;
+    private string? _error;
+    private bool _canWrite;
+    private bool _saving;
+
+    [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = null!;
+    [Parameter, EditorRequired] public MessageDto Message { get; set; } = null!;
+    [Parameter] public EventCallback OnClosed { get; set; }
+
+    protected override void OnInitialized() => _context = new EditContext(_reply);
+
+    protected override async Task OnInitializedAsync() =>
+        _canWrite = !(await Authentication).User.IsInRole(nameof(UserRole.Viewer));
+
+    private Task CloseAsync() => _modal.CloseAsync();
+
+    private async Task MarkUnreadAsync()
+    {
+        try
+        {
+            await Operations.RunAsync<IMessageService>(s => s.SetReadAsync(Message.Id, false));
+            Ui.Success("Mesaj okunmadı olarak işaretlendi");
+            await OnClosed.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = Operations.Describe(ex);
+        }
+    }
+
+    private async Task ReplyAsync()
+    {
+        if (_saving) return;
+        _saving = true;
+        _error = null;
+        try
+        {
+            var emailed = await Operations.RunAsync<IMessageService, bool>(s => s.ReplyAsync(Message.Id, _reply));
+            Ui.Success(emailed ? "Yanıt gönderildi" : "Yanıt kaydedildi, e-posta gönderilmedi");
+            await OnClosed.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = Operations.Describe(ex) + " Yanıtınız duruyor, yeniden deneyin.";
+            _saving = false;
+        }
+    }
+}
