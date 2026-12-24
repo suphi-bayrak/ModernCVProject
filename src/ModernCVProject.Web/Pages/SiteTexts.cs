@@ -14,6 +14,8 @@ public sealed class SiteTexts
     public string Comma { get; init; } = ", ";
     public required string ChooseLanguage { get; init; }
     public required string Owner { get; init; }
+    /// <summary>Telif satırının sonu, "© yıl ad" kısmından sonra gelir.</summary>
+    public required string Rights { get; init; }
     public required string Title { get; init; }
     public required string Projects { get; init; }
     public required string Experience { get; init; }
@@ -68,7 +70,7 @@ public sealed class SiteTexts
 
     private static readonly SiteTexts Tr = new()
     {
-        Language = "tr", Path = "/", OwnName = "Türkçe", ChooseLanguage = "Dil seçimi", Owner = "Suphi Bayrak, Bursa, Türkiye",
+        Language = "tr", Path = "/", OwnName = "Türkçe", ChooseLanguage = "Dil seçimi", Owner = "Suphi Bayrak, Bursa, Türkiye", Rights = "Tüm hakları saklıdır.",
         Title = "Suphi Bayrak | Senior Software Engineer, .NET",
         Projects = "Projeler", Experience = "Deneyim", Skills = "Yetkinlikler", Contact = "İletişim",
         Menu = "Menü", Skip = "İçeriğe geç", Greeting = "Merhaba, ben Suphi Bayrak", OpenToWork = "Yeni pozisyonlara açık",
@@ -136,7 +138,7 @@ public sealed class SiteTexts
 
     private static readonly SiteTexts En = new()
     {
-        Language = "en", Path = "/en/", OwnName = "English", ChooseLanguage = "Choose language", Owner = "Suphi Bayrak, Bursa, Türkiye",
+        Language = "en", Path = "/en/", OwnName = "English", ChooseLanguage = "Choose language", Owner = "Suphi Bayrak, Bursa, Türkiye", Rights = "All rights reserved.",
         Title = "Suphi Bayrak | Senior Software Engineer, .NET",
         Projects = "Projects", Experience = "Experience", Skills = "Skills", Contact = "Contact",
         Menu = "Menu", Skip = "Skip to content", Greeting = "Hi, I’m Suphi Bayrak", OpenToWork = "Open to new roles",
@@ -204,7 +206,7 @@ public sealed class SiteTexts
 
     private static readonly SiteTexts Ar = new()
     {
-        Language = "ar", Path = "/ar/", OwnName = "العربية", Direction = "rtl", Comma = "، ", ChooseLanguage = "اختيار اللغة", Owner = "Suphi Bayrak، بورصة، تركيا",
+        Language = "ar", Path = "/ar/", OwnName = "العربية", Direction = "rtl", Comma = "، ", ChooseLanguage = "اختيار اللغة", Owner = "Suphi Bayrak، بورصة، تركيا", Rights = "جميع الحقوق محفوظة.",
         Title = "Suphi Bayrak | Senior Software Engineer, .NET",
         Projects = "المشاريع", Experience = "الخبرة", Skills = "المهارات", Contact = "التواصل",
         Menu = "القائمة", Skip = "الانتقال إلى المحتوى", Greeting = "مرحبًا، أنا Suphi Bayrak", OpenToWork = "أرحّب بفرص عمل جديدة",

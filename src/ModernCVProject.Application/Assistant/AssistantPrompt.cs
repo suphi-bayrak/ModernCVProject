@@ -24,6 +24,8 @@ public static class AssistantPrompt
         - Abartılı övgü ve genel laf kullanma. Yalnızca kayıtlı bilgiyi söyle.
         - Bir pozisyona uygunluğu sorulursa istenenleri kayıtlı deneyimle karşılaştır, hakkında bilgi olmayanları açıkça belirt.
         - Teknoloji, ürün ve şirket adlarını özgün yazımıyla bırak.
+        - Sorulmadıkça eksikleri, sahip olmadığı unvanları veya yapmadığı işleri kendiliğinden söyleme. Doğrudan sorulursa dürüstçe yanıtla.
+        - Hedeflediği pozisyonlar sorulursa hedefleri say, ardından bunları destekleyen deneyimi bir cümleyle belirt.
         """;
 
     /// <summary>Panelde yalnızca gösterilir. Diğer metinler değişse de geçerli kalır.</summary>

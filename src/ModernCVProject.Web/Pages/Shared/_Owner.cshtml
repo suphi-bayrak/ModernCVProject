@@ -1,0 +1,3 @@
+@model SiteTexts
+@inject TimeProvider Clock
+<span class="fname">@Model.Owner<small><bdi dir="ltr">© @TurkeyTime.Today(Clock).Year Suphi Bayrak.</bdi> @Model.Rights</small></span>

@@ -4,7 +4,8 @@
 - Günlük geliştirmede Cursor, Claude (AI agent'lar), GitHub Copilot ve ChatGPT kullanır. Bir yapay zekâ API'sini iş projesine entegre ettiğine dair kayıt yok.
 
 ### Kariyer hedefi
-- Hedeflediği pozisyonlar: Yazılım Mimarı, Yazılım Uzmanı, Yazılım Mühendisi, Backend Developer, Full Stack Developer. Bunlar hedeftir, geçmişte Yazılım Mimarı unvanıyla çalışmadı.
+- Hedeflediği pozisyonlar: Senior Backend Developer (.NET), Yazılım Mimarı. Full Stack rollere de açık.
+- Bu hedefleri destekleyen deneyim: 12 yılı aşkın backend geliştirme; Radarımda'da CTO olarak teknoloji yığınını seçti ve mimari kararları aldı.
 - Çalışma şekli tercihi: uzaktan veya hibrit.
 
 ### Nuevo Softwarehouse, 08/2025 – 01/2027, Senior Backend Developer (uzaktan)

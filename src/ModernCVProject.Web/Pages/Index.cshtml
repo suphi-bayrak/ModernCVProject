@@ -177,7 +177,7 @@
 </div></section>
 </main>
 
-<footer class="foot"><div class="in"><span class="flogo"><partial name="_Logo" model="slogan" /></span><span class="fname">@t.Owner</span><a href="@t.PrivacyPath">@t.Privacy</a><a href="#top">@t.Top</a></div></footer>
+<footer class="foot"><div class="in"><span class="flogo"><partial name="_Logo" model="slogan" /></span><partial name="_Owner" model="t" /><a href="@t.PrivacyPath">@t.Privacy</a><a href="#top">@t.Top</a></div></footer>
 
 @foreach (var project in Model.Data.Projects)
 {

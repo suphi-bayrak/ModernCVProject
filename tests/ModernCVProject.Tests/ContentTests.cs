@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using ModernCVProject.Application.Common;
 
 namespace ModernCVProject.Tests;
 
@@ -34,6 +35,19 @@ public sealed class ContentTests(AppFixture app)
         Assert.Equal(HttpStatusCode.NoContent, (await app.Editor.PostAsync($"/api/projects/{id}/restore", new { })).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await app.Editor.GetAsync($"/api/projects/{id}", Ct)).StatusCode);
         await app.Editor.DeleteAsync($"/api/projects/{id}", Ct);
+    }
+
+    [Theory]
+    [InlineData("/", "Tüm hakları saklıdır.")]
+    [InlineData("/en/", "All rights reserved.")]
+    [InlineData("/ar/", "جميع الحقوق محفوظة.")]
+    [InlineData("/gizlilik", "Tüm hakları saklıdır.")]
+    [InlineData(AppFixture.PanelPath + "/giris", "Tüm hakları saklıdır.")]
+    public async Task Telif_satiri_guncel_yilla_gorunur(string path, string rights)
+    {
+        var html = WebUtility.HtmlDecode(await app.Visitor.GetStringAsync(path, Ct));
+        Assert.Contains($"© {TurkeyTime.Today(TimeProvider.System).Year} Suphi Bayrak.", html);
+        Assert.Contains(rights, html);
     }
 
     [Fact]
