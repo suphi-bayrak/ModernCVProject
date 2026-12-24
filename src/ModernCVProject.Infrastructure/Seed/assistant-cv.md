@@ -18,7 +18,7 @@
 - Teknolojiler: .NET 10, C#, ASP.NET Core, MSSQL, Redis, SignalR, Hangfire, React, Redux, Git, Azure DevOps.
 
 ### Radarımda, 03/2025 – 07/2025, CTO & Senior Backend Developer (uzaktan)
-- Bireysel ve kurumsal satıcılar için sıfırdan geliştirilen, dinamik teklif sistemli mobil pazaryeri. 11.000'den fazla kullanıcı, 18.000'den fazla ilan, 100'den fazla sipariş ve 100.000 TL'den fazla ciro.
+- Bireysel ve kurumsal satıcılar için sıfırdan geliştirilen, dinamik teklif sistemli mobil pazaryeri. 50.000'den fazla indirme, 11.000'den fazla kullanıcı, 18.000'den fazla ilan, 100'den fazla sipariş ve 100.000 TL'den fazla ciro.
 - CTO olarak ürünün teknik tarafını yönetti, ticari fikri ürüne dönüştürdü, teknoloji yığınını seçti ve mimari kararları aldı.
 - Modüler backend'i ASP.NET Core (.NET 9) ve ABP Framework ile, OpenIddict tabanlı kimlik doğrulamayla geliştirdi.
 - Elasticsearch ile ilan arama, Redis ile önbellekleme, Amazon S3 ve MinIO ile medya depolama altyapısını kurdu.
@@ -70,4 +70,4 @@
 ### Eğitim ve diller
 - Halep Üniversitesi, Bilişim Mühendisliği Fakültesi, Yazılım Mühendisliği lisans, 09/2007 – 08/2012, diploma notu 76,48/100.
 - Bitirme projesi: C#, MATLAB, OpenCV (EmguCV) ve SQL Server ile iris tanıma sistemi, not %88.
-- Diller: Arapça (anadil), Türkçe (çok iyi), İngilizce (iyi).
+- Diller: Arapça, Türkçe, İngilizce (B2).

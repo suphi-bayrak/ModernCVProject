@@ -287,6 +287,19 @@
       "metrics": [
         {
           "value": {
+            "tr": "50.000+",
+            "en": "50,000+",
+            "ar": "50,000+"
+          },
+          "label": {
+            "tr": "indirme",
+            "en": "downloads",
+            "ar": "تنزيل"
+          },
+          "sortOrder": 0
+        },
+        {
+          "value": {
             "tr": "11.000+",
             "en": "11,000+",
             "ar": "11,000+"
@@ -296,7 +309,7 @@
             "en": "users",
             "ar": "مستخدم"
           },
-          "sortOrder": 0
+          "sortOrder": 1
         },
         {
           "value": {
@@ -309,7 +322,7 @@
             "en": "listings",
             "ar": "إعلان"
           },
-          "sortOrder": 1
+          "sortOrder": 2
         },
         {
           "value": {
@@ -322,7 +335,7 @@
             "en": "orders",
             "ar": "طلب شراء"
           },
-          "sortOrder": 2
+          "sortOrder": 3
         }
       ]
     },
@@ -1365,9 +1378,9 @@
     },
     {
       "name": {
-        "tr": "Arapça (anadil)",
-        "en": "Arabic (native)",
-        "ar": "العربية (اللغة الأم)"
+        "tr": "Arapça",
+        "en": "Arabic",
+        "ar": "العربية"
       },
       "organization": {
         "tr": "",
@@ -1381,9 +1394,9 @@
     },
     {
       "name": {
-        "tr": "Türkçe (çok iyi)",
-        "en": "Turkish (very good)",
-        "ar": "التركية (جيد جدًا)"
+        "tr": "Türkçe",
+        "en": "Turkish",
+        "ar": "التركية"
       },
       "organization": {
         "tr": "",
@@ -1397,9 +1410,9 @@
     },
     {
       "name": {
-        "tr": "İngilizce (iyi)",
-        "en": "English (good)",
-        "ar": "الإنجليزية (جيد)"
+        "tr": "İngilizce (B2)",
+        "en": "English (B2)",
+        "ar": "الإنجليزية (B2)"
       },
       "organization": {
         "tr": "",

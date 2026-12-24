@@ -52,9 +52,9 @@ public sealed class ProjectDto : IDto, IValidatableObject
     [ListLimits(20, 300)] public List<string> HighlightsAr { get; set; } = [];
 
     /// <summary>Her satır "değer | etiket" biçimindedir, örneğin "20.000+ | kayıtlı kullanıcı".</summary>
-    [ListLimits(3, 100)] public List<string> MetricsTr { get; set; } = [];
-    [ListLimits(3, 100)] public List<string> MetricsEn { get; set; } = [];
-    [ListLimits(3, 100)] public List<string> MetricsAr { get; set; } = [];
+    [ListLimits(4, 100)] public List<string> MetricsTr { get; set; } = [];
+    [ListLimits(4, 100)] public List<string> MetricsEn { get; set; } = [];
+    [ListLimits(4, 100)] public List<string> MetricsAr { get; set; } = [];
 
     public IEnumerable<ValidationResult> Validate(ValidationContext context) =>
     [
