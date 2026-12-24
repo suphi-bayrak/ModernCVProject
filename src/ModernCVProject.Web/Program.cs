@@ -71,6 +71,7 @@ var app = builder.Build();
 
 await DatabaseInitializer.InitializeAsync(app.Services);
 
+app.UsePublicScheme();
 app.UsePanelAddress();
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler("/hata");
