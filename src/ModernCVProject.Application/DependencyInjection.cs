@@ -19,6 +19,7 @@ public static class DependencyInjection
         .AddScoped<ICrudService<SkillGroupDto>, SkillGroupService>()
         .AddScoped<ICrudService<EducationDto>, EducationService>()
         .AddScoped<IMessageService, MessageService>()
+        .AddSingleton<SiteContentCache>()
         .AddScoped<ISiteService, SiteService>()
         .AddScoped<IDashboardService, DashboardService>()
         .AddScoped<ICvKnowledge, CvKnowledge>()

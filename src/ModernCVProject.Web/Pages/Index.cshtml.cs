@@ -31,7 +31,7 @@ public sealed class IndexModel(ISiteService site, IServiceProvider services, ICo
     {
         T = SiteTexts.For(lang);
         Data = await site.GetContentAsync(ct);
-        await services.GetRequiredService<VisitTracker>().TrackAsync(HttpContext, site);
+        services.GetRequiredService<VisitTracker>().Track(HttpContext);
     }
 
     /// <summary>Sayfanın dilindeki metin. Çevirisi yoksa <see cref="SiteLanguages.Pick"/> sırasıyla diğer diller.</summary>

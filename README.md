@@ -33,7 +33,7 @@ Site üç dilde açılır: Türkçe `/` (varsayılan), İngilizce `/en/`, Arapç
 
 - İçerik metinleri panelden düzenlenir, her alanın Türkçesi, İngilizcesi ve Arapçası vardır. Arapçası boşsa İngilizcesi, o da boşsa Türkçesi görünür.
 - Düğme, menü ve form metinleri `Pages/SiteTexts.cs` dosyasındadır.
-- CV düğmesi her dilde o dilin dosyasını açar: `wwwroot/cv` klasöründeki `Suphi_Bayrak_CV_TR.pdf` ve sayfa resimleri `cv-tr-1.png`, `cv-tr-2.png`, `cv-tr-3.png` gibi. CV değişince PDF ile birlikte resimleri de yenileyin.
+- CV düğmesi her dilde o dilin dosyasını açar: `wwwroot/cv` klasöründeki `Suphi_Bayrak_CV_TR.pdf` ve sayfa resimleri `cv-tr-1.webp`, `cv-tr-2.webp`, `cv-tr-3.webp` gibi (kayıpsız WebP). CV değişince PDF ile birlikte resimleri de yenileyin.
 - Arapçadan önce kurulmuş bir veritabanı ilk açılışta kendiliğinden yükselir. Değiştirmediğiniz metinlerin Arapçası eklenir, panelden değiştirdiklerinize dokunulmaz. Onların Arapçasını panelden yazın.
 
 ## Aydınlatma metni

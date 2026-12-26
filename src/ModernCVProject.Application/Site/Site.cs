@@ -51,9 +51,11 @@ public interface ISiteService
     Task RecordVisitAsync(DateOnly day, CancellationToken ct = default);
 }
 
-public sealed class SiteService(IAppDbContext db, ICurrentUser user, TimeProvider clock) : ISiteService
+public sealed class SiteService(IAppDbContext db, ICurrentUser user, TimeProvider clock, SiteContentCache cache) : ISiteService
 {
-    public async Task<SiteContent> GetContentAsync(CancellationToken ct = default)
+    public Task<SiteContent> GetContentAsync(CancellationToken ct = default) => cache.GetAsync(() => ReadContentAsync(ct));
+
+    private async Task<SiteContent> ReadContentAsync(CancellationToken ct)
     {
         var settings = ToDto(await LoadAsync(track: false, ct));
         if (!settings.ShowPhone) settings.Phone = null;

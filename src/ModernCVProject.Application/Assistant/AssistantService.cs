@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ModernCVProject.Application.Common;
+using ModernCVProject.Application.Site;
 using ModernCVProject.Domain;
 
 namespace ModernCVProject.Application.Assistant;
@@ -18,7 +19,7 @@ public interface IAssistantService
 }
 
 public sealed class AssistantService(
-    IAppDbContext db, IAiProvider ai, ICvKnowledge knowledge, IConversationSeal seal, TimeProvider clock) : IAssistantService
+    IAppDbContext db, IAiProvider ai, ICvKnowledge knowledge, IConversationSeal seal, TimeProvider clock, SiteContentCache cache) : IAssistantService
 {
     public const int MaxQuestionLength = 500;
     /// <summary>Yapay zekâya gönderilen önceki soru sayısı. Uzun sohbetlerde maliyeti sınırlar.</summary>
@@ -29,10 +30,15 @@ public sealed class AssistantService(
 
     public async Task<IReadOnlyList<string>?> GetSuggestionsAsync(string language, CancellationToken ct = default)
     {
-        if (!ai.IsConfigured || !await db.AssistantSettings.AnyAsync(s => s.IsEnabled, ct)) return null;
-        var questions = await db.AssistantQuestions.AsNoTracking().OrderBy(q => q.SortOrder).ToListAsync(ct);
-        return [.. questions.Select(q => SiteLanguages.Pick(language, q.Text.Tr, q.Text.En, q.Text.Ar))];
+        if (!ai.IsConfigured) return null;
+        var suggestions = await cache.GetAsync(async () => new Suggestions(await db.AssistantSettings.AnyAsync(s => s.IsEnabled, ct)
+            ? await db.AssistantQuestions.AsNoTracking().OrderBy(q => q.SortOrder).ToListAsync(ct)
+            : null));
+        return suggestions.Questions?.Select(q => SiteLanguages.Pick(language, q.Text.Tr, q.Text.En, q.Text.Ar)).ToList();
     }
+
+    /// <summary>Asistan kapalıysa soru listesi null'dır.</summary>
+    private sealed record Suggestions(List<AssistantQuestion>? Questions);
 
     public async Task<AskResponse> AskAsync(AskRequest request, CancellationToken ct = default)
     {

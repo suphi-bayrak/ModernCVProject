@@ -9,7 +9,7 @@ namespace ModernCVProject.Web.Infrastructure;
 /// Her ziyaretçiyi günde bir kez sayar. IP adresi saklanmaz: yalnızca bellekte, her gün değişen
 /// rastgele bir anahtarla özetlenir ve gün bitince silinir.
 /// </summary>
-internal sealed partial class VisitTracker(TimeProvider clock, ILogger<VisitTracker> logger)
+internal sealed partial class VisitTracker(TimeProvider clock, IServiceScopeFactory scopes, ILogger<VisitTracker> logger)
 {
     private const int MaxVisitorsInMemory = 100_000;
     private static readonly string[] Bots =
@@ -20,17 +20,23 @@ internal sealed partial class VisitTracker(TimeProvider clock, ILogger<VisitTrac
     private byte[] _salt = [];
     private DateOnly _day;
 
-    public async Task TrackAsync(HttpContext context, ISiteService site)
+    /// <summary>Kaydı arka planda yapar: veritabanı yavaşsa ziyaretçi sayacı beklemez.</summary>
+    public void Track(HttpContext context)
     {
         var agent = context.Request.Headers.UserAgent.ToString();
         if (context.User.Identity?.IsAuthenticated == true || agent.Length == 0
             || Bots.Any(b => agent.Contains(b, StringComparison.OrdinalIgnoreCase))) return;
 
         var today = TurkeyTime.Today(clock);
-        if (!IsNew(today, $"{context.Connection.RemoteIpAddress}|{agent}")) return;
+        if (IsNew(today, $"{context.Connection.RemoteIpAddress}|{agent}")) _ = Task.Run(() => RecordAsync(today));
+    }
+
+    private async Task RecordAsync(DateOnly today)
+    {
         try
         {
-            await site.RecordVisitAsync(today, context.RequestAborted);
+            await using var scope = scopes.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<ISiteService>().RecordVisitAsync(today);
         }
         catch (Exception ex)
         {

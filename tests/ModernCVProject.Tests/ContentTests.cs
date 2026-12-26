@@ -124,6 +124,16 @@ public sealed class ContentTests(AppFixture app)
     }
 
     [Fact]
+    public async Task Panelden_kaydedilen_yetkinlik_sitede_hemen_gorunur()
+    {
+        var name = $"Önbellek {Guid.NewGuid():N}";
+        Assert.DoesNotContain(name, await app.Visitor.GetStringAsync("/api/site", Ct));
+        var saved = await app.Editor.PostAsJsonAsync("/api/skill-groups", new { nameTr = name, skills = new[] { "C#" }, sortOrder = 99 }, Ct);
+        Assert.True(saved.IsSuccessStatusCode, await saved.Content.ReadAsStringAsync(Ct));
+        Assert.Contains(name, (await app.Visitor.GetJsonAsync("/api/site")).ToString());
+    }
+
+    [Fact]
     public async Task Ilk_icerik_yuklenmis_ve_sayfalar_uc_dilde_acilir()
     {
         var site = await app.Visitor.GetJsonAsync("/api/site");
@@ -137,7 +147,7 @@ public sealed class ContentTests(AppFixture app)
         {
             var pdf = $"/cv/Suphi_Bayrak_CV_{language.ToUpperInvariant()}.pdf";
             Assert.Contains($"href=\"{pdf}\"", await app.Visitor.GetStringAsync(url, Ct));
-            foreach (var file in new[] { pdf, $"/cv/cv-{language}-1.png", $"/cv/cv-{language}-2.png", $"/cv/cv-{language}-3.png" })
+            foreach (var file in new[] { pdf, $"/cv/cv-{language}-1.webp", $"/cv/cv-{language}-2.webp", $"/cv/cv-{language}-3.webp" })
                 Assert.Equal(HttpStatusCode.OK, (await app.Visitor.GetAsync(file, Ct)).StatusCode);
         }
     }

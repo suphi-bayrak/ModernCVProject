@@ -63,13 +63,13 @@ builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.C
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddRateLimits();
-builder.Services.AddOpenApi();
+if (builder.Environment.IsDevelopment()) builder.Services.AddOpenApi();
 builder.Services.AddSingleton<VisitTracker>();
 builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(180));
 
 var app = builder.Build();
 
-await DatabaseInitializer.InitializeAsync(app.Services);
+var database = Task.Run(() => DatabaseInitializer.InitializeAsync(app.Services)); // aşağıdaki hazırlıkla aynı anda
 
 app.UsePublicScheme();
 app.UsePanelAddress();
@@ -99,6 +99,16 @@ app.MapApi();
 app.MapRazorPages().WithStaticAssets();
 app.MapAdminPanel();
 
+try
+{
+    LogStarting(app.Logger, Environment.Is64BitProcess ? 64 : 32, app.Environment.EnvironmentName);
+    await database;
+}
+catch (Exception ex)
+{
+    LogDatabaseFailed(app.Logger, ex); // IIS yalnızca "500.30" gösterir, nedeni günlükte dursun
+    throw;
+}
 app.Run();
 
 static Task RedirectOrStatus(RedirectContext<CookieAuthenticationOptions> context, int status)
@@ -109,4 +119,11 @@ static Task RedirectOrStatus(RedirectContext<CookieAuthenticationOptions> contex
 }
 
 /// <summary>Entegrasyon testleri uygulamayı bu tür üzerinden başlatır.</summary>
-public partial class Program;
+public partial class Program
+{
+    [LoggerMessage(Level = LogLevel.Information, Message = "Uygulama açılıyor: {Bits} bit, ortam {Environment}")]
+    private static partial void LogStarting(Microsoft.Extensions.Logging.ILogger logger, int bits, string environment);
+
+    [LoggerMessage(Level = LogLevel.Critical, Message = "Uygulama açılamadı: veritabanı hazırlanamadı. appsettings.Production.json dosyasındaki bağlantı cümlesini denetleyin")]
+    private static partial void LogDatabaseFailed(Microsoft.Extensions.Logging.ILogger logger, Exception exception);
+}

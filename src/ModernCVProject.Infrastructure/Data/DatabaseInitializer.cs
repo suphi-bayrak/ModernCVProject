@@ -16,7 +16,10 @@ public static class DatabaseInitializer
     {
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var addsArabic = (await db.Database.GetPendingMigrationsAsync(ct)).Any(m => m.EndsWith("_AddArabic", StringComparison.Ordinal));
+        var pending = (await db.Database.GetPendingMigrationsAsync(ct)).ToList();
+        // Barındırma siteyi boşta kaldıkça kapatıyor. Yapılacak iş yoksa yeniden açılış tek bir denetimle geçer.
+        if (pending.Count == 0 && await IsReadyAsync(db, ct)) return;
+        var addsArabic = pending.Any(m => m.EndsWith("_AddArabic", StringComparison.Ordinal));
         await db.Database.MigrateAsync(ct);
 
         var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
@@ -46,6 +49,12 @@ public static class DatabaseInitializer
         db.AddRange(seed.Educations);
         db.Add(seed.Settings);
         await db.SaveChangesAsync(ct); // tek işlem: ya hepsi eklenir ya hiçbiri
+    }
+
+    private static Task<bool> IsReadyAsync(AppDbContext db, CancellationToken ct)
+    {
+        var roles = Enum.GetNames<UserRole>().Length;
+        return db.SiteSettings.AnyAsync(s => db.AssistantSettings.Any() && db.Roles.Count() >= roles, ct);
     }
 
     /// <summary>Asistanın ilk ayarları, hazır soruları ve CV bilgisi. Asistandan önce kurulmuş veritabanına da eklenir.</summary>

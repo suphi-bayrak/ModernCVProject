@@ -25,7 +25,9 @@ public static class DependencyInjection
     {
         services.AddDbContext<AppDbContext>((sp, options) => options.UseSqlServer(
             sp.GetRequiredService<IConfiguration>().GetConnectionString("Default"),
-            sql => sql.UseCompatibilityLevel(SqlServer2014)));
+            sql => sql.UseCompatibilityLevel(SqlServer2014))
+            .AddInterceptors(sp.GetRequiredService<SiteContentCacheInterceptor>()));
+        services.AddSingleton<SiteContentCacheInterceptor>();
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddDataProtection().SetApplicationName("ModernCVProject").PersistKeysToDbContext<AppDbContext>();
 
