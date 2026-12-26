@@ -38,7 +38,7 @@ Site üç dilde açılır: Türkçe `/` (varsayılan), İngilizce `/en/`, Arapç
 
 ## Aydınlatma metni
 
-İletişim formunun KVKK metni `/gizlilik`, `/en/privacy` ve `/ar/privacy` adreslerinde. Metinler `Pages/Shared/_PrivacyTr.cshtml`, `_PrivacyEn.cshtml` ve `_PrivacyAr.cshtml` dosyalarında. Formda, asistanda, saklamada veya e-posta gönderiminde bir şey değişirse metni ve tarihini de güncelleyin. Gmail ile ilgili satır, bildirimler Gmail ile gönderiliyorsa veya Gmail adresine geliyorsa kendiliğinden görünür. Yurt dışındaki başka bir e-posta hizmetine geçerseniz metne elle yazın.
+İletişim formunun KVKK metni `/gizlilik`, `/en/privacy` ve `/ar/privacy` adreslerinde. Metinler `Pages/Shared/_PrivacyTr.cshtml`, `_PrivacyEn.cshtml` ve `_PrivacyAr.cshtml` dosyalarında. Formda, asistanda, saklamada veya e-posta gönderiminde bir şey değişirse metni ve tarihini de güncelleyin. Gmail ile ilgili satır, bildirimler Gmail ile gönderiliyorsa veya Gmail adresine geliyorsa kendiliğinden görünür. Bildirimler Outlook veya Hotmail adresine geliyorsa Microsoft satırı da kendiliğinden görünür. Yurt dışındaki başka bir e-posta hizmetine geçerseniz metne elle yazın.
 
 ## Robot doğrulaması (Google reCAPTCHA)
 
@@ -67,7 +67,7 @@ Anahtarı `appsettings.json` dosyasına, GitHub'a veya sohbete yazmayın.
 
 **Bilgi kaynağı:** Sitede yayınlanan içerik her soruda yeniden okunur. Sitede olmayan CV bilgileri paneldeki "Ek CV bilgileri" alanındadır. CV değişince bu alanı da güncelleyin. İlk metin `Infrastructure/Seed/assistant-cv.md` dosyasından gelir ve yalnızca bir kez eklenir.
 
-**Güvenlik:** Değiştirilemeyen kurallar `Application/Assistant/AssistantPrompt.cs` dosyasındadır. Bir adresten 10 dakikada en fazla 15 soru sorulabilir. Soru metinleri veritabanına ve günlüğe yazılmaz. Sohbet geçmişi şifreli olarak ziyaretçinin sekmesinde durur. Yapay zekâ yine de yanılabilir, yeni bir bilgi ekledikten sonra asistana birkaç soru sorup yanıtları okuyun.
+**Güvenlik:** Değiştirilemeyen kurallar `Application/Assistant/AssistantPrompt.cs` dosyasındadır. Bir adresten 10 dakikada en fazla 15 soru sorulabilir. Soru metinleri veritabanına ve günlüğe yazılmaz. E-posta ayarlıysa soru ve yanıt yalnızca bildirim olarak site sahibine gider. Sohbet geçmişi şifreli olarak ziyaretçinin sekmesinde durur. Yapay zekâ yine de yanılabilir, yeni bir bilgi ekledikten sonra asistana birkaç soru sorup yanıtları okuyun.
 
 **Başka bir modele veya firmaya geçme:** Model `Assistant:Model` ayarındadır. Başka bir firma için `IAiProvider` arayüzünü uygulayan bir sınıf yazıp `Infrastructure/DependencyInjection.cs` içinde `ClaudeProvider` yerine kaydedin. Firma adı aydınlatma metnine kendiliğinden geçer, metnin geri kalanını siz kontrol edin.
 
@@ -91,6 +91,6 @@ dotnet ef migrations add DegisiklikAdi -p src/ModernCVProject.Infrastructure -s 
 2. `appsettings.Production.ornek.json` dosyasını `appsettings.Production.json` adıyla kopyalayıp doldurun. Bu dosya `.gitignore` içindedir, GitHub'a göndermeyin ve kimseyle paylaşmayın.
 3. Paketi ASP.NET Core destekleyen bir IIS sitesine yükleyin. Uygulama ilk açılışta tabloları oluşturur ve ilk içeriği ekler.
 
-Yeni mesaj bildirimi paneldeki **Site ayarları** sayfasında yazan adrese gider. `Smtp` bölümünde `Host` boşsa e-posta gönderilmez: mesajlar yine panele düşer, yanıtlar yalnızca kaydedilir.
+Yeni mesaj ve asistana sorulan her soru e-postayla bildirilir. Bildirimler `appsettings.Production.json` içindeki `Notifications:Email` adresine, bu ayar boşsa paneldeki **Site ayarları** sayfasında yazan adrese gider. Bu adres sitede görünmez, GitHub'a da yazmayın. `Smtp` bölümünde `Host` boşsa e-posta gönderilmez: mesajlar yine panele düşer, yanıtlar yalnızca kaydedilir.
 
 Günlükler `App_Data/logs` klasöründedir. Klasöre yazma izni yoksa site çalışır, yalnızca günlük tutulmaz.

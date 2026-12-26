@@ -19,7 +19,8 @@ public interface IAssistantService
 }
 
 public sealed class AssistantService(
-    IAppDbContext db, IAiProvider ai, ICvKnowledge knowledge, IConversationSeal seal, TimeProvider clock, SiteContentCache cache) : IAssistantService
+    IAppDbContext db, IAiProvider ai, ICvKnowledge knowledge, IConversationSeal seal, TimeProvider clock, SiteContentCache cache,
+    IMessageNotifier notifier) : IAssistantService
 {
     public const int MaxQuestionLength = 500;
     /// <summary>Yapay zekâya gönderilen önceki soru sayısı. Uzun sohbetlerde maliyeti sınırlar.</summary>
@@ -70,6 +71,12 @@ public sealed class AssistantService(
         {
             await db.AssistantUsageDays.Where(u => u.Day == today)
                 .ExecuteUpdateAsync(s => s.SetProperty(u => u.Failed, u => u.Failed + 1), CancellationToken.None);
+            Notify(null);
+            throw;
+        }
+        catch (OperationCanceledException)
+        {
+            Notify(null); // ziyaretçi yanıtı beklemeden ayrıldı
             throw;
         }
 
@@ -78,6 +85,7 @@ public sealed class AssistantService(
             AssistantPrompt.OrDefault(settings.Rules, AssistantPrompt.DefaultRules), AssistantPrompt.FixedRules)
             ? AnswerText.NotFound(language)
             : AnswerText.Parse(reply.Text, language);
+        Notify(answer.Text);
 
         // Ziyaretçi sayfadan ayrılsa da harcanan token sayılır
         var unanswered = answer.Write ? 1 : 0;
@@ -88,6 +96,9 @@ public sealed class AssistantService(
 
         return new AskResponse(answer.Text, answer.See, answer.Write,
             seal.Seal([.. turns.TakeLast(RememberedTurns - 1), new ConversationTurn(question, answer.Text[..Math.Min(answer.Text.Length, RememberedLength)])]));
+
+        void Notify(string? text) =>
+            notifier.QuestionAsked(new NewQuestionNotice(question, text, language, clock.GetUtcNow().UtcDateTime));
     }
 
     /// <summary>Soruyu yapay zekâya gitmeden önce sayar. Aynı anda gelen sorular günlük sınırı aşamaz.</summary>

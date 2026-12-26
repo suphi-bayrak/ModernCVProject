@@ -56,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<ISecurityService, SecurityService>();
 
         services.Configure<SmtpOptions>(configuration.GetSection("Smtp"));
+        services.Configure<NotificationOptions>(configuration.GetSection("Notifications"));
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.Configure<RecaptchaOptions>(configuration.GetSection("Recaptcha"));
         services.AddHttpClient(Recaptcha.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));

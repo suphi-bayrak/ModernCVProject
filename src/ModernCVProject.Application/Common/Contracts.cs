@@ -75,10 +75,17 @@ public interface IHumanCheck
 
 public sealed record NewMessageNotice(string Name, string Email, string Subject, string Body);
 
-/// <summary>Yeni mesajı açık panellere ve ayarlıysa e-postaya duyurur. Ziyaretçiyi bekletmez.</summary>
+/// <param name="Answer">Asistan yanıt veremediyse null.</param>
+public sealed record NewQuestionNotice(string Question, string? Answer, string Language, DateTime AskedAt);
+
+/// <summary>
+/// Yeni mesajı açık panellere, yeni mesajı ve asistana sorulan soruyu ayarlıysa e-postayla site sahibine duyurur.
+/// Ziyaretçiyi bekletmez.
+/// </summary>
 public interface IMessageNotifier
 {
     event Action? Changed;
     void MessageArrived(NewMessageNotice notice);
+    void QuestionAsked(NewQuestionNotice notice);
     void MessagesChanged();
 }

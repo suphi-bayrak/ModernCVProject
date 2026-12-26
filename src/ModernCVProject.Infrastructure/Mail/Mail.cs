@@ -68,12 +68,23 @@ internal sealed partial class SmtpEmailSender(IOptions<SmtpOptions> options, ILo
     private static partial void LogFailed(ILogger logger, Exception ex);
 }
 
-/// <summary>Yeni mesajları açık panellere hemen, site sahibine arka planda e-postayla duyurur.</summary>
-internal sealed partial class MessageNotifier(IServiceScopeFactory scopes, IEmailSender email, ILogger<MessageNotifier> logger)
+public sealed class NotificationOptions
+{
+    /// <summary>Bildirimlerin gideceği adres. Boşsa Site ayarları'ndaki adres kullanılır.</summary>
+    public string? Email { get; set; }
+}
+
+/// <summary>Yeni mesajları açık panellere hemen, mesajları ve asistana sorulan soruları site sahibine arka planda e-postayla duyurur.</summary>
+internal sealed partial class MessageNotifier(
+    IServiceScopeFactory scopes, IEmailSender email, IOptions<NotificationOptions> options, ILogger<MessageNotifier> logger)
     : BackgroundService, IMessageNotifier
 {
-    private readonly Channel<NewMessageNotice> _queue =
-        Channel.CreateBounded<NewMessageNotice>(new BoundedChannelOptions(200) { FullMode = BoundedChannelFullMode.DropOldest });
+    private const int SubjectLength = 80;
+    /// <summary>Gönderilemeyen bildirimin yeniden denenme araları. Soru metinleri başka yerde saklanmadığı için önemlidir.</summary>
+    private static readonly TimeSpan[] RetryDelays = [TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(30)];
+
+    private readonly Channel<Notice> _queue =
+        Channel.CreateBounded<Notice>(new BoundedChannelOptions(200) { FullMode = BoundedChannelFullMode.DropOldest });
 
     public event Action? Changed;
 
@@ -82,29 +93,68 @@ internal sealed partial class MessageNotifier(IServiceScopeFactory scopes, IEmai
     public void MessageArrived(NewMessageNotice notice)
     {
         MessagesChanged();
+        Enqueue(new Notice("Siteden yeni mesaj: " + notice.Subject, $"{notice.Name} <{notice.Email}>\n\n{notice.Body}", notice.Email));
+    }
+
+    public void QuestionAsked(NewQuestionNotice notice)
+    {
+        var line = string.Join(' ', notice.Question.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        var subject = line.Length <= SubjectLength ? line : line[..SubjectLength] + "…";
+        var answer = notice.Answer?.Replace("**", "") ?? "Asistan yanıt veremedi veya ziyaretçi yanıtı beklemeden ayrıldı.";
+        Enqueue(new Notice("Asistana yeni soru: " + subject,
+            $"Soru:\n{notice.Question}\n\nAsistanın yanıtı:\n{answer}\n\nSayfanın dili: {notice.Language.ToUpperInvariant()}\n" +
+            $"Zaman: {TurkeyTime.FromUtc(notice.AskedAt):dd.MM.yyyy HH:mm}"));
+    }
+
+    private void Enqueue(Notice notice)
+    {
         if (email.IsConfigured) _queue.Writer.TryWrite(notice);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await foreach (var notice in _queue.Reader.ReadAllAsync(stoppingToken))
+        await foreach (var notice in _queue.Reader.ReadAllAsync(stoppingToken)) await SendAsync(notice, stoppingToken);
+    }
+
+    /// <summary>Uygulama kapanırken bekleyen bildirimler, sunucunun tanıdığı süre içinde gönderilir.</summary>
+    public override async Task StopAsync(CancellationToken cancellationToken)
+    {
+        _queue.Writer.TryComplete();
+        if (ExecuteTask is { } sending)
+            await sending.WaitAsync(cancellationToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        await base.StopAsync(cancellationToken);
+    }
+
+    private async Task SendAsync(Notice notice, CancellationToken ct)
+    {
+        for (var attempt = 0; ; attempt++)
         {
             try
             {
-                await using var scope = scopes.CreateAsyncScope();
-                var to = await scope.ServiceProvider.GetRequiredService<IAppDbContext>()
-                    .SiteSettings.Select(s => s.Email).SingleOrDefaultAsync(stoppingToken);
-                if (string.IsNullOrEmpty(to)) continue;
-                await email.SendAsync(to, "Siteden yeni mesaj: " + notice.Subject,
-                    $"{notice.Name} <{notice.Email}>\n\n{notice.Body}", notice.Email, stoppingToken);
+                if (await RecipientAsync(ct) is { Length: > 0 } to) await email.SendAsync(to, notice.Subject, notice.Body, notice.ReplyTo, ct);
+                return;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                LogFailed(logger, ex); // mesaj veritabanında, yalnızca bildirimi gitmedi
+                if (attempt == RetryDelays.Length)
+                {
+                    LogFailed(logger, ex);
+                    return;
+                }
             }
+            await Task.Delay(RetryDelays[attempt], ct);
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Yeni mesaj bildirimi gönderilemedi")]
+    private async Task<string?> RecipientAsync(CancellationToken ct)
+    {
+        if (!string.IsNullOrWhiteSpace(options.Value.Email)) return options.Value.Email.Trim();
+        await using var scope = scopes.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<IAppDbContext>().SiteSettings.Select(s => s.Email).SingleOrDefaultAsync(ct);
+    }
+
+    private sealed record Notice(string Subject, string Body, string? ReplyTo = null);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Bildirim e-postası gönderilemedi")]
     private static partial void LogFailed(ILogger logger, Exception ex);
 }

@@ -22,7 +22,13 @@ public sealed class PrivacyModel(ISiteService site, IEmailSender email, IHumanCh
     public bool IsEmailed => email.IsConfigured;
 
     /// <summary>Gmail'in sunucuları yurt dışında olduğu için bu durumda yurt dışına aktarım da yazılır.</summary>
-    public bool UsesGmail => IsEmailed && (IsGmail(ContactEmail) || IsGmail(configuration["Smtp:Host"]));
+    public bool UsesGmail => IsEmailed && (IsGmail(ContactEmail) || IsGmail(configuration["Smtp:Host"]) || IsGmail(NotifyEmail));
+
+    /// <summary>Bildirimler Microsoft'un e-posta hizmetine geliyorsa yurt dışına aktarım yazılır.</summary>
+    public bool UsesOutlook => IsEmailed && IsOutlook(NotifyEmail ?? ContactEmail);
+
+    /// <summary>Bildirimlerin gittiği adres. Sayfada gösterilmez.</summary>
+    private string? NotifyEmail => configuration["Notifications:Email"] is { } value && !string.IsNullOrWhiteSpace(value) ? value.Trim() : null;
 
     /// <summary>İletişim formunda Google reCAPTCHA açık mı?</summary>
     public bool UsesCaptcha => humanCheck.SiteKey is not null;
@@ -45,4 +51,7 @@ public sealed class PrivacyModel(ISiteService site, IEmailSender email, IHumanCh
     private static bool IsGmail(string? value) =>
         value is not null && (value.EndsWith("gmail.com", StringComparison.OrdinalIgnoreCase)
             || value.EndsWith("googlemail.com", StringComparison.OrdinalIgnoreCase));
+
+    private static bool IsOutlook(string value) => value[(value.LastIndexOf('@') + 1)..].Split('.')[0].ToLowerInvariant()
+        is "hotmail" or "outlook" or "live" or "msn";
 }

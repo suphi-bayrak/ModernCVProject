@@ -1,6 +1,6 @@
 @model PrivacyModel
 <h1>Kişisel verilerin korunması</h1>
-<p class="sub">6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında aydınlatma metni. Son güncelleme: 23 Aralık 2026</p>
+<p class="sub">6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında aydınlatma metni. Son güncelleme: 26 Aralık 2026</p>
 
 <h2>Veri sorumlusu</h2>
 <p>Bu site Suphi Bayrak’ın kişisel sitesidir. Veri sorumlusu Suphi Bayrak’tır (Bursa, Türkiye). E-posta: <a href="mailto:@Model.ContactEmail">@Model.ContactEmail</a></p>
@@ -25,6 +25,10 @@
     {
         <li>E-posta hizmeti sağlayıcısı: Mesajınızdan haberdar olmam ve size yanıt yazabilmem için mesajınız ve yanıtım e-postayla da iletilir.</li>
     }
+    @if (Model.UsesOutlook)
+    {
+        <li>Microsoft (Outlook/Hotmail): Mesajınızı@(Model.UsesAssistant ? " ve asistana sorduğunuz soruyu" : "") bildiren e-posta, Microsoft’taki posta kutuma gelir. Microsoft’un sunucuları yurt dışında olabildiğinden bu bilgiler yurt dışına aktarılır.</li>
+    }
     @if (Model.UsesCaptcha)
     {
         <li>Google (reCAPTCHA): Formu robotlara karşı korumak için aşağıda anlatılan bilgiler Google’a gider. Google bu bilgileri yurt dışındaki sunucularında işleyebilir.</li>
@@ -38,6 +42,10 @@
 
 <h2>Saklama ve silme</h2>
 <p>Mesajlar için otomatik bir silme süresi yoktur. Mesajınızı, yazışmamız ve konusu olan iş için gerekli olduğu sürece saklarım. Silinmesini istediğinizde silerim.</p>
+@if (Model.IsEmailed)
+{
+    <p>Bildirim e-postaları posta kutumda, ben silene kadar durur. Silme isteğiniz bu e-postaları da kapsar.</p>
+}
 <p>Sildiğim bir mesaj, yanlışlıkla silmeye karşı veritabanında bir süre daha kalabilir. Yanıtladığım veya sildiğim mesajlarda gönderenin adı, sildiğim mesajlarda konu da panelin işlem kaydında kalır.</p>
 
 @if (Model.UsesCaptcha)
@@ -50,8 +58,12 @@
 {
     <h2>Sohbet asistanı (AI Career Assistant)</h2>
     <p>Asistanın yanıtlarını yapay zekâ hazırlar. Bir soru gönderdiğinizde sorunuz ve aynı sohbetteki son birkaç soru ve yanıt, benim adıma @Model.AssistantCompany firmasına iletilir. IP adresiniz bu firmaya gönderilmez. Sorudaki e-posta adresi, telefon ve kimlik numarası gibi bilgiler gönderilmeden önce otomatik olarak gizlenmeye çalışılır, ancak her kişisel bilgi tanınamaz. Lütfen asistana kişisel bilgi yazmayın.</p>
-    <p>Sorularınız ve yanıtlar bu sitenin veritabanına kaydedilmez. Sohbet yalnızca açık olan tarayıcı sekmenizde durur ve sekmeyi kapatınca silinir. Sitede yalnızca günlük soru sayısı ve kullanım miktarı tutulur. @Model.AssistantCompany, iletilen metni kendi koşullarına göre sınırlı bir süre saklayabilir.</p>
-    <p>Bu işlem otomatik yapılır ve ziyaretçilerin mesleki geçmişim hakkındaki sorularını yanıtlama konusundaki meşru menfaatime dayanır (KVKK madde 5/2-f). Asistanı kullanmak zorunlu değildir, sorunuzu iletişim formundan veya <a href="mailto:@Model.ContactEmail">e-postayla</a> da gönderebilirsiniz.</p>
+    <p>Sorularınız ve yanıtlar bu sitenin veritabanına kaydedilmez. Sohbet penceresindeki yazışma açık olan tarayıcı sekmenizde durur ve sekmeyi kapatınca silinir. Sitede yalnızca günlük soru sayısı ve kullanım miktarı tutulur. @Model.AssistantCompany, iletilen metni kendi koşullarına göre sınırlı bir süre saklayabilir.</p>
+    @if (Model.IsEmailed)
+    {
+        <p>Sorunuzdan haberdar olmam için gizleme işleminden geçmiş sorunuz, asistanın yanıtı, sayfanın dili ve sorma zamanı bana e-postayla bildirilir. Bu e-postada adınız, e-posta adresiniz veya IP adresiniz yer almaz. Asistanın verdiği yanıtları denetlemek ve geliştirmek için kullanırım.</p>
+    }
+    <p>Bu işlem otomatik yapılır ve ziyaretçilerin mesleki geçmişim hakkındaki sorularını yanıtlama ve asistanı denetleme konusundaki meşru menfaatime dayanır (KVKK madde 5/2-f). Asistanı kullanmak zorunlu değildir, sorunuzu iletişim formundan veya <a href="mailto:@Model.ContactEmail">e-postayla</a> da gönderebilirsiniz.</p>
 }
 
 <h2>Site ziyaretleri</h2>
